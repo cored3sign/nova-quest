@@ -23,6 +23,7 @@ const SECTOR_FILTERS = [
   { id: 'all', label: 'All' },
   { id: 'math', label: 'Math & Logic' },
   { id: 'science', label: 'Sciences' },
+  { id: 'languages', label: 'Languages' },
   { id: 'culture', label: 'Culture & Ideas' },
   { id: 'arts', label: 'Arts, Mind & Making' }
 ];
@@ -42,6 +43,7 @@ function matchesSectorFilter(sys, filterId) {
   const sector = String((sys && sys.sector) || '');
   if (filterId === 'math') return sector === 'Math & Logic';
   if (filterId === 'science') return sector === 'Sciences';
+  if (filterId === 'languages') return sector === 'Languages';
   if (filterId === 'culture') return sector === 'Culture & Ideas';
   if (filterId === 'arts') return sector === 'Arts, Mind & Making';
   return true;

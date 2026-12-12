@@ -194,12 +194,12 @@ function renderWelcomeStep() {
     const frontierLabels = [
       'Algebra',
       'Chemistry',
-      'World Languages',
+      'Spanish',
+      'Japanese',
+      'French',
+      'German',
       'Music Theory',
-      'Psychology',
-      'Astronomy',
-      'Philosophy',
-      'Architecture'
+      'Psychology'
     ];
     const remainingFrontiers = Math.max(0, UNCHARTED_SYSTEMS.length - frontierLabels.length);
 

@@ -285,7 +285,7 @@ export function loadState() {
           ? Array.from(new Set(parsed.secretsUnlocked))
           : [];
         state.probedSystems = Array.isArray(parsed.probedSystems)
-          ? Array.from(new Set(parsed.probedSystems.map((s) => String(s)).filter(Boolean))).slice(0, 30)
+          ? Array.from(new Set(parsed.probedSystems.map((s) => String(s)).filter(Boolean))).slice(0, 40)
           : [];
         state.stats = {
           ...defaults.stats,
@@ -1127,7 +1127,7 @@ export function importProgressCode(code) {
     if (Array.isArray(parsed.probedSystems)) {
       state.probedSystems = Array.from(
         new Set(parsed.probedSystems.map((s) => String(s)).filter(Boolean))
-      ).slice(0, 30);
+      ).slice(0, 40);
     }
     if (parsed.stats && typeof parsed.stats === 'object') {
       state.stats = { ...state.stats, ...parsed.stats };

@@ -99,17 +99,59 @@
       accent: '#34D399'
     },
 
-    // Culture & Ideas (5)
+    // Languages (5)
+    {
+      id: 'spanish',
+      name: 'Spanish',
+      codename: 'SOL',
+      sector: 'Languages',
+      focusTag: 'Conversational Fluency & Rhythm',
+      tagline: 'Chat at markets, trade stories, and feel Spanish patterns click through lively 3D town scenes.',
+      icon: 'message-circle',
+      accent: '#F59E0B'
+    },
+    {
+      id: 'french',
+      name: 'French',
+      codename: 'LUMI\u00c8RE',
+      sector: 'Languages',
+      focusTag: 'Everyday Speech & Sound',
+      tagline: 'Build natural pronunciation, liaison, and caf\u00e9 conversation confidence without dry verb drills.',
+      icon: 'message-circle',
+      accent: '#60A5FA'
+    },
+    {
+      id: 'german',
+      name: 'German',
+      codename: 'BR\u00dcCKE',
+      sector: 'Languages',
+      focusTag: 'Compound Words & Living Sentences',
+      tagline: 'Snap German compound words and sentence order together like building blocks in real-world dialogues.',
+      icon: 'message-circle',
+      accent: '#FBBF24'
+    },
+    {
+      id: 'japanese',
+      name: 'Japanese',
+      codename: 'KIZUNA',
+      sector: 'Languages',
+      focusTag: 'Kana, Politeness & Everyday Flow',
+      tagline: 'Unlock Hiragana, Katakana, and approachable daily Japanese across interactive transit and neighborhood scenes.',
+      icon: 'message-circle',
+      accent: '#FB7185'
+    },
     {
       id: 'world-languages',
       name: 'World Languages & Linguistics',
       codename: 'ROSETTA',
-      sector: 'Culture & Ideas',
+      sector: 'Languages',
       focusTag: 'Patterns of Speech & Meaning',
       tagline: 'Trace how sounds, scripts, grammar, and shared roots connect global languages.',
       icon: 'languages',
       accent: '#38BDF8'
     },
+
+    // Culture & Ideas (4)
     {
       id: 'cultural-anthropology',
       name: 'Cultural Anthropology',
@@ -259,6 +301,7 @@
     telescope: '<path d="m10.065 12.493-6.18 1.318a.934.934 0 0 1-1.108-.702l-.537-2.15a1.07 1.07 0 0 1 .691-1.265l13.504-4.44" /><path d="m13.56 11.747 4.332-.924" /><path d="m16 21-3.105-6.21" /><path d="M16.485 5.94a2 2 0 0 1 1.455-2.425l1.09-.272a1 1 0 0 1 1.212.727l1.515 6.06a1 1 0 0 1-.727 1.213l-1.09.272a2 2 0 0 1-2.425-1.455z" /><path d="m6.158 8.633 1.114 4.456" /><path d="m8 21 3.105-6.21" /><circle cx="12" cy="13" r="2" />',
     mountain: '<path d="m8 3 4 8 5-5 5 15H2L8 3z" />',
     languages: '<path d="m5 8 6 6" /><path d="m4 14 6-6 2-3" /><path d="M2 5h12" /><path d="M7 2h1" /><path d="m22 22-5-10-5 10" /><path d="M14 18h6" />',
+    'message-circle': '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />',
     users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" />',
     'book-open-text': '<path d="M12 7v14" /><path d="M16 12h2" /><path d="M16 8h2" /><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /><path d="M6 12h2" /><path d="M6 8h2" />',
     lightbulb: '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /><path d="M9 18h6" /><path d="M10 22h4" />',

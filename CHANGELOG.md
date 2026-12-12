@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.3.0 — 2026-12-12
+- Added **Spanish (`SOL`)**, **French (`LUMIÈRE`)**, **German (`BRÜCKE`)**, and **Japanese (`KIZUNA`)** as approachable conversational fluency future Star Systems in a dedicated **Languages (5)** sector (alongside World Languages & Linguistics `ROSETTA`), expanding the Nova Quest Galaxy to **26 Star Systems** (`2 Available to Visit` + `24 Uncharted Deep Space`).
+- Synced the static GitHub Pages project page (`docs/`), `README.md`, onboarding teaser, and raised `probedSystems` persistence capacity to 40 systems.
+
 ## 3.2.0 — 2026-12-12
 - Expanded the Nova Quest Galaxy catalog to **22 Star Systems** (`2 Available to Visit` + `20 Uncharted Deep Space`), adding 10 interdisciplinary elective frontiers: World Languages & Linguistics, Cultural Anthropology, Music Theory & Acoustics, Visual Art & Spatial Design, Psychology & How We Think, Philosophy & Ethics, Entrepreneurship & Business, Astronomy & Planetary Science, Earth & Climate Systems, and Engineering & Architecture.
 - Organized uncharted systems into 4 balanced filter sectors (*Math & Logic*, *Sciences*, *Culture & Ideas*, *Arts, Mind & Making*) with curiosity-first conceptual framing.

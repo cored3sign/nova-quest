@@ -57,8 +57,8 @@ echo "==> [4/8] Linking resources, manifest, and web assets..."
   --java "$BUILD_DIR/gen" \
   --min-sdk-version 24 \
   --target-sdk-version 34 \
-  --version-code 5 \
-  --version-name "3.2.0" \
+  --version-code 6 \
+  --version-name "3.3.0" \
   -o "$BUILD_DIR/unsigned-unaligned.apk" \
   "$BUILD_DIR/compiled_res.zip"
 

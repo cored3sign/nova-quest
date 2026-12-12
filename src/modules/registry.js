@@ -131,18 +131,64 @@ export const UNCHARTED_SYSTEMS = [
     accent: '#34D399'
   },
 
-  // ---- CULTURE & IDEAS (5) ----
+  // ---- LANGUAGES (5) ----
+  {
+    id: 'spanish',
+    name: 'Spanish',
+    codename: 'SOL',
+    status: 'undiscovered',
+    sector: 'Languages',
+    focusTag: 'Conversational Fluency & Rhythm',
+    tagline: 'Chat at markets, trade stories, and feel Spanish patterns click through lively 3D town scenes.',
+    icon: 'message-circle',
+    accent: '#F59E0B'
+  },
+  {
+    id: 'french',
+    name: 'French',
+    codename: 'LUMIÈRE',
+    status: 'undiscovered',
+    sector: 'Languages',
+    focusTag: 'Everyday Speech & Sound',
+    tagline: 'Build natural pronunciation, liaison, and café conversation confidence without dry verb drills.',
+    icon: 'message-circle',
+    accent: '#60A5FA'
+  },
+  {
+    id: 'german',
+    name: 'German',
+    codename: 'BRÜCKE',
+    status: 'undiscovered',
+    sector: 'Languages',
+    focusTag: 'Compound Words & Living Sentences',
+    tagline: 'Snap German compound words and sentence order together like building blocks in real-world dialogues.',
+    icon: 'message-circle',
+    accent: '#FBBF24'
+  },
+  {
+    id: 'japanese',
+    name: 'Japanese',
+    codename: 'KIZUNA',
+    status: 'undiscovered',
+    sector: 'Languages',
+    focusTag: 'Kana, Politeness & Everyday Flow',
+    tagline: 'Unlock Hiragana, Katakana, and approachable daily Japanese across interactive transit and neighborhood scenes.',
+    icon: 'message-circle',
+    accent: '#FB7185'
+  },
   {
     id: 'world-languages',
     name: 'World Languages & Linguistics',
     codename: 'ROSETTA',
     status: 'undiscovered',
-    sector: 'Culture & Ideas',
+    sector: 'Languages',
     focusTag: 'Patterns of Speech & Meaning',
     tagline: 'Trace how sounds, scripts, grammar, and shared roots connect global languages.',
     icon: 'languages',
     accent: '#38BDF8'
   },
+
+  // ---- CULTURE & IDEAS (4) ----
   {
     id: 'cultural-anthropology',
     name: 'Cultural Anthropology',
