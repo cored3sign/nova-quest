@@ -131,7 +131,7 @@ export const UNCHARTED_SYSTEMS = [
     accent: '#34D399'
   },
 
-  // ---- LANGUAGES (5) ----
+  // ---- LANGUAGES (6) ----
   {
     id: 'spanish',
     name: 'Spanish',
@@ -175,6 +175,17 @@ export const UNCHARTED_SYSTEMS = [
     tagline: 'Unlock Hiragana, Katakana, and approachable daily Japanese across interactive transit and neighborhood scenes.',
     icon: 'message-circle',
     accent: '#FB7185'
+  },
+  {
+    id: 'latin',
+    name: 'Latin',
+    codename: 'RADIX',
+    status: 'undiscovered',
+    sector: 'Languages',
+    focusTag: 'Living Roots, Science & Linguistic Bridges',
+    tagline: 'Bridge modern languages with Latin’s living role in medicine, biology, law, and everyday English—turning unfamiliar terms into instant clarity.',
+    icon: 'scroll-text',
+    accent: '#E2A856'
   },
   {
     id: 'world-languages',

@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.3.1 — 2026-12-12
+- Added **Latin (`RADIX`)** to the **Languages (6)** sector as a bridge between modern language learning (Romance & English etymological roots) and Latin's living practical role across contemporary science, medicine, biology, and law—bringing the Nova Quest Galaxy to **27 Star Systems** (`2 Available to Visit` + `25 Uncharted Deep Space`).
+
 ## 3.3.0 — 2026-12-12
 - Added **Spanish (`SOL`)**, **French (`LUMIÈRE`)**, **German (`BRÜCKE`)**, and **Japanese (`KIZUNA`)** as approachable conversational fluency future Star Systems in a dedicated **Languages (5)** sector (alongside World Languages & Linguistics `ROSETTA`), expanding the Nova Quest Galaxy to **26 Star Systems** (`2 Available to Visit` + `24 Uncharted Deep Space`).
 - Synced the static GitHub Pages project page (`docs/`), `README.md`, onboarding teaser, and raised `probedSystems` persistence capacity to 40 systems.

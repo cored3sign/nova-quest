@@ -18,7 +18,7 @@ Most educational apps turn learning into rote memorization, noisy feeds, or subs
 - **Runs anywhere, completely offline.** Self-hosted fonts, bundled icons, synthesized Web Audio SFX, an offline Socratic Coach Nova tutor, and an automatic **Canvas 2D Safe 3D software renderer** fallback whenever WebGL isn't available.
 - **Free and open source.** Released under the MIT License—inspect it, remix it, or chart a brand-new Star System of your own.
 
-## The Nova Quest Galaxy (26 Star Systems)
+## The Nova Quest Galaxy (27 Star Systems)
 
 ### Available to Visit (2)
 
@@ -27,13 +27,13 @@ Most educational apps turn learning into rote memorization, noisy feeds, or subs
 - **World History (`CHRONOS`)** — *4 Eras, 10 Milestones, 30 Stars, 10 3D Historical Scenes:*
   River Valley Irrigation & Ziggurat City, Ancient Bronze Forge & Cuneiform Trade Map, Greek Pnyx Amphitheater & Quorum, Eurasian Silk Road Corridor, Roman Arch Keystone & Aqueduct, Baghdad 3D Brass Astrolabe Observatory, Earth Globe Trade Winds & Columbian Exchange, Watt Steam Engine & Textile Mill, Constitutional Dome Checks & Balances, and Connected Planet Orbital Milestones.
 
-### Uncharted Deep Space (24 Upcoming Frontiers)
+### Uncharted Deep Space (25 Upcoming Frontiers)
 
-Inside the Galaxy Switcher, learners can preview 24 upcoming Star Systems across five sectors—and dispatch deep-space probes to mark the topics they're most curious about:
+Inside the Galaxy Switcher, learners can preview 25 upcoming Star Systems across five sectors—and dispatch deep-space probes to mark the topics they're most curious about:
 
 - **Math & Logic (5):** Algebra & Functions (`EQUINOX`), Geometry & Trigonometry (`PRISM`), Pre-Calc & Calculus (`APEX`), Probability & Statistics (`NEBULA`), Computer Science & Logic (`CIPHER`).
 - **Sciences (4):** Chemistry (`VALENCE`), Biology & Genetics (`HELIX`), Astronomy & Planetary Science (`SOLARIS`), Earth & Climate Systems (`GAIA`).
-- **Languages (5):** Conversational **Spanish** (`SOL`), **French** (`LUMIÈRE`), **German** (`BRÜCKE`), and **Japanese** (`KIZUNA`)—designed to build approachable everyday speaking confidence—plus World Languages & Linguistics (`ROSETTA`).
+- **Languages (6):** Conversational **Spanish** (`SOL`), **French** (`LUMIÈRE`), **German** (`BRÜCKE`), and **Japanese** (`KIZUNA`), **Latin** (`RADIX` — bridging modern Romance/English linguistic roots with contemporary science, medicine, and law), plus World Languages & Linguistics (`ROSETTA`).
 - **Culture & Ideas (4):** Cultural Anthropology (`ETHNOS`), Reading, Rhetoric & Logic (`LEXICON`), Philosophy & Ethics (`SOPHIA`), Government & Civic Systems (`CAPITOL`).
 - **Arts, Mind & Making (6):** Music Theory & Acoustics (`HARMONIA`), Visual Art & Spatial Design (`ATELIER`), Psychology & How We Think (`SYNAPSE`), Economics & Financial Literacy (`LEDGER`), Entrepreneurship & Business (`VENTURE`), Engineering & Architecture (`FOUNDATION`).
 
@@ -92,7 +92,7 @@ Open `http://127.0.0.1:5173`.
 
 ## Adding a New Star System
 
-Nova Quest uses a clean `"One Engine, Many Star Systems"` architecture in [`src/modules/`](src/modules/registry.js). To chart any of the 24 uncharted worlds:
+Nova Quest uses a clean `"One Engine, Many Star Systems"` architecture in [`src/modules/`](src/modules/registry.js). To chart any of the 25 uncharted worlds:
 
 1. Create `src/modules/<topic-id>/` with `index.js`, `levels.js`, `comics.js`, `baseline.js`, `novaOffline.js`, and `sims/level1.js`..`level10.js`.
 2. Promote its entry from `UNCHARTED_SYSTEMS` to `MODULE_CATALOG` and register its lazy `import()` loader in [`src/modules/registry.js`](src/modules/registry.js).

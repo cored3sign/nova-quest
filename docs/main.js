@@ -99,7 +99,7 @@
       accent: '#34D399'
     },
 
-    // Languages (5)
+    // Languages (6)
     {
       id: 'spanish',
       name: 'Spanish',
@@ -139,6 +139,16 @@
       tagline: 'Unlock Hiragana, Katakana, and approachable daily Japanese across interactive transit and neighborhood scenes.',
       icon: 'message-circle',
       accent: '#FB7185'
+    },
+    {
+      id: 'latin',
+      name: 'Latin',
+      codename: 'RADIX',
+      sector: 'Languages',
+      focusTag: 'Living Roots, Science & Linguistic Bridges',
+      tagline: 'Bridge modern languages with Latin\u2019s living role in medicine, biology, law, and everyday English\u2014turning unfamiliar terms into instant clarity.',
+      icon: 'scroll-text',
+      accent: '#E2A856'
     },
     {
       id: 'world-languages',
@@ -302,6 +312,7 @@
     mountain: '<path d="m8 3 4 8 5-5 5 15H2L8 3z" />',
     languages: '<path d="m5 8 6 6" /><path d="m4 14 6-6 2-3" /><path d="M2 5h12" /><path d="M7 2h1" /><path d="m22 22-5-10-5 10" /><path d="M14 18h6" />',
     'message-circle': '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />',
+    'scroll-text': '<path d="M15 12h-5" /><path d="M15 8h-5" /><path d="M19 17V5a2 2 0 0 0-2-2H4" /><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3" />',
     users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" />',
     'book-open-text': '<path d="M12 7v14" /><path d="M16 12h2" /><path d="M16 8h2" /><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /><path d="M6 12h2" /><path d="M6 8h2" />',
     lightbulb: '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /><path d="M9 18h6" /><path d="M10 22h4" />',
