@@ -71,6 +71,7 @@ function createDefaultState() {
     },
     secretsUnlocked: [],
     probedSystems: [],
+    decodedProbes: [],
     stats: {
       timeMachineReads: 0,
       perfectStreak: 0,
@@ -286,6 +287,9 @@ export function loadState() {
           : [];
         state.probedSystems = Array.isArray(parsed.probedSystems)
           ? Array.from(new Set(parsed.probedSystems.map((s) => String(s)).filter(Boolean))).slice(0, 40)
+          : [];
+        state.decodedProbes = Array.isArray(parsed.decodedProbes)
+          ? Array.from(new Set(parsed.decodedProbes.map((s) => String(s)).filter(Boolean))).slice(0, 40)
           : [];
         state.stats = {
           ...defaults.stats,
@@ -576,6 +580,11 @@ export function checkAndAwardSecrets() {
 
   // 7. Curiosity Constant
   if ((Number(state.stats.headerTaps) || 0) >= 5) grant('curiosity-constant');
+
+  // 8. Deep-Space Scout
+  if (Array.isArray(state.probedSystems) && state.probedSystems.length >= 3) {
+    grant('deep-space-scout');
+  }
 
   if (newlyUnlocked.length > 0) {
     saveState();
@@ -1057,6 +1066,7 @@ export function exportProgressCode() {
     equipped: state.equipped,
     secretsUnlocked: state.secretsUnlocked,
     probedSystems: Array.isArray(state.probedSystems) ? state.probedSystems : [],
+    decodedProbes: Array.isArray(state.decodedProbes) ? state.decodedProbes : [],
     stats: state.stats,
     modules: compactModules
   };
@@ -1129,6 +1139,11 @@ export function importProgressCode(code) {
         new Set(parsed.probedSystems.map((s) => String(s)).filter(Boolean))
       ).slice(0, 40);
     }
+    if (Array.isArray(parsed.decodedProbes)) {
+      state.decodedProbes = Array.from(
+        new Set(parsed.decodedProbes.map((s) => String(s)).filter(Boolean))
+      ).slice(0, 40);
+    }
     if (parsed.stats && typeof parsed.stats === 'object') {
       state.stats = { ...state.stats, ...parsed.stats };
     }
@@ -1167,19 +1182,65 @@ export function isSystemProbed(systemId) {
 
 export function toggleProbedSystem(systemId) {
   const id = String(systemId || '');
-  if (!id) return false;
+  if (!id) return { probed: false, newSecrets: [] };
   if (!Array.isArray(state.probedSystems)) {
     state.probedSystems = [];
   }
   const idx = state.probedSystems.indexOf(id);
-  let active = false;
+  let probed = false;
+  let newSecrets = [];
   if (idx >= 0) {
     state.probedSystems.splice(idx, 1);
-    active = false;
+    probed = false;
   } else {
     state.probedSystems.push(id);
-    active = true;
+    if (state.probedSystems.length > 40) {
+      state.probedSystems = state.probedSystems.slice(-40);
+    }
+    probed = true;
+    newSecrets = checkAndAwardSecrets();
   }
   saveState();
-  return active;
+  return { probed, newSecrets };
+}
+
+export function isProbeDecoded(systemId) {
+  return Array.isArray(state.decodedProbes) && state.decodedProbes.includes(String(systemId));
+}
+
+export function recordProbeDecoded(systemId) {
+  const id = String(systemId || '');
+  if (!id) return { firstDecode: false, stardustGain: 0, xpGain: 0 };
+  if (!Array.isArray(state.decodedProbes)) {
+    state.decodedProbes = [];
+  }
+  if (state.decodedProbes.includes(id)) {
+    return { firstDecode: false, stardustGain: 0, xpGain: 0 };
+  }
+  state.decodedProbes.push(id);
+  if (state.decodedProbes.length > 40) {
+    state.decodedProbes = state.decodedProbes.slice(-40);
+  }
+  const stardustGain = 10;
+  const xpGain = 15;
+  state.stardust = (Number(state.stardust) || 0) + stardustGain;
+  state.xp = (Number(state.xp) || 0) + xpGain;
+  saveState();
+  return { firstDecode: true, stardustGain, xpGain };
+}
+
+export function awardBonusStardust(amount, xpAmount = 0) {
+  const stardustGain = Math.max(0, Number(amount) || 0);
+  const xpGain = Math.max(0, Number(xpAmount) || 0);
+  if (stardustGain > 0 || xpGain > 0) {
+    state.stardust = (Number(state.stardust) || 0) + stardustGain;
+    state.xp = (Number(state.xp) || 0) + xpGain;
+    saveState();
+  }
+  return {
+    stardustGain,
+    xpGain,
+    stardust: state.stardust,
+    xp: state.xp
+  };
 }

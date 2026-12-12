@@ -12,7 +12,7 @@ No subscriptions, no accounts, no ads, no tracking—just a joyful universe of i
 
 Most educational apps turn learning into rote memorization, noisy feeds, or subscription funnels. Nova Quest is built around a calmer, deeper idea:
 
-- **Intuition before formulas or dates.** Every lesson follows a focused 3-step journey: **1. See It** (3-panel vector visual story) → **2. Explore It** (hands-on 3D interactive scene with one clear mission) → **3. Nail It** (4 bite-sized check-in questions with friendly hints and zero punitive scoring).
+- **Intuition before formulas or dates.** Every lesson follows a focused 3-step journey: **1. See It** (3-panel vector visual story) → **2. Explore It** (hands-on 3D interactive scene with one clear mission) → **3. Nail It** (4 bite-sized check-in questions with friendly hints, mint **Explorer Spark** scaffolding for Grades 5–6, and an optional 5th **Scholar Extension** honors challenge for `+25 ✦` in Grades 11–12 without ever risking your 3-Star crown).
 - **Zero overwhelm, video-game progression.** Tools unlock naturally as you earn stars—and unlock **once globally** across every Star System.
 - **Adapts to the learner.** Pick a **Grade-Level Band** (*Explorer 5–6*, *Voyager 7–8*, *Navigator 9–10*, *Scholar 11–12*) and run an optional 60-second **Star Chart Calibration** to map what's already *Known*, what's in your *Focus Orbit*, and what's on the *Horizon*.
 - **Runs anywhere, completely offline.** Self-hosted fonts, bundled icons, synthesized Web Audio SFX, an offline Socratic Coach Nova tutor, and an automatic **Canvas 2D Safe 3D software renderer** fallback whenever WebGL isn't available.
@@ -29,7 +29,7 @@ Most educational apps turn learning into rote memorization, noisy feeds, or subs
 
 ### Uncharted Deep Space (25 Upcoming Frontiers)
 
-Inside the Galaxy Switcher, learners can preview 25 upcoming Star Systems across five sectors—and dispatch deep-space probes to mark the topics they're most curious about:
+Inside the Galaxy Switcher, learners can preview 25 upcoming Star Systems across five sectors—and dispatch deep-space probes to intercept live curiosity transmissions, decode 1-question riddles for `+10 ✦`, and track their **Next Horizons** inside Hero Profile:
 
 - **Math & Logic (5):** Algebra & Functions (`EQUINOX`), Geometry & Trigonometry (`PRISM`), Pre-Calc & Calculus (`APEX`), Probability & Statistics (`NEBULA`), Computer Science & Logic (`CIPHER`).
 - **Sciences (4):** Chemistry (`VALENCE`), Biology & Genetics (`HELIX`), Astronomy & Planetary Science (`SOLARIS`), Earth & Climate Systems (`GAIA`).
@@ -40,10 +40,11 @@ Inside the Galaxy Switcher, learners can preview 25 upcoming Star Systems across
 ## Features at a Glance
 
 - **3D Animated Splash Screen (`< 5s`):** Choreographed starfield warp arrival, orbiting miniature worlds, and a swooping 3D explorer rocket leading cleanly into **Get Started**.
-- **Coach Nova Tutor:** Works 100% offline with topic-, grade-, and live-3D-lab-aware Socratic coaching (plus optional Bring-Your-Own-Key Gemini API support in Settings / macOS Preferences `⌘,`).
+- **Coach Nova Tutor:** Works 100% offline with **4-band grade-scaled Socratic coaching across both Physics and World History** plus live-3D-lab awareness (and optional Bring-Your-Own-Key Gemini API support in Settings / macOS Preferences `⌘,`).
 - **Daily Spark:** 60-second adaptive micro-review prioritizing unlocked questions the learner previously missed.
-- **Cosmic Outpost Store & 7 Hidden Secret Badges:** Spend earned **Stardust (`✦`)** on *Nova Hint Beacons* (protects your 3-Star streak), *Orbital Streak Shields*, *Time Warp Passes*, 6 Starship Emblems, 4 live Cosmos Themes (*Obsidian Nebula*, *Emerald Aurora*, *Solar Observatory*, *Violet Supernova*), and 3 Victory Burst FX.
-- **Cross-Device Progress Sync:** Copy/paste a compact `NOVA3:` sync code in Settings to move stars, streaks, Stardust, and probed frontiers between macOS and Android—no cloud account needed.
+- **Interactive Probe Transmissions & Next Horizons:** Dispatch probes to any of the 25 uncharted worlds to reveal incoming curiosity signals and decode 1-question intuition riddles (`+10 ✦` & `+15 XP` on first decode), tracked in your Hero Profile's **Next Horizons** shelf.
+- **Cosmic Outpost Store & 8 Hidden Secret Badges:** Spend earned **Stardust (`✦`)** on *Nova Hint Beacons* (protects your 3-Star streak), *Orbital Streak Shields*, *Time Warp Passes*, 6 Starship Emblems, 4 live Cosmos Themes (*Obsidian Nebula*, *Emerald Aurora*, *Solar Observatory*, *Violet Supernova*), and 3 Victory Burst FX—while unlocking 8 hidden secret badges including *Deep-Space Scout*.
+- **Cross-Device Progress Sync:** Copy/paste a compact `NOVA3:` sync code in Settings to move stars, streaks, Stardust, probed frontiers, and decoded signals between macOS and Android—no cloud account needed.
 
 ## Who Touches Your Data
 

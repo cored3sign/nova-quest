@@ -1,13 +1,27 @@
 import { getActiveModule } from '../modules/registry.js';
 import { getGradeBand } from '../engine/gradeBands.js';
+import * as gradeExtensions from '../data/gradeExtensions.js';
 import {
   state,
   isFeatureUnlocked,
   recordQuizMistake,
   recordLevelCompletion,
   recordTimeMachineRead,
-  consumeHintBeacon
+  consumeHintBeacon,
+  awardBonusStardust
 } from '../engine/state.js';
+
+function getScholarExtensionSafe(moduleId, levelId) {
+  if (typeof gradeExtensions.getScholarExtension === 'function') {
+    return gradeExtensions.getScholarExtension(moduleId, levelId);
+  }
+  return null;
+}
+
+function getExplorerScaffoldSafe(moduleId, levelId) {
+  const fn = gradeExtensions.getExplorerScaffold || gradeExtensions.getExplorerScaffoldTip;
+  return typeof fn === 'function' ? fn(moduleId, levelId) || '' : '';
+}
 import { isWebGLAvailable } from '../engine/renderer3d.js';
 import { PlatformBridge } from '../engine/platformBridge.js';
 import { SFX } from '../engine/sfx.js';
@@ -51,6 +65,18 @@ function disposeActiveSim() {
   }
 }
 
+function getRunQuizList(activeRun) {
+  if (!activeRun || !activeRun.lv) return [];
+  const base = Array.isArray(activeRun.lv.quiz) ? activeRun.lv.quiz : [];
+  if (state.gradeLevel === 'scholar' && activeRun.mod) {
+    const ext = getScholarExtensionSafe(activeRun.mod.id, activeRun.lv.id);
+    if (ext && typeof ext === 'object' && ext.q && Array.isArray(ext.opts) && ext.opts.length > 0) {
+      return [...base, { ...ext, scholar: true }];
+    }
+  }
+  return base;
+}
+
 function getCurrentNovaContext() {
   if (!run) return {};
   const ctx = {
@@ -59,8 +85,9 @@ function getCurrentNovaContext() {
     stage: run.stage,
     labState: run.liveStatus
   };
-  if (run.stage === 3 && Array.isArray(run.lv.quiz) && run.lv.quiz[run.quizIdx]) {
-    ctx.quizQuestion = run.lv.quiz[run.quizIdx].q;
+  const qList = getRunQuizList(run);
+  if (run.stage === 3 && qList[run.quizIdx]) {
+    ctx.quizQuestion = qList[run.quizIdx].q;
   }
   return ctx;
 }
@@ -473,7 +500,7 @@ function renderStage3DLab(container) {
 function renderStageQuiz(container) {
   const lv = run.lv;
   const mod = run.mod;
-  const qList = Array.isArray(lv.quiz) ? lv.quiz : [];
+  const qList = getRunQuizList(run);
   const q = qList[run.quizIdx];
   if (!q) {
     run.stage = 4;
@@ -483,15 +510,20 @@ function renderStageQuiz(container) {
 
   run.answeredCurrent = false;
   run.beaconUsedOnCurrent = false;
+  const isScholarQ = Boolean(q.scholar);
   const qId = q.id || `l${lv.id}q${run.quizIdx + 1}`;
-  const cleanQuestionText = String(q.q || '').replace(/^INTUITION BOSS:\s*/i, '');
+  const cleanQuestionText = String(q.q || '').replace(/^(?:INTUITION BOSS|SCHOLAR SYNTHESIS):\s*/i, '');
   const beacons = Number(state.inventory.hintBeacons) || 0;
+  const explorerScaffold =
+    state.gradeLevel === 'explorer' && (run.quizIdx === 0 || Boolean(q.boss))
+      ? getExplorerScaffoldSafe(mod.id, lv.id)
+      : '';
 
   container.innerHTML = `
     <div class="flex-1 flex flex-col justify-between p-5 gap-4 animate-slide-up">
       <div class="space-y-4">
-        <div class="flex items-center justify-between gap-2 text-xs">
-          <div class="flex items-center gap-2">
+        <div class="flex items-center justify-between gap-2 text-xs flex-wrap">
+          <div class="flex items-center gap-2 flex-wrap">
             <span class="font-mono text-skyPop font-bold tabular-nums">CHECK-IN · ${run.quizIdx + 1} OF ${qList.length}</span>
             ${q.boss ? `
               <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-violetPop/20 border border-violetPop/40 text-violet-200 font-mono text-[10px] font-bold">
@@ -499,15 +531,45 @@ function renderStageQuiz(container) {
                 <span>Intuition Boss</span>
               </span>
             ` : ''}
+            ${isScholarQ ? `
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-goldStar/20 border border-goldStar/45 text-goldStar font-mono text-[10px] font-bold">
+                <i data-lucide="graduation-cap" class="w-3 h-3"></i>
+                <span>SCHOLAR EXTENSION · +25 ✦ BONUS</span>
+              </span>
+            ` : ''}
           </div>
           <span id="quizStreakStatus" class="inline-flex items-center gap-1 text-slate-300 font-medium">
-            ${!run.hadMistake
-              ? '<i data-lucide="star" class="w-3.5 h-3.5 text-goldStar fill-goldStar"></i><span>3-Star Active</span>'
-              : '<span>Zero-Stress Mode</span>'}
+            ${isScholarQ
+              ? (!run.hadMistake
+                  ? '<i data-lucide="shield" class="w-3.5 h-3.5 text-mintPop"></i><span>3-Star Crown Safe</span>'
+                  : '<i data-lucide="sparkles" class="w-3.5 h-3.5 text-goldStar"></i><span>Bonus Honors</span>')
+              : (!run.hadMistake
+                  ? '<i data-lucide="star" class="w-3.5 h-3.5 text-goldStar fill-goldStar"></i><span>3-Star Active</span>'
+                  : '<span>Zero-Stress Mode</span>')}
           </span>
         </div>
 
-        <div class="p-5 rounded-3xl bg-surface border ${q.boss ? 'border-violetPop/40' : 'border-white/10'} space-y-4">
+        ${explorerScaffold ? `
+          <div class="p-3.5 rounded-2xl bg-mintPop/15 border border-mintPop/40 text-xs text-emerald-100 flex items-start gap-2.5 animate-fade-in">
+            <div class="w-7 h-7 rounded-xl bg-mintPop/20 text-mintPop flex items-center justify-center shrink-0 mt-0.5">
+              <i data-lucide="compass" class="w-4 h-4"></i>
+            </div>
+            <div class="leading-relaxed">
+              <span class="font-display font-bold text-mintPop block mb-0.5">Explorer Spark</span>
+              <span>${escapeHtml(explorerScaffold)}</span>
+            </div>
+          </div>
+        ` : ''}
+
+        <div class="p-5 rounded-3xl bg-surface border ${
+          isScholarQ ? 'border-goldStar/45' : q.boss ? 'border-violetPop/40' : 'border-white/10'
+        } space-y-4">
+          ${isScholarQ ? `
+            <div class="p-2.5 rounded-xl bg-goldStar/10 border border-goldStar/30 text-xs text-amber-100 leading-relaxed flex items-start gap-2">
+              <i data-lucide="shield" class="w-3.5 h-3.5 text-goldStar shrink-0 mt-0.5"></i>
+              <span>Zero-stress honors exploration — wrong guesses never risk your 3-Star First-Try Crown. Ace on first try for <strong class="text-goldStar">+25 ✦</strong>!</span>
+            </div>
+          ` : ''}
           <h3 class="font-display text-xl font-bold text-white leading-snug">${escapeHtml(cleanQuestionText)}</h3>
           <div class="space-y-2.5" id="quizOptsList">
             ${q.opts.map((opt, idx) => `
@@ -525,9 +587,13 @@ function renderStageQuiz(container) {
             <button id="useHintBeaconBtn" type="button" class="w-full py-2.5 px-3.5 rounded-xl bg-violetPop/15 hover:bg-violetPop/25 border border-violetPop/35 text-violet-200 text-xs font-display font-bold flex items-center justify-center gap-2 transition">
               <i data-lucide="radar" class="w-4 h-4 text-violetPop"></i>
               <span>${
-                run.hadMistake
-                  ? `Reveal Hint Beacon (${beacons} left)`
-                  : `Use Hint Beacon (${beacons} left) — Keeps 3-Star Streak!`
+                isScholarQ
+                  ? (run.scholarMistake
+                      ? `Reveal Hint Beacon (${beacons} left)`
+                      : `Use Hint Beacon (${beacons} left) — Keeps Honors Bonus!`)
+                  : (run.hadMistake
+                      ? `Reveal Hint Beacon (${beacons} left)`
+                      : `Use Hint Beacon (${beacons} left) — Keeps 3-Star Streak!`)
               }</span>
             </button>
           ` : ''}
@@ -536,6 +602,15 @@ function renderStageQuiz(container) {
           <div id="quizFeedback" class="hidden p-3.5 rounded-2xl text-xs leading-relaxed"></div>
         </div>
       </div>
+
+      ${isScholarQ ? `
+        <div id="quizSkipScholarWrap" class="pt-1">
+          <button id="quizSkipScholarBtn" type="button" class="w-full py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white transition flex items-center justify-center gap-1.5">
+            <span>Skip Optional Extension &amp; See My Stars</span>
+            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      ` : ''}
 
       <div id="quizNextWrap" class="hidden pt-1">
         <button id="quizNextBtn" type="button" class="btn-game btn-mint w-full py-4 rounded-2xl font-display font-bold text-base flex items-center justify-center gap-2">
@@ -547,6 +622,16 @@ function renderStageQuiz(container) {
   `;
 
   refreshIcons(container);
+
+  const skipScholarBtn = container.querySelector('#quizSkipScholarBtn');
+  if (skipScholarBtn) {
+    skipScholarBtn.addEventListener('click', () => {
+      SFX.tap();
+      if (!run) return;
+      run.stage = 4;
+      renderLevelStage();
+    });
+  }
 
   const beaconBtn = container.querySelector('#useHintBeaconBtn');
   if (beaconBtn) {
@@ -560,11 +645,12 @@ function renderStageQuiz(container) {
       if (box) {
         box.classList.remove('hidden');
         box.classList.add('flex', 'items-start', 'gap-2', 'animate-spring');
+        const protectText = isScholarQ
+          ? (run.scholarMistake ? '' : ' (Honors bonus protected!)')
+          : (run.hadMistake ? '' : ' (3-Star streak protected!)');
         box.innerHTML = `
           <i data-lucide="radar" class="w-4 h-4 text-violetPop shrink-0 mt-0.5"></i>
-          <span><strong class="text-white">Nova Hint Beacon:</strong> ${escapeHtml(q.hint)}${
-            run.hadMistake ? '' : ' (3-Star streak protected!)'
-          }</span>
+          <span><strong class="text-white">Nova Hint Beacon:</strong> ${escapeHtml(q.hint)}${protectText}</span>
         `;
         refreshIcons(box);
       }
@@ -583,25 +669,40 @@ function renderStageQuiz(container) {
 
       if (idx === q.ans) {
         run.answeredCurrent = true;
+        if (isScholarQ && !run.scholarMistake) {
+          run.scholarAced = true;
+        }
         SFX.correct();
+        if (isScholarQ && run.scholarAced) {
+          setTimeout(() => SFX.star(2), 140);
+        }
         if (beaconBtn) beaconBtn.classList.add('hidden');
+        const skipWrap = container.querySelector('#quizSkipScholarWrap');
+        if (skipWrap) skipWrap.classList.add('hidden');
         btn.className = 'btn-game btn-mint w-full text-left px-4 py-3.5 rounded-2xl text-sm font-bold';
         fb.className =
           'p-3.5 rounded-2xl text-xs leading-relaxed bg-mintPop/15 border border-mintPop/40 text-emerald-100 flex items-start gap-2 animate-spring';
+        const leadIn = isScholarQ && run.scholarAced
+          ? 'Scholar Honors Aced (+25 ✦)!'
+          : 'Spot on!';
         fb.innerHTML = `
           <i data-lucide="check-circle-2" class="w-4 h-4 text-mintPop shrink-0 mt-0.5"></i>
-          <span><strong class="text-white">Spot on!</strong> ${escapeHtml(q.exp)}</span>
+          <span><strong class="text-white">${leadIn}</strong> ${escapeHtml(q.exp)}</span>
         `;
         refreshIcons(fb);
 
         const nextWrap = container.querySelector('#quizNextWrap');
         if (nextWrap) nextWrap.classList.remove('hidden');
       } else {
-        run.hadMistake = true;
+        if (isScholarQ) {
+          run.scholarMistake = true;
+        } else {
+          run.hadMistake = true;
+          const streakStatus = container.querySelector('#quizStreakStatus');
+          if (streakStatus) streakStatus.innerHTML = '<span>Zero-Stress Mode</span>';
+          recordQuizMistake(lv.id, qId, mod.id);
+        }
         if (beaconBtn) beaconBtn.classList.add('hidden');
-        const streakStatus = container.querySelector('#quizStreakStatus');
-        if (streakStatus) streakStatus.innerHTML = '<span>Zero-Stress Mode</span>';
-        recordQuizMistake(lv.id, qId, mod.id);
         SFX.locked();
         btn.disabled = true;
         btn.classList.add('animate-shake');
@@ -721,6 +822,18 @@ function renderStageVictory(container) {
     mod.id
   );
 
+  let scholarBonusStardust = 0;
+  let scholarBonusXp = 0;
+  if (run.scholarAced && !run.scholarAwarded) {
+    run.scholarAwarded = true;
+    awardBonusStardust(25, 25);
+    scholarBonusStardust = 25;
+    scholarBonusXp = 25;
+  }
+
+  const totalXpGain = result.xpGain + scholarBonusXp;
+  const totalStardustGain = result.stardustGain + scholarBonusStardust;
+
   if (result.newFeatureUnlock) {
     run.pendingUnlockReward = result.newFeatureUnlock;
   }
@@ -752,11 +865,11 @@ function renderStageVictory(container) {
         <div class="space-y-2">
           <div class="flex items-center justify-center gap-2 flex-wrap">
             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-mintPop/15 border border-mintPop/35 font-mono text-xs font-bold text-mintPop tabular-nums">
-              <span>+${result.xpGain} XP</span>
+              <span>+${totalXpGain} XP</span>
             </span>
             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-violetPop/20 border border-violetPop/40 font-mono text-xs font-bold text-violet-200 tabular-nums">
               <i data-lucide="gem" class="w-3.5 h-3.5 text-violetPop"></i>
-              <span>+${result.stardustGain} Stardust</span>
+              <span>+${totalStardustGain} Stardust</span>
             </span>
           </div>
           <h2 class="font-display text-3xl font-bold text-white">
@@ -808,6 +921,17 @@ function renderStageVictory(container) {
               <span>${!run.hadMistake && run.labComplete ? 'Earned' : 'Replay'}</span>
             </span>
           </div>
+          ${run.scholarAced ? `
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-white/10">
+              <span class="text-goldStar font-semibold inline-flex items-center gap-1.5">
+                <i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i>
+                <span>Scholar Honors Extension</span>
+              </span>
+              <span class="inline-flex items-center gap-1 font-mono font-bold text-goldStar tabular-nums">
+                <span>+25 ✦</span>
+              </span>
+            </div>
+          ` : ''}
         </div>
       </div>
 
@@ -906,6 +1030,9 @@ export function startLevel(levelId, hooks = {}) {
     labComplete: false,
     quizIdx: 0,
     hadMistake: false,
+    scholarAced: false,
+    scholarMistake: false,
+    scholarAwarded: false,
     answeredCurrent: false,
     beaconUsedOnCurrent: false,
     countedTimeMachine: false,

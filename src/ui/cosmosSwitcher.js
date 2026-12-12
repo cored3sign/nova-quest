@@ -1,4 +1,5 @@
 import { MODULE_CATALOG, UNCHARTED_SYSTEMS } from '../modules/registry.js';
+import { getProbeTransmission } from '../modules/probeTransmissions.js';
 import { getGradeBand } from '../engine/gradeBands.js';
 import {
   state,
@@ -8,7 +9,9 @@ import {
   globalTotalStars,
   globalMaxStars,
   isSystemProbed,
-  toggleProbedSystem
+  toggleProbedSystem,
+  isProbeDecoded,
+  recordProbeDecoded
 } from '../engine/state.js';
 import { SFX } from '../engine/sfx.js';
 import { refreshIcons } from './icons.js';
@@ -18,6 +21,8 @@ let switcherOpen = false;
 let switcherBackdropWired = false;
 let switcherActions = {};
 let activeSectorFilter = 'all';
+let expandedProbeId = null;
+let wrongAttemptsBySys = {};
 
 const SECTOR_FILTERS = [
   { id: 'all', label: 'All' },
@@ -67,10 +72,106 @@ export function isCosmosSwitcherOpen() {
 
 export function closeCosmosSwitcher() {
   switcherOpen = false;
+  expandedProbeId = null;
   const ov = document.getElementById('cosmosSwitcherOverlay');
   if (!ov) return;
   ov.classList.add('hidden');
   ov.classList.remove('flex');
+}
+
+function syncHeaderAndChrome() {
+  const stardustEl = document.getElementById('hdrStardust');
+  if (stardustEl) {
+    stardustEl.textContent = String(Number(state.stardust) || 0);
+  }
+  if (typeof switcherActions.onStateChange === 'function') {
+    switcherActions.onStateChange();
+  }
+}
+
+function renderProbeTransmissionPanel(sys, tx, decoded) {
+  if (!tx || typeof tx !== 'object') return '';
+  const riddle = tx.riddle && typeof tx.riddle === 'object' ? tx.riddle : null;
+  const opts = riddle && Array.isArray(riddle.opts) ? riddle.opts : [];
+  const triedWrong = Array.isArray(wrongAttemptsBySys[sys.id]) ? wrongAttemptsBySys[sys.id] : [];
+  const showHintNow = !decoded && triedWrong.length > 0 && Boolean(riddle && riddle.hint);
+
+  return `
+    <div class="mt-2 p-3.5 rounded-2xl bg-surface border ${decoded ? 'border-mintPop/40' : 'border-skyPop/35'} space-y-3 animate-fade-in" data-probe-panel="${escapeHtml(sys.id)}">
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <span class="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-skyPop">
+          <i data-lucide="radio" class="w-3.5 h-3.5 shrink-0"></i>
+          <span>Incoming Probe Transmission</span>
+        </span>
+        ${decoded ? `
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-mintPop/15 border border-mintPop/40 text-mintPop font-mono text-[10px] font-bold tabular-nums">
+            <i data-lucide="check-circle-2" class="w-3 h-3"></i>
+            <span>Signal Decoded · +10 ✦</span>
+          </span>
+        ` : `
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-goldStar/15 border border-goldStar/35 text-goldStar font-mono text-[10px] font-bold tabular-nums">
+            <i data-lucide="sparkles" class="w-3 h-3"></i>
+            <span>Decode for +10 ✦</span>
+          </span>
+        `}
+      </div>
+
+      <div class="space-y-1">
+        <h6 class="font-display font-bold text-sm text-white leading-snug">${escapeHtml(tx.signalTitle || `${sys.name} Signal`)}</h6>
+        <p class="text-xs text-slate-200 leading-relaxed">${escapeHtml(tx.signal || '')}</p>
+      </div>
+
+      ${riddle && opts.length > 0 ? `
+        <div class="pt-2.5 border-t border-white/10 space-y-2.5">
+          <div class="flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-goldStar">
+            <i data-lucide="lightbulb" class="w-3.5 h-3.5 shrink-0"></i>
+            <span>Curiosity Riddle</span>
+          </div>
+          <p class="text-xs font-semibold text-white leading-snug">${escapeHtml(riddle.q)}</p>
+          <div class="space-y-1.5">
+            ${opts.map((opt, idx) => {
+              const isCorrectOpt = idx === Number(riddle.ans);
+              const isWrongTried = !decoded && triedWrong.includes(idx);
+              let btnCls = 'bg-night hover:bg-card border-white/15 text-slate-100 hover:border-skyPop/50';
+              if (decoded && isCorrectOpt) {
+                btnCls = 'bg-mintPop/15 border-mintPop/50 text-emerald-100 font-bold';
+              } else if (decoded) {
+                btnCls = 'bg-night/60 border-white/10 text-slate-400 opacity-60';
+              } else if (isWrongTried) {
+                btnCls = 'bg-night/60 border-white/10 text-slate-400 opacity-50';
+              }
+              return `
+                <button
+                  type="button"
+                  data-probe-riddle-sys="${escapeHtml(sys.id)}"
+                  data-probe-opt="${idx}"
+                  ${decoded || isWrongTried ? 'disabled' : ''}
+                  class="w-full text-left px-3 py-2.5 rounded-xl text-xs border transition flex items-center justify-between gap-2 ${btnCls}"
+                >
+                  <span class="leading-snug">${escapeHtml(opt)}</span>
+                  ${decoded && isCorrectOpt ? '<i data-lucide="check-circle-2" class="w-4 h-4 text-mintPop shrink-0"></i>' : ''}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <div data-probe-feedback="${escapeHtml(sys.id)}" class="${decoded || showHintNow ? '' : 'hidden'}">
+            ${decoded ? `
+              <div class="p-3 rounded-xl bg-mintPop/15 border border-mintPop/40 text-emerald-100 text-xs leading-relaxed flex items-start gap-2 animate-spring">
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-mintPop shrink-0 mt-0.5"></i>
+                <span><strong class="text-white">Signal Decoded!</strong> ${escapeHtml(riddle.exp || '')}</span>
+              </div>
+            ` : showHintNow ? `
+              <div class="p-3 rounded-xl bg-goldStar/15 border border-goldStar/40 text-amber-100 text-xs leading-relaxed flex items-start gap-2">
+                <i data-lucide="lightbulb" class="w-4 h-4 text-goldStar shrink-0 mt-0.5"></i>
+                <span><strong class="text-white">Signal Hint:</strong> ${escapeHtml(riddle.hint || '')} Try another option!</span>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      ` : ''}
+    </div>
+  `;
 }
 
 function renderCosmosSwitcherCard(preserveScroll = false) {
@@ -81,6 +182,7 @@ function renderCosmosSwitcherCard(preserveScroll = false) {
   const grade = getGradeBand(state.gradeLevel);
   const totalSystems = MODULE_CATALOG.length + UNCHARTED_SYSTEMS.length;
   const probedCount = UNCHARTED_SYSTEMS.filter((sys) => isSystemProbed(sys.id)).length;
+  const decodedCount = UNCHARTED_SYSTEMS.filter((sys) => isProbeDecoded(sys.id)).length;
   const filteredUncharted = UNCHARTED_SYSTEMS.filter((sys) =>
     matchesSectorFilter(sys, activeSectorFilter)
   );
@@ -198,15 +300,23 @@ function renderCosmosSwitcherCard(preserveScroll = false) {
               Uncharted Deep Space · Undiscovered (${UNCHARTED_SYSTEMS.length})
             </h4>
           </div>
-          ${probedCount > 0 ? `
-            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-skyPop/15 border border-skyPop/30 text-skyPop font-mono text-[10px] font-bold tabular-nums">
-              <i data-lucide="satellite" class="w-3 h-3"></i>
-              <span>${probedCount} Probed</span>
-            </span>
-          ` : ''}
+          <div class="flex items-center gap-1.5 flex-wrap">
+            ${probedCount > 0 ? `
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-skyPop/15 border border-skyPop/30 text-skyPop font-mono text-[10px] font-bold tabular-nums">
+                <i data-lucide="satellite" class="w-3 h-3"></i>
+                <span>${probedCount} Probed</span>
+              </span>
+            ` : ''}
+            ${decodedCount > 0 ? `
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-mintPop/15 border border-mintPop/35 text-mintPop font-mono text-[10px] font-bold tabular-nums">
+                <i data-lucide="radio" class="w-3 h-3"></i>
+                <span>${decodedCount} Decoded</span>
+              </span>
+            ` : ''}
+          </div>
         </div>
         <p class="text-xs text-slate-300 leading-relaxed">
-          Deep-space probes are charting ${UNCHARTED_SYSTEMS.length} more worlds spanning math, sciences, languages, culture, arts, and lateral thinking. Dispatch a probe to mark the frontiers you’re most curious to explore next!
+          Deep-space probes are charting ${UNCHARTED_SYSTEMS.length} more worlds spanning math, sciences, languages, culture, arts, and lateral thinking. Dispatch a probe to intercept a live curiosity transmission and decode its riddle for <strong class="text-goldStar">+10 ✦</strong>!
         </p>
       </div>
 
@@ -237,27 +347,48 @@ function renderCosmosSwitcherCard(preserveScroll = false) {
       <div class="space-y-2.5">
         ${filteredUncharted.map((sys) => {
           const probed = isSystemProbed(sys.id);
+          const decoded = isProbeDecoded(sys.id);
+          const isExpanded = probed && expandedProbeId === sys.id;
+          const tx = isExpanded ? getProbeTransmission(sys.id) : null;
           return `
             <div class="p-3.5 rounded-2xl bg-night/60 border border-dashed ${
-              probed ? 'border-skyPop/40 opacity-95' : 'border-white/15 opacity-85'
+              decoded
+                ? 'border-mintPop/45 opacity-100'
+                : probed
+                  ? 'border-skyPop/45 opacity-95'
+                  : 'border-white/15 opacity-90'
             } space-y-2.5 transition">
               <div class="flex items-start gap-3">
-                <div class="relative w-11 h-11 rounded-2xl bg-slate-800/80 border border-white/10 text-slate-400 flex items-center justify-center shrink-0">
+                <div class="relative w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0 ${
+                  probed ? 'border-white/15' : 'bg-slate-800/80 border-white/10 text-slate-400'
+                }" ${probed ? `style="background:${sys.accent}20; color:${sys.accent};"` : ''}>
                   <i data-lucide="${escapeHtml(sys.icon)}" class="w-5 h-5"></i>
-                  <span class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-surface border border-white/15 text-slate-400 flex items-center justify-center" aria-hidden="true">
-                    <i data-lucide="lock" class="w-2.5 h-2.5"></i>
+                  <span class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-surface border border-white/15 ${
+                    decoded ? 'text-mintPop' : probed ? 'text-skyPop' : 'text-slate-400'
+                  } flex items-center justify-center" aria-hidden="true">
+                    <i data-lucide="${decoded ? 'check' : probed ? 'radio' : 'lock'}" class="w-2.5 h-2.5"></i>
                   </span>
                 </div>
 
                 <div class="flex-1 min-w-0">
                   <div class="flex items-center gap-1.5 flex-wrap">
-                    <h5 class="font-display font-bold text-base text-slate-200 leading-tight">${escapeHtml(sys.name)}</h5>
-                    <span class="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-surface/90 text-slate-400">${escapeHtml(sys.codename)}</span>
-                    <span class="px-2 py-0.5 rounded-full bg-slate-800/90 border border-white/10 text-slate-300 font-mono text-[10px] font-bold tracking-wide">
-                      UNDISCOVERED
-                    </span>
+                    <h5 class="font-display font-bold text-base text-slate-100 leading-tight">${escapeHtml(sys.name)}</h5>
+                    <span class="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-surface/90 text-slate-300">${escapeHtml(sys.codename)}</span>
+                    ${decoded ? `
+                      <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-mintPop/15 border border-mintPop/35 text-mintPop font-mono text-[10px] font-bold tracking-wide">
+                        DECODED
+                      </span>
+                    ` : probed ? `
+                      <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-skyPop/15 border border-skyPop/35 text-skyPop font-mono text-[10px] font-bold tracking-wide">
+                        SIGNAL LIVE
+                      </span>
+                    ` : `
+                      <span class="px-2 py-0.5 rounded-full bg-slate-800/90 border border-white/10 text-slate-300 font-mono text-[10px] font-bold tracking-wide">
+                        UNDISCOVERED
+                      </span>
+                    `}
                   </div>
-                  <p class="inline-flex items-start gap-1 text-[11px] font-medium text-skyPop/85 mt-1">
+                  <p class="inline-flex items-start gap-1 text-[11px] font-medium text-skyPop/90 mt-1">
                     <i data-lucide="compass" class="w-3 h-3 mt-0.5 shrink-0"></i>
                     <span>${escapeHtml(sys.focusTag || '')}</span>
                   </p>
@@ -265,24 +396,52 @@ function renderCosmosSwitcherCard(preserveScroll = false) {
                 </div>
               </div>
 
-              <div class="flex items-center justify-between gap-2 pt-1 border-t border-white/5">
+              <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-white/5">
                 <span class="font-mono text-[10px] uppercase tracking-wider text-slate-400 truncate">
                   ${escapeHtml(sys.sector)}
                 </span>
-                <button
-                  type="button"
-                  data-probe-system="${escapeHtml(sys.id)}"
-                  aria-pressed="${probed ? 'true' : 'false'}"
-                  class="px-3 py-1.5 rounded-xl text-xs font-display font-bold inline-flex items-center gap-1.5 border transition shrink-0 ${
-                    probed
-                      ? 'bg-skyPop/15 border-skyPop/45 text-skyPop hover:bg-skyPop/20'
-                      : 'bg-surface hover:bg-card border-white/15 text-slate-200'
-                  }"
-                >
-                  <i data-lucide="${probed ? 'check-circle-2' : 'radar'}" class="w-3.5 h-3.5 text-skyPop"></i>
-                  <span>${probed ? 'Probe Sent' : 'Send Probe'}</span>
-                </button>
+                ${probed ? `
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      data-toggle-signal="${escapeHtml(sys.id)}"
+                      aria-expanded="${isExpanded ? 'true' : 'false'}"
+                      class="px-3 py-1.5 rounded-xl text-xs font-display font-bold inline-flex items-center gap-1.5 border transition shrink-0 ${
+                        isExpanded
+                          ? 'bg-skyPop/20 border-skyPop/55 text-white'
+                          : decoded
+                            ? 'bg-mintPop/15 border-mintPop/40 text-mintPop hover:bg-mintPop/20'
+                            : 'bg-skyPop/15 border-skyPop/45 text-skyPop hover:bg-skyPop/20'
+                      }"
+                    >
+                      <i data-lucide="${isExpanded ? 'chevron-up' : 'radio'}" class="w-3.5 h-3.5"></i>
+                      <span>${isExpanded ? 'Hide Signal' : 'Open Signal'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      data-probe-system="${escapeHtml(sys.id)}"
+                      aria-pressed="true"
+                      aria-label="Recall probe from ${escapeHtml(sys.name)}"
+                      title="Recall Probe"
+                      class="w-8 h-8 rounded-xl bg-surface hover:bg-card border border-white/15 text-slate-400 hover:text-coralPop flex items-center justify-center shrink-0 transition"
+                    >
+                      <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
+                ` : `
+                  <button
+                    type="button"
+                    data-probe-system="${escapeHtml(sys.id)}"
+                    aria-pressed="false"
+                    class="px-3 py-1.5 rounded-xl text-xs font-display font-bold inline-flex items-center gap-1.5 border transition shrink-0 bg-surface hover:bg-card border-white/15 text-slate-200"
+                  >
+                    <i data-lucide="radar" class="w-3.5 h-3.5 text-skyPop"></i>
+                    <span>Send Probe</span>
+                  </button>
+                `}
               </div>
+
+              ${isExpanded ? renderProbeTransmissionPanel(sys, tx, decoded) : ''}
             </div>
           `;
         }).join('')}
@@ -343,21 +502,100 @@ function renderCosmosSwitcherCard(preserveScroll = false) {
     });
   });
 
+  card.querySelectorAll('[data-toggle-signal]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const sysId = btn.getAttribute('data-toggle-signal');
+      if (!sysId) return;
+      SFX.tap();
+      expandedProbeId = expandedProbeId === sysId ? null : sysId;
+      renderCosmosSwitcherCard(true);
+    });
+  });
+
   card.querySelectorAll('[data-probe-system]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const sysId = btn.getAttribute('data-probe-system');
       const sys = UNCHARTED_SYSTEMS.find((item) => item.id === sysId);
       if (!sys) return;
-      const nowProbed = toggleProbedSystem(sys.id);
-      SFX.tap();
-      renderCosmosSwitcherCard(true);
-      if (nowProbed) {
-        showToast(
-          `Deep-space probe dispatched to ${sys.name} (${sys.codename}) — queued for discovery!`,
-          'info'
-        );
+      const res = toggleProbedSystem(sys.id);
+      if (res.probed) {
+        expandedProbeId = sys.id;
+        const unlockedSecret = Array.isArray(res.newSecrets) && res.newSecrets.length > 0
+          ? res.newSecrets[0]
+          : null;
+        if (unlockedSecret) {
+          SFX.unlock();
+        } else {
+          SFX.tap();
+        }
+        syncHeaderAndChrome();
+        renderCosmosSwitcherCard(true);
+        if (unlockedSecret) {
+          showToast(
+            `Secret Unlocked: ${unlockedSecret.title} (+${unlockedSecret.reward} Stardust)!`,
+            'unlock'
+          );
+        } else {
+          showToast(
+            `Probe dispatched to ${sys.name} (${sys.codename}) — incoming transmission received!`,
+            'info'
+          );
+        }
       } else {
+        if (expandedProbeId === sys.id) {
+          expandedProbeId = null;
+        }
+        SFX.tap();
+        syncHeaderAndChrome();
+        renderCosmosSwitcherCard(true);
         showToast(`Deep-space probe recalled from ${sys.name} (${sys.codename}).`, 'info');
+      }
+    });
+  });
+
+  card.querySelectorAll('[data-probe-opt]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const sysId = btn.getAttribute('data-probe-riddle-sys');
+      const optIdx = Number(btn.getAttribute('data-probe-opt'));
+      const sys = UNCHARTED_SYSTEMS.find((item) => item.id === sysId);
+      if (!sys || isProbeDecoded(sys.id)) return;
+      const tx = getProbeTransmission(sys.id);
+      if (!tx || !tx.riddle) return;
+
+      if (optIdx === Number(tx.riddle.ans)) {
+        const res = recordProbeDecoded(sys.id);
+        delete wrongAttemptsBySys[sys.id];
+        SFX.correct();
+        setTimeout(() => SFX.star(1), 150);
+        syncHeaderAndChrome();
+        renderCosmosSwitcherCard(true);
+        if (res.firstDecode) {
+          showToast(
+            `Signal Decoded: ${sys.name}! +${res.stardustGain} Stardust · +${res.xpGain} XP`,
+            'success'
+          );
+        }
+      } else {
+        SFX.locked();
+        if (!Array.isArray(wrongAttemptsBySys[sys.id])) {
+          wrongAttemptsBySys[sys.id] = [];
+        }
+        if (!wrongAttemptsBySys[sys.id].includes(optIdx)) {
+          wrongAttemptsBySys[sys.id].push(optIdx);
+        }
+        btn.disabled = true;
+        btn.classList.add('animate-shake', 'opacity-50');
+        const fb = card.querySelector(`[data-probe-feedback="${sys.id}"]`);
+        if (fb) {
+          fb.classList.remove('hidden');
+          fb.innerHTML = `
+            <div class="p-3 rounded-xl bg-goldStar/15 border border-goldStar/40 text-amber-100 text-xs leading-relaxed flex items-start gap-2 animate-fade-in">
+              <i data-lucide="lightbulb" class="w-4 h-4 text-goldStar shrink-0 mt-0.5"></i>
+              <span><strong class="text-white">Signal Hint:</strong> ${escapeHtml(tx.riddle.hint || '')} Try another option!</span>
+            </div>
+          `;
+          refreshIcons(fb);
+        }
       }
     });
   });
@@ -368,6 +606,8 @@ export function openCosmosSwitcher(actions = {}) {
   switcherActions = actions || {};
   switcherOpen = true;
   activeSectorFilter = 'all';
+  expandedProbeId = null;
+  wrongAttemptsBySys = {};
 
   const ov = document.getElementById('cosmosSwitcherOverlay');
   if (!ov) return;

@@ -259,7 +259,13 @@ function openGalaxySwitcher() {
   if (isSplashActive()) return;
   SFX.tap();
   openCosmosSwitcher({
-    onSwitchModule: switchStarSystem
+    onSwitchModule: switchStarSystem,
+    onStateChange: () => {
+      renderAppChrome();
+      if (state.activeNav === 'profile') {
+        renderActiveNav();
+      }
+    }
   });
 }
 
@@ -288,6 +294,7 @@ function renderActiveNav() {
     renderProfileTab(view, {
       onStartLevel: launchLevel,
       onSwitchModule: switchStarSystem,
+      onOpenGalaxy: openGalaxySwitcher,
       onStoreUpdate: () => {
         renderAppChrome();
       }

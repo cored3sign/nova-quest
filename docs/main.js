@@ -13,6 +13,8 @@
       sector: 'Math & Logic',
       focusTag: 'Patterns, Change & Modeling',
       tagline: 'Sculpt linear, quadratic, and exponential models on interactive 3D function terrain.',
+      signalTitle: 'Pattern Engine Online',
+      signal: 'Functions turn real-world change\u2014from rocket fuel burn and viral music streams to video-game jump arcs\u2014into clear visual shapes you can predict and steer.',
       icon: 'trending-up',
       accent: '#38BDF8'
     },
@@ -23,6 +25,8 @@
       sector: 'Math & Logic',
       focusTag: 'Shape, Space & Visual Proof',
       tagline: 'Unfold 3D solids, circle theorems, and unit-circle waves until every relationship clicks.',
+      signalTitle: 'Space & Angle Beacon',
+      signal: 'From ancient pyramid builders and GPS satellites to 3D animated worlds, geometry and trigonometry use triangles and circles to measure heights you could never reach with a tape measure.',
       icon: 'compass',
       accent: '#34D399'
     },
@@ -33,6 +37,8 @@
       sector: 'Math & Logic',
       focusTag: 'Motion, Rates & Infinity',
       tagline: 'Watch limits, tangent slopes, and smooth area accumulation unfold right before your eyes.',
+      signalTitle: 'Curved Motion Signal',
+      signal: 'Calculus is the language of smooth change\u2014it lets engineers zoom in on curves until they look straight, unlocking instant speeds, roller-coaster loops, and planetary trajectories.',
       icon: 'orbit',
       accent: '#A78BFA'
     },
@@ -43,6 +49,8 @@
       sector: 'Math & Logic',
       focusTag: 'Chance, Evidence & Data Literacy',
       tagline: 'Build crisp intuition for uncertainty, distributions, Bayes\u2019 rule, and correlation vs. causation.',
+      signalTitle: 'Chance & Signal Pulse',
+      signal: 'Probability and statistics help us hear real patterns inside noisy data\u2014whether forecasting storm paths, designing safer medicines, or separating wild coincidences from true causes.',
       icon: 'chart-column',
       accent: '#FBBF24'
     },
@@ -53,6 +61,8 @@
       sector: 'Math & Logic',
       focusTag: 'Algorithms, Circuits & Computation',
       tagline: 'Wire 3D Boolean logic gates, trace algorithms, recursion, and how intelligent systems work.',
+      signalTitle: 'Binary Logic Stream',
+      signal: 'Every video game, Mars rover, and music app runs on billions of tiny ON/OFF switches following clever step-by-step recipes called algorithms.',
       icon: 'binary',
       accent: '#818CF8'
     },
@@ -65,6 +75,8 @@
       sector: 'Sciences',
       focusTag: 'Atoms, Bonds & Transformations',
       tagline: 'Assemble 3D molecules, balance reactions, explore pH, and see why matter transforms.',
+      signalTitle: 'Molecular Bond Echo',
+      signal: 'Chemistry is nature\u2019s creative kitchen\u2014rearranging the exact same tiny atoms into sparkling diamonds, rising bread, glowing fireflies, and life-saving medicines.',
       icon: 'flask-conical',
       accent: '#2DD4BF'
     },
@@ -75,6 +87,8 @@
       sector: 'Sciences',
       focusTag: 'Living Systems, DNA & Evolution',
       tagline: 'Fly inside 3D living cells, unwind DNA helices, and trace how life adapts and thrives.',
+      signalTitle: 'Living Code Frequency',
+      signal: 'Inside nearly every microscopic cell in your body sits a coiled molecular instruction manual\u2014DNA\u2014written in just four chemical letters that build everything from redwoods to hummingbirds.',
       icon: 'dna',
       accent: '#4ADE80'
     },
@@ -85,6 +99,8 @@
       sector: 'Sciences',
       focusTag: 'Stars, Exoplanets & Deep Time',
       tagline: 'Journey through 3D star life cycles, eclipses, exoplanet transits, and cosmic distances.',
+      signalTitle: 'Deep-Sky Starlight',
+      signal: 'Telescopes are real-life time machines: because starlight takes years\u2014or billions of years\u2014to cross space, every glance at the night sky looks directly into cosmic history.',
       icon: 'telescope',
       accent: '#60A5FA'
     },
@@ -95,6 +111,8 @@
       sector: 'Sciences',
       focusTag: 'Tectonics, Oceans & Atmosphere',
       tagline: 'Shift 3D tectonic plates, ocean currents, and weather cycles to see how our living planet breathes.',
+      signalTitle: 'Planetary Pulse Relay',
+      signal: 'Earth is a dynamic living engine where slowly drifting continents, deep ocean currents, and a thin blanket of air constantly sculpt mountains, coastlines, and weather.',
       icon: 'mountain',
       accent: '#34D399'
     },
@@ -107,6 +125,8 @@
       sector: 'Languages',
       focusTag: 'Conversational Fluency & Rhythm',
       tagline: 'Chat at markets, trade stories, and feel Spanish patterns click through lively 3D town scenes.',
+      signalTitle: 'Hola \u00b7 Sol Frequency',
+      signal: 'Spoken across more than 20 countries, Spanish sings with crisp, reliable vowels\u2014what you see is how you say it\u2014and shares thousands of friendly word cousins with English!',
       icon: 'message-circle',
       accent: '#F59E0B'
     },
@@ -117,6 +137,8 @@
       sector: 'Languages',
       focusTag: 'Everyday Speech & Sound',
       tagline: 'Build natural pronunciation, liaison, and caf\u00e9 conversation confidence without dry verb drills.',
+      signalTitle: 'Lumi\u00e8re Caf\u00e9 Wave',
+      signal: 'French connects five continents with smooth, musical flow\u2014and because French and English share centuries of intertwined history, you already recognize thousands of words like caf\u00e9, menu, ballet, and voyage!',
       icon: 'message-circle',
       accent: '#60A5FA'
     },
@@ -127,6 +149,8 @@
       sector: 'Languages',
       focusTag: 'Compound Words & Living Sentences',
       tagline: 'Snap German compound words and sentence order together like building blocks in real-world dialogues.',
+      signalTitle: 'Br\u00fccke Word Blocks',
+      signal: 'German snaps short everyday words together like LEGO bricks to invent crystal-clear new ones\u2014once you know a handful of core nouns, you can decode giant compound words on sight!',
       icon: 'message-circle',
       accent: '#FBBF24'
     },
@@ -137,6 +161,8 @@
       sector: 'Languages',
       focusTag: 'Kana, Politeness & Everyday Flow',
       tagline: 'Unlock Hiragana, Katakana, and approachable daily Japanese across interactive transit and neighborhood scenes.',
+      signalTitle: 'Kizuna Rhythm Signal',
+      signal: 'Japanese blends two sleek phonetic scripts (Hiragana and Katakana) with expressive picture characters (Kanji)\u2014and handy signpost particles let you build polite daily conversations with smooth rhythm!',
       icon: 'message-circle',
       accent: '#FB7185'
     },
@@ -147,6 +173,8 @@
       sector: 'Languages',
       focusTag: 'Living Roots, Science & Linguistic Bridges',
       tagline: 'Bridge modern languages with Latin\u2019s living role in medicine, biology, law, and everyday English\u2014turning unfamiliar terms into instant clarity.',
+      signalTitle: 'Radix Living Bridge',
+      signal: 'Latin never truly vanished\u2014it grew into Spanish, French, Italian, and Portuguese while supplying the living roots behind modern medicine (intravenous), space science (luminescence), and law (bona fide)!',
       icon: 'scroll-text',
       accent: '#E2A856'
     },
@@ -157,6 +185,8 @@
       sector: 'Languages',
       focusTag: 'Patterns of Speech & Meaning',
       tagline: 'Trace how sounds, scripts, grammar, and shared roots connect global languages.',
+      signalTitle: 'Rosetta Family Tree',
+      signal: 'More than 7,000 languages are spoken across Earth today, yet linguists can trace giant family trees showing how words for mother, water, and night traveled and evolved over millennia!',
       icon: 'languages',
       accent: '#38BDF8'
     },
@@ -169,6 +199,8 @@
       sector: 'Culture & Ideas',
       focusTag: 'Human Cultures & Traditions',
       tagline: 'Explore storytelling, kinship, architecture, and how societies solve universal human questions.',
+      signalTitle: 'Human Mosaic Signal',
+      signal: 'Cultural anthropology explores the dazzling ways human communities craft music, kinship, meals, and shelter\u2014showing that our own "normal" is just one creative solution among thousands.',
       icon: 'users',
       accent: '#F59E0B'
     },
@@ -179,6 +211,8 @@
       sector: 'Culture & Ideas',
       focusTag: 'Argument, Evidence & Clear Voice',
       tagline: 'Dissect persuasive arguments, weigh evidence, spot fallacies, and craft compelling writing.',
+      signalTitle: 'Clear Voice Beacon',
+      signal: 'Rhetoric and logic give you X-ray vision for everyday speeches, ads, and debates\u2014helping you separate strong evidence from clever persuasion tricks and share your own ideas clearly.',
       icon: 'book-open-text',
       accent: '#F472B6'
     },
@@ -189,6 +223,8 @@
       sector: 'Culture & Ideas',
       focusTag: 'Big Questions & First Principles',
       tagline: 'Test classic thought experiments, moral dilemmas, and clear reasoning from Socrates to AI.',
+      signalTitle: 'First Principles Ping',
+      signal: 'Philosophy explores the thrilling big questions beneath every other subject\u2014how we know what is true, what makes choices fair, and how humans should guide powerful inventions like AI.',
       icon: 'lightbulb',
       accent: '#FCD34D'
     },
@@ -199,6 +235,8 @@
       sector: 'Culture & Ideas',
       focusTag: 'Constitutions, Law & Community',
       tagline: 'Explore checks and balances, federalism, civil rights, and how citizens shape public life.',
+      signalTitle: 'Civic Compass Signal',
+      signal: 'Civics reveals the living playbook of how communities turn disagreements into fair laws, protect individual liberties, and keep public power accountable to everyday citizens.',
       icon: 'scale',
       accent: '#FB7185'
     },
@@ -211,6 +249,8 @@
       sector: 'Arts, Mind & Making',
       focusTag: 'Rhythm, Harmony & Sound Waves',
       tagline: 'Hear and sculpt 3D intervals, chord geometry, overtones, and rhythm across global traditions.',
+      signalTitle: 'Harmonic Resonance Ping',
+      signal: 'Music theory turns sound into playable magic\u2014uncovering the crisp ratios behind soaring film scores, infectious rhythms, and why certain notes blend together like sunlight.',
       icon: 'music',
       accent: '#C084FC'
     },
@@ -221,6 +261,8 @@
       sector: 'Arts, Mind & Making',
       focusTag: 'Perspective, Color & Composition',
       tagline: 'Play with 3D vanishing points, light, color harmony, and timeless creative breakthroughs.',
+      signalTitle: 'Perspective Grid Flash',
+      signal: 'Visual art and spatial design unlock how human eyes read depth, shadow, and color\u2014letting illustrators, architects, and game artists turn a flat canvas into an unforgettable 3D world.',
       icon: 'paintbrush',
       accent: '#FB7185'
     },
@@ -231,6 +273,8 @@
       sector: 'Arts, Mind & Making',
       focusTag: 'Memory, Perception & Habits',
       tagline: 'Uncover optical illusions, attention, cognitive shortcuts, and the science of learning itself.',
+      signalTitle: 'Neural Spark Channel',
+      signal: 'Psychology explores the most fascinating lab you\u2019ll ever own\u2014your own mind\u2014revealing how memory builds lasting skills, why illusions trick our eyes, and how tiny habits grow.',
       icon: 'brain',
       accent: '#A78BFA'
     },
@@ -241,6 +285,8 @@
       sector: 'Arts, Mind & Making',
       focusTag: 'Incentives, Markets & Compound Growth',
       tagline: 'Experiment with supply and demand, compound interest, trade-offs, and everyday financial savvy.',
+      signalTitle: 'Compound Curve Relay',
+      signal: 'Economics is the science of everyday choices, incentives, and trade-offs\u2014and understanding compound growth early in life is one of the quietest superpowers in the real world.',
       icon: 'coins',
       accent: '#FBBF24'
     },
@@ -251,6 +297,8 @@
       sector: 'Arts, Mind & Making',
       focusTag: 'Ideas, Strategy & Real-World Value',
       tagline: 'Build a venture from spark to launch\u2014balancing curiosity, customer needs, teamwork, and ethics.',
+      signalTitle: 'Venture Spark Beacon',
+      signal: 'Entrepreneurship turns empathy and creative curiosity into real products and services\u2014teaching you how to listen to real people, build scrappy prototypes, and create lasting value.',
       icon: 'briefcase',
       accent: '#34D399'
     },
@@ -261,6 +309,8 @@
       sector: 'Arts, Mind & Making',
       focusTag: 'Structures, Machines & Human Design',
       tagline: 'Stress-test 3D bridges, gears, solar microgrids, and human-centered inventions from blueprint up.',
+      signalTitle: 'Structural Load Pulse',
+      signal: 'Engineering and architecture blend physics, geometry, and human empathy to transform steel, timber, circuits, and sunlight into soaring bridges, clean microgrids, and inspiring spaces.',
       icon: 'drafting-compass',
       accent: '#38BDF8'
     }
@@ -268,28 +318,28 @@
 
   const GRADE_BRIEFS = {
     explorer: {
-      summary: 'Story-first intuition & everyday analogies',
+      summary: 'Story-first intuition, everyday analogies & Explorer Spark scaffolding',
       physics:
         'An orbit is just falling toward a planet while zooming sideways so fast that you keep missing the ground!',
       history:
         'Discover why ancient towns hugged muddy rivers and how extra food let people invent new jobs like pottery and building!'
     },
     voyager: {
-      summary: 'Clear cause-and-effect & core models',
+      summary: 'Clear cause-and-effect, core models & 4-band offline Coach Nova',
       physics:
         'Too slow crashes, too fast escapes into deep space, and the sweet-spot speed traces a smooth circle.',
       history:
         'Trace the chain reaction from seasonal floodplain silt and gated irrigation canals to food surplus, job specialization, and urban states.'
     },
     navigator: {
-      summary: 'High school mastery & deep conceptual links',
+      summary: 'High school mastery, deep conceptual links & 4-band offline Coach Nova',
       physics:
         'Gravity supplies centripetal force (GMm/r\u00b2 = mv\u00b2/r), fixing circular speed at v = \u221a(GM/r) and escape speed at \u221a2 \u00d7 v_circ.',
       history:
         'Analyze how hydraulic engineering in Mesopotamia, Egypt, the Indus, and Yellow River valleys created both agricultural surplus and centralized governance.'
     },
     scholar: {
-      summary: 'Deep analytical synthesis, primary evidence & derivations',
+      summary: 'Deep analytical synthesis, primary evidence & optional 5th Scholar Extension (+25 \u2726)',
       physics:
         'Specific orbital energy \u03b5 = v\u00b2/2 \u2212 GM/r separates bound ellipses (\u03b5 < 0, eccentricity e < 1) from parabolic/hyperbolic escape (\u03b5 \u2265 0).',
       history:
@@ -324,6 +374,7 @@
     briefcase: '<path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /><rect width="20" height="14" x="2" y="6" rx="2" />',
     'drafting-compass': '<path d="m12.99 6.74 1.93 3.44" /><path d="M19.136 12a10 10 0 0 1-14.271 0" /><path d="m21 21-2.16-3.84" /><path d="m3 21 8.02-14.26" /><circle cx="12" cy="5" r="2" />',
     radar: '<path d="M19.07 4.93A10 10 0 0 0 6.99 3.34" /><path d="M4 6h.01" /><path d="M2.29 9.62A10 10 0 1 0 21.31 8.35" /><path d="M16.24 7.76A6 6 0 1 0 8.23 16.67" /><circle cx="12" cy="12" r="2" /><path d="m13.41 10.59 5.66-5.66" />',
+    radio: '<path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9" /><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5" /><circle cx="12" cy="12" r="2" /><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5" /><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19" />',
     check: '<polyline points="20 6 9 17 4 12" />'
   };
 
@@ -1081,7 +1132,7 @@
   }
 
   /* ==========================================================================
-     4. Uncharted Deep Space (20 Star Systems) Explorer + Probe Dispatch
+     4. Uncharted Deep Space (25 Star Systems) Explorer + Probe Dispatch
      ========================================================================== */
   function initUnchartedExplorer() {
     const grid = document.getElementById('unchartedGrid');
@@ -1117,7 +1168,22 @@
       const count = Object.keys(probed).filter(function (id) {
         return !!probed[id];
       }).length;
-      probeCounterText.textContent = count + ' / 20 probes dispatched';
+      probeCounterText.textContent = count + ' / ' + UNCHARTED_SYSTEMS.length + ' probes dispatched';
+    }
+
+    function createSignalEl(sys) {
+      const box = document.createElement('div');
+      box.className = 'radar-signal';
+      box.innerHTML =
+        '<div class="radar-signal-head">' +
+          makeIconSvg('radio') +
+          '<span>Incoming Signal</span>' +
+        '</div>' +
+        '<div class="radar-signal-title"></div>' +
+        '<p class="radar-signal-text"></p>';
+      box.querySelector('.radar-signal-title').textContent = sys.signalTitle || (sys.name + ' Signal');
+      box.querySelector('.radar-signal-text').textContent = sys.signal || sys.tagline;
+      return box;
     }
 
     function renderGrid() {
@@ -1136,6 +1202,7 @@
 
         const cell = document.createElement('article');
         cell.className = 'radar-cell';
+        cell.setAttribute('data-sys-id', sys.id);
         cell.style.setProperty('--cell-accent', sys.accent);
 
         cell.innerHTML =
@@ -1162,6 +1229,10 @@
         cell.querySelector('.radar-focus').textContent = sys.focusTag;
         cell.querySelector('.radar-tagline').textContent = sys.tagline;
 
+        if (isProbed) {
+          cell.appendChild(createSignalEl(sys));
+        }
+
         fragment.appendChild(cell);
       }
 
@@ -1175,6 +1246,10 @@
       if (!btn) return;
       const id = btn.getAttribute('data-probe-id');
       if (!id) return;
+      const sys = UNCHARTED_SYSTEMS.find(function (item) {
+        return item.id === id;
+      });
+      if (!sys) return;
 
       probed[id] = !probed[id];
       if (!probed[id]) delete probed[id];
@@ -1183,6 +1258,17 @@
       const active = !!probed[id];
       btn.setAttribute('aria-pressed', active ? 'true' : 'false');
       btn.innerHTML = makeIconSvg(active ? 'check' : 'radar') + '<span>' + (active ? 'Probed' : 'Send Probe') + '</span>';
+
+      const cell = btn.closest('.radar-cell');
+      if (cell) {
+        const existingSignal = cell.querySelector('.radar-signal');
+        if (active && !existingSignal) {
+          cell.appendChild(createSignalEl(sys));
+        } else if (!active && existingSignal) {
+          existingSignal.parentNode.removeChild(existingSignal);
+        }
+      }
+
       updateProbeCounter();
     });
 

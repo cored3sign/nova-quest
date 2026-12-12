@@ -1,9 +1,39 @@
 /**
- * KINETIC Offline Coach Nova — Context-Aware Socratic Physics Intuition Engine
- * Works 100% offline with zero API key required. Always concise (max 2 short
- * paragraphs), warm, analogy-rich, and strictly spoiler-free during Stage 3 quizzes.
+ * KINETIC Offline Coach Nova — Grade-Adaptive Socratic Physics Intuition Engine
+ * Works 100% offline with zero API key required. Chrome 69 / Safari 15 safe
+ * (no regex lookbehinds), concise (max 2 short paragraphs), warm, analogy-rich,
+ * grade-adapted across Explorer/Voyager/Navigator/Scholar, and strictly
+ * spoiler-free during Stage 3 quizzes.
  */
 import { getLevelById } from './levels.js';
+import { PHYSICS_GRADE_BRIEFS } from '../modules/physics/gradeBriefs.js';
+
+const GRADE_EXTEND = {
+  explorer: {
+    opener: 'Picture yourself stepping right into that physics adventure:',
+    nudge: 'What do you predict happens if you tweak just one thing in your head?',
+    study: 'Great physics explorers never just memorize scary symbols — they turn every idea into a clear mental movie: WHAT is pushing, WHICH way does it move, and WHAT happens if you double or zero one piece?\n\nTry explaining a level out loud in 3 everyday sentences like you’re teaching a friend — once the picture clicks, the science is already yours!'
+  },
+  voyager: {
+    opener: 'Follow the cause-and-effect chain here:',
+    nudge: 'What changes first if you double or shrink one variable in that setup?',
+    study: 'To level up in middle-school physics, trade blind formula hunting for crisp cause-and-effect! First sketch the scene with arrows, check your metric units, and predict whether the result should grow bigger or smaller.\n\nWhenever you spot an equation, ask: "What sits on top (bigger = bigger) and what sits on the bottom (bigger = smaller)?" That habit makes science feel natural!'
+  },
+  navigator: {
+    opener: 'Here is the core intuition behind this principle:',
+    nudge: 'Want to test a "What If" extreme case together?',
+    study: 'Here is the real secret that turns a Physics B into an A: never start by hunting for a formula! First sketch the scene (even a 5-second doodle with arrows), convert units into base SI (m, kg, s), and predict in plain English whether the answer should get bigger or smaller.\n\nThen test extreme cases in your head — "What if mass doubled? What if friction were zero?" That habit catches 90% of trick exam questions before you even touch a calculator!'
+  },
+  scholar: {
+    opener: 'Analytical lens (scaling, limits & conservation):',
+    nudge: 'How does dimensional analysis or a limiting case (θ → 0°/90°, drag → 0) verify that relation?',
+    study: 'For Honors/AP Physics synthesis, solve symbolically FIRST before touching numbers: check dimensional homogeneity, test limiting cases (θ → 0°, θ → 90°, or friction → 0), and check which conservation laws hold versus where non-conservative work enters.\n\nTracking scaling exponents (v² in KE and centripetal force, I² in Joule heating, 1/r² in gravity) lets you crack multi-step analytical problems cleanly!'
+  }
+};
+
+function getBand(gradeLevel) {
+  return GRADE_EXTEND[gradeLevel] || GRADE_EXTEND.navigator;
+}
 
 const LEVEL_LAB_COACH = {
   1: 'In the Scale Chamber, slide all the way down to 1 mm and all the way up to 1 km to feel how clean powers of 10 really are. Notice how every jump shifts the decimal by 3 places — zero messy fractions!\n\nWatch how the object size morphs across six orders of magnitude while the meter stays your calm anchor in the middle.',
@@ -30,6 +60,59 @@ const LEVEL_QUIZ_FALLBACK = {
   9: 'Remember the marching band hitting mud: higher refractive index n slows light down and pivots rays TOWARD the 90° Normal line, while escaping from high-n to low-n past the Critical Angle locks 100% of the light inside!',
   10: 'Picture Newton’s cannonball: orbiting is nonstop free-fall around a curving planet! Gravity fades by distance SQUARED (1/r²), and closer orbits feel stronger pull so they demand faster sideways speed.'
 };
+
+const SCHOLAR_QUIZ_NUDGE_RULES = [
+  {
+    levelId: 1,
+    match: ['dimensional homogeneity', 'linear mass density'],
+    reply: 'Treat unit fractions just like algebraic fractions: dividing by (kg/m) is identical to multiplying by (m/kg)!\n\nWatch which unit cancels top and bottom, then think about what stays inside the square root.'
+  },
+  {
+    levelId: 2,
+    match: ['avoid skidding', 'a_c = v² / r'],
+    reply: 'Keep radius r and mass m fixed inside F_c = m·v² / r and focus purely on the exponent sitting on speed v!\n\nWhen speed doubles to 2v, what happens to (2v)²?'
+  },
+  {
+    levelId: 3,
+    match: ['sin 2θ', '30° and one at 60°'],
+    reply: 'Evaluate both pieces separately: first plug 30° and 60° into sin(2θ) for range R, then compare initial upward speed v₀·sin θ to see which angle stays airborne longer!\n\nDo complementary angles share the exact same sine of double the angle?'
+  },
+  {
+    levelId: 4,
+    match: ['θ_max', 'steepest angle'],
+    reply: 'Write out mg·sin(θ_max) = μ_s·mg·cos(θ_max) and spot the common factor appearing on BOTH sides of the equals sign!\n\nOnce you cancel m·g and divide by cos(θ_max), which trigonometric ratio remains?'
+  },
+  {
+    levelId: 5,
+    match: ['spontaneously cool', 'stopped pendulum'],
+    reply: 'Energy conservation (First Law) checks only the total Joule count—it doesn’t forbid air from cooling down. Now invoke the Second Law of Thermodynamics!\n\nDoes turning tidy pendulum swings into random jiggling air molecules raise or lower disorder (entropy)?'
+  },
+  {
+    levelId: 6,
+    match: ['restitution e = 0', 'locking together at v/2'],
+    reply: 'Compare KE_before = ½·m·v² against KE_after = ½·(2m)·(v/2)² step by step!\n\nDon’t forget BOTH changes at once: total mass doubled while velocity was cut in half and then SQUARED.'
+  },
+  {
+    levelId: 7,
+    match: ['3rd harmonic', 'l = n(λ/2)'],
+    reply: 'With both string ends pinned as nodes, each harmonic integer n fits n half-wavelength arches along the string and multiplies the fundamental frequency by n!\n\nPlug n = 3 into f_n = n·f₁ and picture how many oscillating arches fit between the ends.'
+  },
+  {
+    levelId: 8,
+    match: ['transformers step', 'r_wire'],
+    reply: 'Keep P = V·I constant: raising voltage by 10× cuts current I to 1/10. Now substitute (I / 10) into wire heat loss P_loss = I²·R_wire!\n\nRemember to square the 1/10 factor sitting inside I²!'
+  },
+  {
+    levelId: 9,
+    match: ['submerged in water', 'n₂ = 1.33'],
+    reply: 'Compare the ratio sin(θ_c) = n₂ / n₁ for air (1.00 / 1.50) versus water (1.33 / 1.50)!\n\nAs sin(θ_c) climbs closer to 1.0, does the critical angle θ_c open wider or shrink smaller?'
+  },
+  {
+    levelId: 10,
+    match: ['specific orbital energy', 'v_circ² = gm/r'],
+    reply: 'Set total specific orbital energy ε = ½·v_esc² − GM/r equal to 0 so ½·v_esc² = GM/r, then substitute GM/r = v_circ²!\n\nOnce you get v_esc² = 2·v_circ², take the square root of both sides—what factor appears?'
+  }
+];
 
 const QUIZ_NUDGE_RULES = [
   {
@@ -249,7 +332,7 @@ const TOPIC_LIBRARY = [
     levelId: 1,
     primary: buildWordPatterns(
       ['metric', 'kilo', 'milli', 'centi', 'si', 'meter', 'meters', 'millimeter', 'millimeters', 'kilometer', 'kilometers', 'kilogram', 'kilograms', 'unit', 'units'],
-      ['convert', 'convers'],
+      ['convert', 'convers', 'dimension'],
       [/\bpowers?\s+of\s+(?:10|ten)\b/i]
     ),
     secondary: buildWordPatterns(['scale']),
@@ -258,7 +341,7 @@ const TOPIC_LIBRARY = [
   {
     levelId: 2,
     primary: buildWordPatterns(
-      ['velocity', 'vector', 'vectors', 'scalar', 'scalars', 'roundabout'],
+      ['velocity', 'vector', 'vectors', 'scalar', 'scalars', 'roundabout', 'centripetal'],
       [],
       [/\bspeed\s+(?:vs\.?|versus|and)\s+velocity\b/i]
     ),
@@ -298,27 +381,27 @@ const TOPIC_LIBRARY = [
   {
     levelId: 5,
     primary: buildWordPatterns(
-      ['energy', 'kinetic', 'potential', 'pendulum', 'thermal', 'joule', 'joules', 'roller coaster', 'mgh', 'work'],
-      ['conserv'],
-      [/\b(?:1\/2|½)\s*m\s*v/i]
+      ['energy', 'kinetic', 'potential', 'pendulum', 'thermal', 'joule', 'joules', 'roller coaster', 'mgh', 'entropy'],
+      [],
+      [/\b(?:1\/2|½)\s*m\s*v/i, /\bconservation\s+of\s+energy\b/i, /\benergy\s+conserv/i, /\bwork\s+done\b/i, /\bwork[\s-]energy\b/i]
     ),
-    secondary: buildWordPatterns(['heat']),
+    secondary: buildWordPatterns(['heat'], ['conserv']),
     reply: 'Treat Energy like a locked bank account: Potential Energy (mgh) is savings stored in height, Kinetic Energy (½mv²) is spending cash in speed, and friction shifts energy into Thermal Energy (Heat) — so total energy NEVER disappears!\n\nWatch that sneaky ² on velocity in ½mv²: doubling your speed gives you FOUR times the Kinetic Energy, which is why braking distances quadruple when you go twice as fast!'
   },
   {
     levelId: 6,
     primary: buildWordPatterns(
-      ['momentum', 'sticky', 'crash', 'crashes', 'impulse', 'recoil'],
+      ['momentum', 'sticky', 'crash', 'crashes', 'impulse', 'recoil', 'restitution'],
       ['collis', 'elast', 'inelast'],
-      [/\bp\s*=\s*m\s*[·*×]?\s*v\b/i]
+      [/\bp\s*=\s*m\s*[·*×]?\s*v\b/i, /\bconservation\s+of\s+momentum\b/i, /\bmomentum\s+conserv/i]
     ),
-    secondary: buildWordPatterns(['mass']),
+    secondary: buildWordPatterns(['mass'], ['conserv']),
     reply: 'Momentum (p = m·v) is "mass in motion" — how tough it is to stop something. A slow freight car and a blazing fastball can carry the exact same momentum! In any isolated crash, Total Momentum BEFORE always equals Total Momentum AFTER.\n\nGolden rule for tests: always assign (+) for right and (−) for left! Even in a messy 0% sticky crash where Kinetic Energy turns into sound and heat, signed momentum stays 100% conserved.'
   },
   {
     levelId: 7,
     primary: buildWordPatterns(
-      ['wave', 'waves', 'hertz', 'hz', 'standing wave', 'node', 'nodes', 'pitch', 'sound'],
+      ['wave', 'waves', 'hertz', 'hz', 'standing wave', 'node', 'nodes', 'pitch', 'sound', 'harmonic', 'harmonics'],
       ['frequen', 'waveleng', 'amplitud', 'antinod'],
       [/\bv\s*=\s*f\s*[·*×]?\s*(?:λ|lambda)\b/i]
     ),
@@ -360,25 +443,56 @@ const TOPIC_LIBRARY = [
 function findBestTopicReply(text, activeLevelId = 0) {
   let bestEntry = null;
   let bestScore = 0;
+  let bestPrimaryHits = 0;
 
   for (const entry of TOPIC_LIBRARY) {
+    let primaryHits = 0;
     let score = 0;
     for (const rx of entry.primary) {
-      if (rx.test(text)) score += 2;
+      if (rx.test(text)) {
+        primaryHits += 1;
+        score += 4;
+      }
     }
     for (const rx of entry.secondary) {
       if (rx.test(text)) score += 1;
     }
     if (score > 0 && activeLevelId && entry.levelId === activeLevelId) {
-      score += 3;
+      score += 2;
     }
     if (score > bestScore) {
       bestScore = score;
+      bestPrimaryHits = primaryHits;
       bestEntry = entry;
     }
   }
 
-  return bestEntry ? bestEntry.reply : null;
+  return bestEntry
+    ? { reply: bestEntry.reply, levelId: bestEntry.levelId, primaryHits: bestPrimaryHits }
+    : null;
+}
+
+function adaptReplyForGrade(reply, gradeLevel, matchedLevelId) {
+  const briefs = matchedLevelId ? PHYSICS_GRADE_BRIEFS[matchedLevelId] : null;
+  const parts = reply.split('\n\n');
+  const p1 = parts[0];
+
+  if (gradeLevel === 'explorer') {
+    if (briefs && briefs.explorer) {
+      return `${p1}\n\nExplorer takeaway: ${briefs.explorer}`;
+    }
+    return `${p1}\n\n${parts[1] || 'Picture that scene in your head — what surprised you most?'}`;
+  }
+  if (gradeLevel === 'voyager') {
+    if (briefs && briefs.voyager) {
+      return `${p1}\n\nCause-and-effect spotlight: ${briefs.voyager}`;
+    }
+    return `${p1}\n\n${parts[1] || 'Cause-and-effect check: what happens if you double one part of that setup?'}`;
+  }
+  if (gradeLevel === 'scholar' && briefs && briefs.scholar) {
+    return `${p1}\n\nScholar lens: ${briefs.scholar}`;
+  }
+  return parts.slice(0, 2).join('\n\n');
 }
 
 function countTotalStars(stars) {
@@ -392,12 +506,21 @@ function buildQuizHint(prompt, context) {
   const activeLevelId = Number(context.levelId) || 0;
   const askedDirectAnswer = /\b(tell me the answer|just give|which option|is it a|is it b|is it c|what is the answer|answer please)\b/.test(lowerPrompt);
 
-  const orderedRules = activeLevelId
+  const orderedScholar = activeLevelId
+    ? [
+        ...SCHOLAR_QUIZ_NUDGE_RULES.filter((r) => r.levelId === activeLevelId),
+        ...SCHOLAR_QUIZ_NUDGE_RULES.filter((r) => r.levelId !== activeLevelId)
+      ]
+    : SCHOLAR_QUIZ_NUDGE_RULES;
+
+  const orderedCore = activeLevelId
     ? [
         ...QUIZ_NUDGE_RULES.filter((r) => r.levelId === activeLevelId),
         ...QUIZ_NUDGE_RULES.filter((r) => r.levelId !== activeLevelId)
       ]
     : QUIZ_NUDGE_RULES;
+
+  const orderedRules = [...orderedScholar, ...orderedCore];
 
   let nudge = null;
   for (const rule of orderedRules) {
@@ -421,17 +544,22 @@ function buildQuizHint(prompt, context) {
 
 function buildFormulaReply(prompt, context) {
   const activeLevelId = Number(context.levelId) || 0;
+  const gradeLevel = context.gradeLevel || 'navigator';
+  const band = getBand(gradeLevel);
   const level = activeLevelId ? getLevelById(activeLevelId) : null;
 
   // Check if user specifically asked about a topic's formula
   const topicMatch = findBestTopicReply(prompt, activeLevelId);
-  if (topicMatch) return topicMatch;
-
-  if (level && level.formula) {
-    return `Here is Level ${level.id}’s equation in plain English: ${level.formula.eq}. ${level.formula.plain}\n\nWhat-If intuition check: ${level.formula.whatIf}`;
+  if (topicMatch) {
+    return adaptReplyForGrade(topicMatch.reply, gradeLevel, topicMatch.levelId);
   }
 
-  return 'Every physics equation is just a short sentence about cause and effect — never a random alphabet soup! Ask yourself two questions: what sits on TOP (bigger = bigger result) and what sits on the BOTTOM (bigger = smaller result)?\n\nDrop any formula like F = ma, I = V/R, v = f·λ, or KE = ½mv² and I’ll decode it into an everyday mental picture!';
+  if (level && level.formula) {
+    const baseReply = `Here is Level ${level.id}’s equation in plain English: ${level.formula.eq}. ${level.formula.plain}\n\nWhat-If intuition check: ${level.formula.whatIf}`;
+    return adaptReplyForGrade(baseReply, gradeLevel, level.id);
+  }
+
+  return `Every physics equation is just a short sentence about cause and effect — never a random alphabet soup! Ask yourself two questions: what sits on TOP (bigger = bigger result) and what sits on the BOTTOM (bigger = smaller result)?\n\n${band.nudge}`;
 }
 
 export function getOfflineNovaReply(prompt, context = {}) {
@@ -439,6 +567,8 @@ export function getOfflineNovaReply(prompt, context = {}) {
   const lower = cleanPrompt.toLowerCase();
   const levelId = Number(context.levelId) || 0;
   const stage = Number(context.stage) || 0;
+  const gradeLevel = context.gradeLevel || 'navigator';
+  const band = getBand(gradeLevel);
   const level = levelId ? getLevelById(levelId) : null;
 
   // 1. Stage 3 Quiz Mode: NEVER spoil the answer — give razor-sharp Socratic hints!
@@ -460,18 +590,24 @@ export function getOfflineNovaReply(prompt, context = {}) {
     return buildFormulaReply(cleanPrompt, context);
   }
 
-  // 4. B-to-A Study Strategy & Confidence Coaching
-  if (/\b(study|test|exam|quiz|grade|b into an a|b to an a|memoriz|nervous|hard|confus|tips|habit|homework)\b/.test(lower)) {
-    return 'Here is the real secret that turns a Physics B into an A: never start by hunting for a formula! First sketch the scene (even a 5-second doodle with arrows), convert units into base SI (m, kg, s), and predict in plain English whether the answer should get bigger or smaller.\n\nThen test extreme cases in your head — "What if mass doubled? What if friction were zero?" That habit catches 90% of trick exam questions before you even touch a calculator!';
+  // 4. High-Confidence Primary Physics Topic Match (checked BEFORE generic study tips!)
+  const topicMatch = findBestTopicReply(cleanPrompt, levelId);
+  const explicitStudyAsk = /\b(study tip|study tips|exam prep|how do i study|b into an a|b to an a|homework|ap physics|memoriz[a-z]*)\b/.test(lower);
+  if (topicMatch && topicMatch.primaryHits > 0 && !explicitStudyAsk) {
+    return adaptReplyForGrade(topicMatch.reply, gradeLevel, topicMatch.levelId);
   }
 
-  // 5. Specific Physics Topic Match across all 10 Levels (word-boundary + active level priority)
-  const topicReply = findBestTopicReply(cleanPrompt, levelId);
-  if (topicReply) {
-    return topicReply;
+  // 5. Grade-Adapted Study Strategy & Confidence Coaching
+  if (/\b(study|test|exam|quiz|grade|b into an a|b to an a|memoriz[a-z]*|nervous|hard|confus[a-z]*|tips|habit|homework|ap physics)\b/.test(lower)) {
+    return band.study;
   }
 
-  // 6. Warm Greetings / Thanks / Who is Coach Nova
+  // 6. Secondary / General Physics Topic Match across all 10 Levels
+  if (topicMatch) {
+    return adaptReplyForGrade(topicMatch.reply, gradeLevel, topicMatch.levelId);
+  }
+
+  // 7. Warm Greetings / Thanks / Who is Coach Nova
   if (/^(hi|hey|hello|yo|sup|good morning|good evening|thanks|thank you|thx)\b/.test(lower) || /\bwho are you\b/.test(lower)) {
     const earned = countTotalStars(context.stars);
     const starNote = earned > 0 ? `You’ve already stacked ${earned} stars — awesome momentum!` : 'You’re building rock-solid physics intuition from the ground up!';
@@ -481,16 +617,17 @@ export function getOfflineNovaReply(prompt, context = {}) {
     return `Hey! I’m Coach Nova, your intuition-first physics teammate. ${starNote}\n\n${topicInvite}`;
   }
 
-  // 7. Context-Aware Active Level Fallback (never generic or robotic!)
+  // 8. Context-Aware Active Level Fallback (tailored to gradeLevel!)
   if (level) {
     if (stage === 2 && LEVEL_LAB_COACH[level.id]) {
       const livePrefix = context.labState ? `Right now your lab reads ${context.labState}. ` : '';
       return `${livePrefix}${LEVEL_LAB_COACH[level.id]}`;
     }
-    return `Great question to explore while you’re in Level ${level.id} (${level.title})! Keep this core mental model front and center: ${level.formula.plain}\n\nWatch out for the classic trap too — ${level.commonTrap.truth} Want to test a "What If" scenario together?`;
+    const brief = (PHYSICS_GRADE_BRIEFS[level.id] && PHYSICS_GRADE_BRIEFS[level.id][gradeLevel]) || level.formula.plain;
+    return `${band.opener} In Level ${level.id} (${level.title}), ${brief}\n\nWatch out for a classic trap too — ${level.commonTrap.truth} ${band.nudge}`;
   }
 
-  // 8. Global Goal-Aware Fallback
+  // 9. Global Grade-Aware Fallback
   const goalLine = context.goal ? `We’re right on track toward your goal ("${context.goal}")!` : 'Every great physicist starts by asking "why?" before touching a calculator!';
-  return `${goalLine} Try asking me about any KINETIC topic — like metric units, projectiles, Newton’s ramps, energy conservation, momentum crashes, standing waves, Ohm’s Law circuits, Snell’s Law lasers, or orbital gravity.\n\nIf you’re stuck on a homework problem, tell me what is moving or pushing in the story and we’ll break it down without scary jargon!`;
+  return `${goalLine} Try asking me about any KINETIC topic — like metric units, projectiles, Newton’s ramps, energy conservation, momentum crashes, standing waves, Ohm’s Law circuits, Snell’s Law lasers, or orbital gravity.\n\n${band.nudge}`;
 }

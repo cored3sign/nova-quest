@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.4.0 — 2026-12-12
+- Added **Interactive Probe Transmissions** across all 25 uncharted deep-space Star Systems: dispatching a probe expands an inline **Incoming Probe Transmission** with a warm real-world curiosity hook and a 1-question intuition riddle awarding `+10 ✦` Stardust and `+15 XP` on first decode (persisted in `decodedProbes` and `NOVA3:` cross-device sync codes).
+- Added the **8th Hidden Secret Badge (`Deep-Space Scout`, `+75 ✦`)**, unlocked automatically upon dispatching probes to 3 uncharted Star Systems in the Galaxy Catalog.
+- Added the **Next Horizons (Probed Frontiers)** shelf inside **Hero Profile → Mastery**, surfacing probed worlds, live `Decoded` status badges, and a quick **Explore Galaxy Catalog** action.
+- Added **Real Grade-Scaled Check-In Depth**: friendly mint **Explorer Spark** conceptual scaffolding cards for Grades 5–6 (`explorer`) and an optional zero-stress 5th **Scholar Extension** honors challenge (`+25 ✦` / `+25 XP`) for Grades 11–12 (`scholar`) that never risks the 3-Star First-Try Crown.
+- Expanded offline **Coach Nova** to full 4-band grade-level voice depth across both **Physics (`KINETIC`)** and **World History (`CHRONOS`)**, and upgraded the GitHub Pages showcase (`docs/`) with inline **Incoming Signal** teasers on all 25 uncharted probe cards.
+
 ## 3.3.1 — 2026-12-12
 - Added **Latin (`RADIX`)** to the **Languages (6)** sector as a bridge between modern language learning (Romance & English etymological roots) and Latin's living practical role across contemporary science, medicine, biology, and law—bringing the Nova Quest Galaxy to **27 Star Systems** (`2 Available to Visit` + `25 Uncharted Deep Space`).
 

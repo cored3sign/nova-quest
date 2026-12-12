@@ -223,6 +223,15 @@ export const SECRET_BADGES = [
     icon: 'sparkles',
     accent: '#FCD34D',
     reward: 75
+  },
+  {
+    id: 'deep-space-scout',
+    title: 'Deep-Space Scout',
+    clue: 'Dispatch probes to 3 uncharted Star Systems in the Galaxy catalog.',
+    desc: 'Charted curiosity signals across 3 undiscovered Star Systems!',
+    icon: 'radar',
+    accent: '#38BDF8',
+    reward: 75
   }
 ];
 

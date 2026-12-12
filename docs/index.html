@@ -14,6 +14,45 @@
   <meta name="theme-color" content="#060913" />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <link rel="stylesheet" href="./styles.css" />
+  <style>
+    .radar-signal {
+      margin-top: 4px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background-color: rgba(18, 26, 48, 0.86);
+      border: 1px solid rgba(56, 189, 248, 0.34);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .radar-signal-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--cyan);
+    }
+    .radar-signal-head svg {
+      width: 13px;
+      height: 13px;
+      flex-shrink: 0;
+    }
+    .radar-signal-title {
+      font-family: var(--font-display);
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+    .radar-signal-text {
+      font-size: 0.84rem;
+      line-height: 1.5;
+      color: var(--ink-secondary);
+    }
+  </style>
 </head>
 <body id="top">
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -305,8 +344,10 @@
             </div>
             <p>
               Lock in understanding with four bite-sized check-in questions, friendly coaching hints,
-              and zero punitive scoring. A 60-second <strong>Daily Spark</strong> spaced-repetition
-              review resurfaces missed concepts gently over time.
+              and zero punitive scoring—scaling from mint <strong>Explorer Spark</strong> warm-up
+              scaffolding to an optional 5th <strong>Scholar Extension</strong> honors challenge
+              (<code>+25 &#10022;</code>, never risking your 3-Star crown), plus 60-second
+              <strong>Daily Spark</strong> spaced repetition.
             </p>
             <div class="journey-detail">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -551,8 +592,9 @@
               <p>
                 Inside the Galaxy Switcher, learners can preview 25 future Star Systems across five
                 sectors—including approachable conversational courses in Spanish, French, German,
-                and Japanese, plus living Latin bridging language roots with science and law—and
-                dispatch deep-space probes to mark the subjects they are most curious to explore next.
+                and Japanese, plus living Latin roots—and dispatch deep-space probes to intercept
+                curiosity signals and decode interactive riddles for Stardust. Click
+                <strong>Send Probe</strong> on any card below to preview its incoming signal!
               </p>
             </div>
             <div class="probe-counter tabular" id="probeCounter" aria-live="polite">
@@ -694,10 +736,11 @@
                 <h3>Coach Nova</h3>
               </div>
               <p>
-                A warm, intuition-first mentor that works 100% offline with awareness of the active
-                lesson, grade band, and live 3D lab parameters. Families who want open-ended live
-                dialogue can optionally add their own Gemini API key in Settings or macOS
-                Preferences (<span class="tabular">&#8984;,</span>).
+                A warm, intuition-first mentor featuring <strong>4-band offline Coach Nova across
+                both Physics and World History</strong>—adapting analogies, depth, and Socratic
+                questions to the active lesson, grade band, and live 3D lab parameters. Families
+                who want open-ended live dialogue can optionally add their own Gemini API key in
+                Settings or macOS Preferences (<span class="tabular">&#8984;,</span>).
               </p>
             </div>
 
@@ -711,14 +754,14 @@
                   <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
                   <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
                 </svg>
-                <h3>Cosmic Outpost &amp; 7 Hidden Secret Badges</h3>
+                <h3>Cosmic Outpost &amp; 8 Hidden Secret Badges</h3>
               </div>
               <p>
                 Spend earned Stardust—never real money—on <em>Nova Hint Beacons</em>,
                 <em>Orbital Streak Shields</em>, <em>Time Warp Passes</em>, 6 Starship Emblems,
-                3 Victory Burst FX, and 4 live Cosmos Themes while discovering 7 hidden secret
-                badges like <em>Dual-Galaxy Explorer</em>, <em>Chrono Archivist</em>, and
-                <em>Zero-Gravity Ace</em>.
+                3 Victory Burst FX, and 4 live Cosmos Themes while discovering 8 hidden secret
+                badges like <em>Dual-Galaxy Explorer</em>, <em>Chrono Archivist</em>,
+                <em>Zero-Gravity Ace</em>, and <em>Deep-Space Scout</em>.
               </p>
               <div class="theme-swatches" aria-label="Four unlockable Cosmos Themes">
                 <span class="theme-chip">

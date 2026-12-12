@@ -1,4 +1,4 @@
-import { MODULE_CATALOG, getActiveModule } from '../modules/registry.js';
+import { MODULE_CATALOG, UNCHARTED_SYSTEMS, getActiveModule } from '../modules/registry.js';
 import { getGradeBand } from '../engine/gradeBands.js';
 import { SECRET_BADGES, getEmblemById } from '../engine/storeCatalog.js';
 import {
@@ -9,6 +9,7 @@ import {
   globalTotalStars,
   globalMaxStars,
   isLevelUnlocked,
+  isProbeDecoded,
   getUnlockedBadges,
   getWorldProgress
 } from '../engine/state.js';
@@ -204,6 +205,11 @@ export function renderProfileTab(container, actions = {}) {
   const grade = getGradeBand(state.gradeLevel);
   const emblem = getEmblemById(state.equipped && state.equipped.emblem);
   const boostLevel = findWeakestUnlockedLevel(mod);
+  const probedIds = Array.isArray(state.probedSystems) ? state.probedSystems : [];
+  const probedFrontiers = probedIds
+    .map((id) => UNCHARTED_SYSTEMS.find((s) => s.id === id))
+    .filter(Boolean);
+  const decodedFrontierCount = probedFrontiers.filter((s) => isProbeDecoded(s.id)).length;
 
   subBody.innerHTML = `
     <div class="space-y-5">
@@ -282,6 +288,68 @@ export function renderProfileTab(container, actions = {}) {
         </div>
       </section>
 
+      <section class="p-4 rounded-2xl bg-surface border border-white/10 space-y-3" aria-label="Next Horizons Probed Frontiers">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <i data-lucide="radar" class="w-4 h-4 text-skyPop shrink-0"></i>
+            <h3 class="font-display font-bold text-sm text-white truncate">Next Horizons (Probed Frontiers)</h3>
+          </div>
+          <span class="font-mono text-[11px] font-bold text-skyPop tabular-nums shrink-0">
+            ${probedFrontiers.length} / ${UNCHARTED_SYSTEMS.length}
+          </span>
+        </div>
+
+        ${probedFrontiers.length > 0 ? `
+          <div class="space-y-2">
+            ${probedFrontiers.map((sys) => {
+              const decoded = isProbeDecoded(sys.id);
+              return `
+                <div class="px-3 py-2.5 rounded-xl bg-night border ${decoded ? 'border-mintPop/35' : 'border-white/10'} flex items-center justify-between gap-2.5">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style="background:${sys.accent}22; color:${sys.accent};">
+                      <i data-lucide="${escapeHtml(sys.icon)}" class="w-4 h-4"></i>
+                    </div>
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-1.5">
+                        <p class="font-display font-bold text-xs text-white truncate">${escapeHtml(sys.name)}</p>
+                        <span class="font-mono text-[9px] font-bold px-1.5 py-0.5 rounded bg-surface text-slate-300 shrink-0">${escapeHtml(sys.codename)}</span>
+                      </div>
+                      <p class="text-[11px] text-slate-400 truncate">${escapeHtml(sys.sector)}</p>
+                    </div>
+                  </div>
+                  ${decoded ? `
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-mintPop/15 border border-mintPop/35 text-mintPop font-mono text-[10px] font-bold shrink-0">
+                      <i data-lucide="check-circle-2" class="w-3 h-3"></i>
+                      <span>Decoded</span>
+                    </span>
+                  ` : `
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-skyPop/15 border border-skyPop/30 text-skyPop font-mono text-[10px] font-bold shrink-0">
+                      <i data-lucide="radio" class="w-3 h-3"></i>
+                      <span>Probed</span>
+                    </span>
+                  `}
+                </div>
+              `;
+            }).join('')}
+          </div>
+          ${decodedFrontierCount > 0 ? `
+            <p class="text-[11px] text-slate-300 font-mono tabular-nums">
+              ${decodedFrontierCount} of ${probedFrontiers.length} probe transmission${probedFrontiers.length === 1 ? '' : 's'} decoded.
+            </p>
+          ` : ''}
+        ` : `
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Explore ${UNCHARTED_SYSTEMS.length} uncharted worlds in the Galaxy Switcher — dispatch probes to intercept curiosity signals and decode riddles for +10 ✦!
+          </p>
+        `}
+
+        <button id="profileExploreGalaxyBtn" type="button" class="btn-game btn-slate w-full py-2.5 rounded-xl border border-skyPop/35 font-display font-bold text-xs text-skyPop flex items-center justify-center gap-2">
+          <i data-lucide="radar" class="w-3.5 h-3.5"></i>
+          <span>Explore Galaxy Catalog</span>
+          <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+        </button>
+      </section>
+
       <section class="space-y-2.5">
         <h3 class="font-display font-bold text-base text-white">${escapeHtml(mod.planetLabel)} Mastery</h3>
         <div class="space-y-2.5">
@@ -349,6 +417,14 @@ export function renderProfileTab(container, actions = {}) {
       const id = Number(boostBtn.getAttribute('data-boost-level'));
       SFX.tap();
       if (typeof actions.onStartLevel === 'function') actions.onStartLevel(id);
+    });
+  }
+
+  const exploreGalaxyBtn = subBody.querySelector('#profileExploreGalaxyBtn');
+  if (exploreGalaxyBtn) {
+    exploreGalaxyBtn.addEventListener('click', () => {
+      SFX.tap();
+      if (typeof actions.onOpenGalaxy === 'function') actions.onOpenGalaxy();
     });
   }
 
