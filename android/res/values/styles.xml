@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="KineticTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/kinetic_obsidian</item>
+        <item name="android:colorBackground">@color/kinetic_obsidian</item>
+        <item name="android:colorPrimary">@color/kinetic_sky</item>
+        <item name="android:colorPrimaryDark">@color/kinetic_obsidian</item>
+        <item name="android:colorAccent">@color/kinetic_violet</item>
+        <item name="android:statusBarColor">@color/kinetic_obsidian</item>
+        <item name="android:navigationBarColor">@color/kinetic_surface</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>

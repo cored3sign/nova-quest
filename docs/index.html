@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nova Quest — 3D Gamified Learning Galaxy for Deep Curiosity</title>
+  <meta name="description" content="Nova Quest is a free, open-source, 100% offline 3D gamified learning galaxy for Physics, World History, and 20 upcoming horizons. Runs natively on macOS and Android with zero ads or tracking." />
+  <link rel="canonical" href="https://cored3sign.github.io/nova-quest/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://cored3sign.github.io/nova-quest/" />
+  <meta property="og:title" content="Nova Quest — The 3D learning galaxy built for deep curiosity" />
+  <meta property="og:description" content="Free, open-source, offline-first 3D interactive labs and visual storytelling across Physics, World History, and 20 future Star Systems. Native macOS and Android apps." />
+  <meta property="og:image" content="https://cored3sign.github.io/nova-quest/img/nova-quest-logo.svg" />
+  <meta name="theme-color" content="#060913" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body id="top">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- Sticky Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand-link" href="#top" aria-label="Nova Quest Home">
+        <img class="brand-mark" src="./favicon.svg" alt="" width="34" height="34" />
+        <span class="brand-wordmark">Nova Quest</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <a href="#galaxy">Star Systems</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#privacy">Privacy</a>
+        <a href="#build">Build</a>
+      </nav>
+
+      <div class="header-actions">
+        <a class="btn btn--ghost" href="https://github.com/cored3sign/nova-quest" target="_blank" rel="noopener noreferrer" aria-label="Nova Quest on GitHub">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
+            <path d="M9 18c-4.51 2-5-2-7-2" />
+          </svg>
+          <span>GitHub</span>
+        </a>
+
+        <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="mobileDrawer" aria-label="Toggle navigation menu">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7" />
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <line x1="4" y1="17" x2="20" y2="17" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mobile-drawer" id="mobileDrawer" hidden>
+    <nav aria-label="Mobile Navigation">
+      <a href="#galaxy">Star Systems</a>
+      <a href="#how-it-works">How It Works</a>
+      <a href="#adapts">Grade Bands &amp; Coach Nova</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#build">Build From Source</a>
+    </nav>
+  </div>
+
+  <main id="main-content">
+    <!-- Asymmetric Hero -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <h1 id="hero-title">The 3D learning galaxy built for deep curiosity.</h1>
+          <p class="hero-lead">
+            Nova Quest helps young learners build real conceptual intuition and confidence across
+            Physics, World History, and 20 future horizons—through tactile 3D labs, visual stories,
+            and calm zero-stress mastery. Completely offline, free, and free of ads.
+          </p>
+
+          <div class="hero-actions">
+            <a class="btn btn--primary" href="https://github.com/cored3sign/nova-quest/releases/latest/download/NovaQuest-macOS-x64.zip">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="3" width="20" height="14" rx="2" />
+                <line x1="8" y1="21" x2="16" y2="21" />
+                <line x1="12" y1="17" x2="12" y2="21" />
+              </svg>
+              Download for macOS
+            </a>
+
+            <a class="btn btn--secondary" href="https://github.com/cored3sign/nova-quest/releases/latest/download/NovaQuest-Android9-MotoX4.apk">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="5" y="2" width="14" height="20" rx="2" />
+                <line x1="12" y1="18" x2="12.01" y2="18" />
+              </svg>
+              Download Android APK
+            </a>
+          </div>
+
+          <div class="hero-secondary-row">
+            <a class="btn btn--text" href="#galaxy">
+              Explore Star Systems
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <polyline points="19 12 12 19 5 12" />
+              </svg>
+            </a>
+          </div>
+
+          <p class="hero-meta tabular">
+            Free &amp; open source (MIT) &middot; 100% offline &middot; Runs on macOS 14+ &amp; Android 7&ndash;14+
+          </p>
+        </div>
+
+        <!-- Interactive Cosmic Live Device Preview -->
+        <div class="hero-stage" aria-label="Interactive Nova Quest 3D orbital preview">
+          <!-- Subtle macOS desktop backdrop -->
+          <div class="mac-backdrop" aria-hidden="true">
+            <div class="mac-titlebar">
+              <div class="mac-dots">
+                <span class="mac-dot mac-dot--close"></span>
+                <span class="mac-dot mac-dot--min"></span>
+                <span class="mac-dot mac-dot--max"></span>
+              </div>
+              <span class="mac-title">Nova Quest.app</span>
+            </div>
+            <div class="mac-body">
+              <div class="mac-readout-group">
+                <div class="mac-readout-row">
+                  <span class="mac-readout-label">macOS Native Bundle</span>
+                  <span class="mac-readout-val tabular">3.7 MB &middot; Swift + AppKit</span>
+                </div>
+                <div class="mac-readout-row">
+                  <span class="mac-readout-label">Render Guard</span>
+                  <span class="mac-readout-val tabular">Eco 30fps (&#8984;E) &middot; Safe 3D</span>
+                </div>
+              </div>
+              <span class="mac-status-pill">
+                <span class="mac-status-dot"></span>
+                100% Offline Ready
+              </span>
+            </div>
+          </div>
+
+          <!-- Foreground Mobile Device Frame -->
+          <div class="phone-frame">
+            <div class="phone-screen" id="heroPhoneScreen">
+              <canvas id="heroOrbitCanvas" class="phone-canvas" aria-label="Live interactive 3D orbital star system with golden Nova sun, cyan Physics world, amber World History globe, and orbiting explorer rocket. Drag to tilt camera."></canvas>
+
+              <div class="phone-top-hud">
+                <span class="phone-brand-chip">
+                  <img src="./favicon.svg" alt="" width="16" height="16" />
+                  Nova Quest
+                </span>
+                <span class="phone-drag-cue" id="orbitDragCue">Drag to tilt</span>
+              </div>
+
+              <div class="phone-bottom-hud">
+                <div class="phone-caption">
+                  <span class="phone-caption-title" id="previewSystemName">Physics Star System</span>
+                  <span class="phone-caption-code" id="previewSystemCode" data-system="physics">KINETIC</span>
+                </div>
+
+                <div class="phone-system-pills" role="group" aria-label="Preview Star System">
+                  <button type="button" class="phone-system-pill" data-system="physics" aria-pressed="true">
+                    <span class="phone-system-dot" style="background-color: #38BDF8;"></span>
+                    Physics
+                  </button>
+                  <button type="button" class="phone-system-pill" data-system="history" aria-pressed="false">
+                    <span class="phone-system-dot" style="background-color: #F59E0B;"></span>
+                    World History
+                  </button>
+                </div>
+
+                <button type="button" class="phone-cta" id="previewStartBtn">
+                  Get Started
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="5" y1="12" x2="19" y2="12" />
+                    <polyline points="12 5 19 12 12 19" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4-Pillar Trust Strip -->
+    <section class="trust-strip" aria-label="Core principles">
+      <div class="container">
+        <ul class="trust-list">
+          <li class="trust-item">
+            <svg class="trust-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="2" y1="2" x2="22" y2="22" />
+              <path d="M8.5 16.5a5 5 0 0 1 7 0" />
+              <path d="M2 8.82a15 15 0 0 1 4.17-2.65" />
+              <path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76" />
+              <path d="M16.85 11.25a10 10 0 0 1 2.22 1.68" />
+              <path d="M5 12.859a10 10 0 0 1 5.17-2.69" />
+              <line x1="12" y1="20" x2="12.01" y2="20" />
+            </svg>
+            <div>
+              <strong>100% Offline-First</strong>
+              <span>Self-hosted fonts, bundled icons, Web Audio SFX, and offline Coach Nova run with zero internet.</span>
+            </div>
+          </li>
+
+          <li class="trust-item">
+            <svg class="trust-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+            <div>
+              <strong>Zero Ads or Tracking</strong>
+              <span>No accounts, no subscriptions, no telemetry beacons, and no noisy feeds competing for attention.</span>
+            </div>
+          </li>
+
+          <li class="trust-item">
+            <svg class="trust-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="16 18 22 12 16 6" />
+              <polyline points="8 6 2 12 8 18" />
+            </svg>
+            <div>
+              <strong>Free &amp; Open Source (MIT)</strong>
+              <span>Inspect every simulation, adapt lessons for your family, or chart a brand-new Star System.</span>
+            </div>
+          </li>
+
+          <li class="trust-item">
+            <svg class="trust-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="4" y="4" width="16" height="16" rx="2" />
+              <rect x="9" y="9" width="6" height="6" />
+              <path d="M15 2v2" />
+              <path d="M15 20v2" />
+              <path d="M2 15h2" />
+              <path d="M2 9h2" />
+              <path d="M20 15h2" />
+              <path d="M20 9h2" />
+              <path d="M9 2v2" />
+              <path d="M9 20v2" />
+            </svg>
+            <div>
+              <strong>Built for Everyday Hardware</strong>
+              <span>Tested smooth on a Late 2013 Intel iMac and Moto X4 running Android 9, with Safe 3D fallback.</span>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- How Every Moon Works (Guided 3-Step Journey) -->
+    <section class="section-band" id="how-it-works" aria-labelledby="how-title">
+      <div class="container">
+        <div class="section-heading">
+          <h2 id="how-title">How every moon works</h2>
+          <p>
+            Every lesson follows a calm, three-step rhythm built to create genuine intuition before
+            formulas, vocabulary, or timelines ever appear.
+          </p>
+        </div>
+
+        <ol class="journey-rail">
+          <li class="journey-step">
+            <div class="journey-step-head">
+              <span class="step-badge tabular">1</span>
+              <h3>See It</h3>
+            </div>
+            <p>
+              Begin with a crisp 3-panel vector visual story and a plain-English common-trap
+              myth-buster. Learners grasp <em>why</em> an idea happens in the real world before
+              seeing symbols or dates.
+            </p>
+            <div class="journey-detail">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+              </svg>
+              <span>Includes real-world hooks and historical flashbacks tailored to the learner&rsquo;s grade band.</span>
+            </div>
+          </li>
+
+          <li class="journey-step">
+            <div class="journey-step-head">
+              <span class="step-badge step-badge--amber tabular">2</span>
+              <h3>Explore It</h3>
+            </div>
+            <p>
+              Step directly into a touch-first 3D interactive lab with one clear Star-1 mission.
+              Change angles, balance forces, open canal sluice gates, or steer trade winds and watch
+              cause and effect respond live.
+            </p>
+            <div class="journey-detail">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+                <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+                <line x1="12" y1="22.08" x2="12" y2="12" />
+              </svg>
+              <span>Automatic Canvas 2D Safe 3D software fallback keeps every lab interactive when WebGL is unavailable.</span>
+            </div>
+          </li>
+
+          <li class="journey-step">
+            <div class="journey-step-head">
+              <span class="step-badge step-badge--emerald tabular">3</span>
+              <h3>Nail It</h3>
+            </div>
+            <p>
+              Lock in understanding with four bite-sized check-in questions, friendly coaching hints,
+              and zero punitive scoring. A 60-second <strong>Daily Spark</strong> spaced-repetition
+              review resurfaces missed concepts gently over time.
+            </p>
+            <div class="journey-detail">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+              </svg>
+              <span>Earn up to 3 Stars per moon and collect Stardust purely through exploration and mastery.</span>
+            </div>
+          </li>
+        </ol>
+
+        <div class="unlocks-strip">
+          <div class="unlocks-copy">
+            <strong>Zero-overwhelm tools that unlock once globally</strong>
+            <p>
+              First-time explorers start with a clean screen. As you complete early moons,
+              companion tools unlock naturally—and remain unlocked across every Star System you visit.
+            </p>
+          </div>
+          <div class="unlocks-chips" aria-label="Global progressive tools">
+            <span class="unlock-chip">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" />
+              </svg>
+              Coach Nova
+            </span>
+            <span class="unlock-chip">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+              </svg>
+              Vault &amp; Codex
+            </span>
+            <span class="unlock-chip">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="8" r="5" />
+                <path d="M20 21a8 8 0 0 0-16 0" />
+              </svg>
+              Hero Profile
+            </span>
+            <span class="unlock-chip">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+                <path d="M3 6h18" />
+                <path d="M16 10a4 4 0 0 1-8 0" />
+              </svg>
+              Cosmic Outpost Store
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- The 22-Star-System Galaxy -->
+    <section class="section-band section-band--tinted" id="galaxy" aria-labelledby="galaxy-title">
+      <div class="container">
+        <div class="section-heading">
+          <h2 id="galaxy-title">The 22-Star-System Galaxy</h2>
+          <p>
+            Two complete Star Systems are charted and playable right now—20 interactive 3D scenes in
+            total—while 20 uncharted deep-space frontiers sit ready in the galaxy map for learners
+            to probe and open-source contributors to chart next.
+          </p>
+        </div>
+
+        <!-- Charted & Available to Visit (2) -->
+        <div class="charted-grid">
+          <!-- Physics (KINETIC) -->
+          <article class="system-dossier system-dossier--physics">
+            <div class="dossier-head">
+              <div class="dossier-title-wrap">
+                <span class="dossier-icon dossier-icon--physics" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="1" />
+                    <path d="M20.2 20.2c2.04-2.03.02-7.36-4.5-11.9-4.54-4.52-9.87-6.54-11.9-4.5-2.04 2.03-.02 7.36 4.5 11.9 4.54 4.52 9.87 6.54 11.9 4.5Z" />
+                    <path d="M15.7 15.7c4.52-4.54 6.54-9.87 4.5-11.9-2.03-2.04-7.36-.02-11.9 4.5-4.52 4.54-6.54 9.87-4.5 11.9 2.03 2.04 7.36.02 11.9-4.5Z" />
+                  </svg>
+                </span>
+                <div>
+                  <h3>Physics</h3>
+                  <span class="dossier-code">KINETIC</span>
+                </div>
+              </div>
+              <span class="status-pill">
+                <span class="status-pill-dot"></span>
+                Available now
+              </span>
+            </div>
+
+            <p class="dossier-tagline">
+              See invisible forces, parabolic arcs, standing waves, light rays, and planetary orbits
+              come alive in interactive 3D.
+            </p>
+
+            <div class="dossier-stats tabular">
+              <span>4 Worlds</span>
+              <span>10 Moons</span>
+              <span>30 Stars</span>
+              <span>10 Interactive 3D Labs</span>
+            </div>
+
+            <div class="dossier-worlds">
+              <div class="world-group">
+                <div class="world-group-head">
+                  <span class="world-group-name">World 1 &middot; Foundations</span>
+                  <span class="world-group-sub">Scale, motion &amp; friction</span>
+                </div>
+                <ol class="lab-list">
+                  <li class="lab-row"><span class="lab-num tabular">01</span><div><strong>Scale &amp; Units</strong> &mdash; <span>Metric Scale Chamber</span></div></li>
+                  <li class="lab-row"><span class="lab-num tabular">02</span><div><strong>Push, Pull &amp; Motion</strong> &mdash; <span>Tug-of-War Sled &amp; Friction</span></div></li>
+                </ol>
+              </div>
+
+              <div class="world-group">
+                <div class="world-group-head">
+                  <span class="world-group-name">World 2 &middot; Core Mechanics</span>
+                  <span class="world-group-sub">Projectiles, forces &amp; energy</span>
+                </div>
+                <ol class="lab-list">
+                  <li class="lab-row"><span class="lab-num tabular">03</span><div><strong>The Parabolic Arc</strong> &mdash; <span>1:1 Parabolic Projectile Cannon</span></div></li>
+                  <li class="lab-row"><span class="lab-num tabular">04</span><div><strong>Invisible Forces</strong> &mdash; <span>Newton&rsquo;s 25&deg; Inclined Glass Ramp</span></div></li>
+                  <li class="lab-row"><span class="lab-num tabular">05</span><div><strong>Energy Never Dies</strong> &mdash; <span>RK2 Energy Pendulum</span></div></li>
+                </ol>
+              </div>
+
+              <div class="world-group">
+                <div class="world-group-head">
+                  <span class="world-group-name">World 3 &middot; Mastery Frontiers</span>
+                  <span class="world-group-sub">Momentum &amp; wave dynamics</span>
+                </div>
+                <ol class="lab-list">
+                  <li class="lab-row"><span class="lab-num tabular">06</span><div><strong>Crash &amp; Conservation</strong> &mdash; <span>Elastic/Inelastic Collision Track</span></div></li>
+                  <li class="lab-row"><span class="lab-num tabular">07</span><div><strong>Riding the Wave</strong> &mdash; <span>57-Node Standing Wave Field</span></div></li>
+                </ol>
+              </div>
+
+              <div class="world-group">
+                <div class="world-group-head">
+                  <span class="world-group-name">World 4 &middot; Fields, Light &amp; Cosmos</span>
+                  <span class="world-group-sub">Electricity, optics &amp; orbital gravity</span>
+                </div>
+                <ol class="lab-list">
+                  <li class="lab-row"><span class="lab-num tabular">08</span><div><strong>Circuits &amp; Current</strong> &mdash; <span>Ohm&rsquo;s Law Circuit Loop</span></div></li>
+                  <li class="lab-row"><span class="lab-num tabular">09</span><div><strong>Bending Light</strong> &mdash; <span>Snell&rsquo;s Law Total Internal Reflection Bench</span></div></li>
+                  <li class="lab-row"><span class="lab-num tabular">10</span><div><strong>Gravity &amp; Orbits</strong> &mdash; <span>3D Planetary Gravity Well &amp; Orbits</span></div></li>
+                </ol>
+              </div>
+            </div>
+          </article>
+
+          <!-- World History (CHRONOS) -->
+          <article class="system-dossier system-dossier--history">
+            <div class="dossier-head">
+              <div class="dossier-title-wrap">
+                <span class="dossier-icon dossier-icon--history" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="3" y1="22" x2="21" y2="22" />
+                    <line x1="6" y1="18" x2="6" y2="11" />
+                    <line x1="10" y1="18" x2="10" y2="11" />
+                    <line x1="14" y1="18" x2="14" y2="11" />
+                    <line x1="18" y1="18" x2="18" y2="11" />
+                    <polygon points="12 2 20 7 4 7" />
+                  </svg>
+                </span>
+                <div>
+                  <h3>World History</h3>
+                  <span class="dossier-code dossier-code--history">CHRONOS</span>
+                </div>
+              </div>
+              <span class="status-pill">
+                <span class="status-pill-dot"></span>
+                Available now
+              </span>
+            </div>
+
+            <p class="dossier-tagline">
+              Step inside ancient river cities, Silk Road caravans, astrolabe observatories, and
+              turning points in interactive 3D.
+            </p>
+
+            <div class="dossier-stats tabular">
+              <span>4 Eras</span>
+              <span>10 Milestones</span>
+              <span>30 Stars</span>
+              <span>10 Interactive 3D Scenes</span>
+            </div>
+
+            <div class="dossier-worlds">
+              <div class="world-group">
+                <div class="world-group-head">
+                  <span class="world-group-name">Era 1 &middot; Cradles of Civilization</span>
+                  <span class="world-group-sub">3500 BCE &ndash; 500 BCE</span>
+                </div>
+                <ol class="lab-list">
+                  <li class="lab-row"><span class="lab-num tabular">01</span><div><strong>Rivers &amp; First Cities</strong> &mdash; <span>River Valley Irrigation &amp; Ziggurat City</span></div></li>
+                  <li class="lab-row"><span class="lab-num tabular">02</span><div><strong>Stone, Bronze &amp; Writing</strong> &mdash; <span>Ancient Bronze Forge &amp; Cuneiform Trade Map</span></div></li>
+                </ol>
+              </div>
+
+              <div class="world-group">
+                <div class="world-group-head">
+                  <span class="world-group-name">Era 2 &middot; Classical Crossroads</span>
+                  <span class="world-group-sub">500 BCE &ndash; 600 CE</span>
+                </div>
+                <ol class="lab-list">
+                  <li class="lab-row"><span class="lab-num tabular">03</span><div><strong>Athens, Polis &amp; Democracy</strong> &mdash; <span>Greek Pnyx Amphitheater &amp; Quorum</span></div></li>
+                  <li class="lab-row"><span class="lab-num tabular">04</span><div><strong>Roads of Empire &amp; Silk</strong> &mdash; <span>Eurasian Silk Road Corridor</span></div></li>
+                  <li class="lab-row"><span class="lab-num tabular">05</span><div><strong>Engineering the Ancient World</strong> &mdash; <span>Roman Arch Keystone &amp; Aqueduct</span></div></li>
+                </ol>
+              </div>
+
+              <div class="world-group">
+                <div class="world-group-head">
+                  <span class="world-group-name">Era 3 &middot; Worlds Collide &amp; Ideas Awaken</span>
+                  <span class="world-group-sub">600 CE &ndash; 1750 CE</span>
+                </div>
+                <ol class="lab-list">
+                  <li class="lab-row"><span class="lab-num tabular">06</span><div><strong>Golden Ages of Knowledge</strong> &mdash; <span>Baghdad 3D Brass Astrolabe Observatory</span></div></li>
+                  <li class="lab-row"><span class="lab-num tabular">07</span><div><strong>Press, Compass &amp; Ocean Voyages</strong> &mdash; <span>Earth Globe Trade Winds &amp; Columbian Exchange</span></div></li>
+                </ol>
+              </div>
+
+              <div class="world-group">
+                <div class="world-group-head">
+                  <span class="world-group-name">Era 4 &middot; Revolutions &amp; The Modern World</span>
+                  <span class="world-group-sub">1750 CE &ndash; Present</span>
+                </div>
+                <ol class="lab-list">
+                  <li class="lab-row"><span class="lab-num tabular">08</span><div><strong>Steam, Gears &amp; Factories</strong> &mdash; <span>Watt Steam Engine &amp; Textile Mill</span></div></li>
+                  <li class="lab-row"><span class="lab-num tabular">09</span><div><strong>Rights, Revolutions &amp; Independence</strong> &mdash; <span>Constitutional Dome Checks &amp; Balances</span></div></li>
+                  <li class="lab-row"><span class="lab-num tabular">10</span><div><strong>Connected Planet &amp; Global Century</strong> &mdash; <span>Connected Planet Orbital Milestones</span></div></li>
+                </ol>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Uncharted Deep Space (20) -->
+        <div class="uncharted-block">
+          <div class="uncharted-header">
+            <div>
+              <h3>Uncharted deep space (20 upcoming frontiers)</h3>
+              <p>
+                Inside the Galaxy Switcher, learners can preview 20 future Star Systems across four
+                sectors and dispatch deep-space probes to mark the subjects they are most curious
+                to explore next.
+              </p>
+            </div>
+            <div class="probe-counter tabular" id="probeCounter" aria-live="polite">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M19.07 4.93A10 10 0 0 0 6.99 3.34" />
+                <path d="M4 6h.01" />
+                <path d="M2.29 9.62A10 10 0 1 0 21.31 8.35" />
+                <path d="M16.24 7.76A6 6 0 1 0 8.23 16.67" />
+                <path d="M12 18h.01" />
+                <path d="M17.99 11.66A6 6 0 0 1 15.77 16.67" />
+                <circle cx="12" cy="12" r="2" />
+                <path d="m13.41 10.59 5.66-5.66" />
+              </svg>
+              <span id="probeCounterText">0 / 20 probes dispatched</span>
+            </div>
+          </div>
+
+          <div class="sector-tabs" role="tablist" aria-label="Filter uncharted Star Systems by sector" id="sectorTabs">
+            <button type="button" class="sector-tab" role="tab" aria-selected="true" data-sector="All">
+              All <span class="sector-tab-count tabular">(20)</span>
+            </button>
+            <button type="button" class="sector-tab" role="tab" aria-selected="false" data-sector="Math & Logic">
+              Math &amp; Logic <span class="sector-tab-count tabular">(5)</span>
+            </button>
+            <button type="button" class="sector-tab" role="tab" aria-selected="false" data-sector="Sciences">
+              Sciences <span class="sector-tab-count tabular">(4)</span>
+            </button>
+            <button type="button" class="sector-tab" role="tab" aria-selected="false" data-sector="Culture & Ideas">
+              Culture &amp; Ideas <span class="sector-tab-count tabular">(5)</span>
+            </button>
+            <button type="button" class="sector-tab" role="tab" aria-selected="false" data-sector="Arts, Mind & Making">
+              Arts, Mind &amp; Making <span class="sector-tab-count tabular">(6)</span>
+            </button>
+          </div>
+
+          <div class="uncharted-grid" id="unchartedGrid" role="tabpanel" aria-live="polite"></div>
+          <noscript>
+            <p class="hero-meta">Enable JavaScript to browse and filter all 20 uncharted Star Systems across Math &amp; Logic, Sciences, Culture &amp; Ideas, and Arts, Mind &amp; Making.</p>
+          </noscript>
+        </div>
+      </div>
+    </section>
+
+    <!-- Grows With Every Learner -->
+    <section class="section-band" id="adapts" aria-labelledby="adapts-title">
+      <div class="container">
+        <div class="section-heading">
+          <h2 id="adapts-title">Grows with every learner</h2>
+          <p>
+            The same interactive 3D world adapts in language, depth, and coaching voice—from a
+            curious fifth grader discovering gravity for the first time to an upperclassman
+            weighing primary historical evidence or orbital energy equations.
+          </p>
+        </div>
+
+        <div class="adapts-grid">
+          <!-- Interactive Grade-Level Maturity Bands -->
+          <div class="grade-panel">
+            <h3>Grade-level maturity bands</h3>
+            <p class="grade-panel-intro">
+              Select any band to read the actual lesson brief and Coach Nova framing inside Nova Quest.
+            </p>
+
+            <div class="grade-tabs" role="tablist" aria-label="Grade-level maturity bands" id="gradeTabs">
+              <button type="button" class="grade-tab" role="tab" aria-selected="true" data-band="explorer">
+                <span class="grade-tab-name">Explorer</span>
+                <span class="grade-tab-range tabular">Grades 5&ndash;6</span>
+              </button>
+              <button type="button" class="grade-tab" role="tab" aria-selected="false" data-band="voyager">
+                <span class="grade-tab-name">Voyager</span>
+                <span class="grade-tab-range tabular">Grades 7&ndash;8</span>
+              </button>
+              <button type="button" class="grade-tab" role="tab" aria-selected="false" data-band="navigator">
+                <span class="grade-tab-name">Navigator</span>
+                <span class="grade-tab-range tabular">Grades 9&ndash;10</span>
+              </button>
+              <button type="button" class="grade-tab" role="tab" aria-selected="false" data-band="scholar">
+                <span class="grade-tab-name">Scholar</span>
+                <span class="grade-tab-range tabular">Grades 11&ndash;12</span>
+              </button>
+            </div>
+
+            <div class="grade-output" id="gradeOutput" role="tabpanel" aria-live="polite">
+              <div class="grade-band-summary" id="gradeSummary">
+                Story-first intuition &amp; everyday analogies
+              </div>
+              <div class="grade-example-list">
+                <div class="grade-example">
+                  <div class="grade-example-head">
+                    <span class="grade-example-topic">Physics &middot; Gravity &amp; Orbits</span>
+                    <span class="grade-example-code">KINETIC</span>
+                  </div>
+                  <p id="gradePhysicsText">
+                    An orbit is just falling toward a planet while zooming sideways so fast that you keep missing the ground!
+                  </p>
+                </div>
+                <div class="grade-example">
+                  <div class="grade-example-head">
+                    <span class="grade-example-topic">World History &middot; Rivers &amp; First Cities</span>
+                    <span class="grade-example-code">CHRONOS</span>
+                  </div>
+                  <p id="gradeHistoryText">
+                    Discover why ancient towns hugged muddy rivers and how extra food let people invent new jobs like pottery and building!
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Companion Editorial Ledger -->
+          <div class="companion-ledger">
+            <div class="companion-row">
+              <div class="companion-row-head">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10" />
+                  <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+                </svg>
+                <h3>60-Second Star Chart Calibration</h3>
+              </div>
+              <p>
+                An optional one-minute pulse check maps every Star System into three orbits so
+                learners start right where curiosity meets challenge—never bored, never lost.
+              </p>
+              <div class="calibration-legend">
+                <span class="cal-pill"><span class="cal-dot" style="background-color: #34D399;"></span>Known</span>
+                <span class="cal-pill"><span class="cal-dot" style="background-color: #38BDF8;"></span>Focus Orbit</span>
+                <span class="cal-pill"><span class="cal-dot" style="background-color: #A78BFA;"></span>Horizon</span>
+              </div>
+            </div>
+
+            <div class="companion-row">
+              <div class="companion-row-head">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" />
+                </svg>
+                <h3>Coach Nova</h3>
+              </div>
+              <p>
+                A warm, intuition-first mentor that works 100% offline with awareness of the active
+                lesson, grade band, and live 3D lab parameters. Families who want open-ended live
+                dialogue can optionally add their own Gemini API key in Settings or macOS
+                Preferences (<span class="tabular">&#8984;,</span>).
+              </p>
+            </div>
+
+            <div class="companion-row">
+              <div class="companion-row-head">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+                  <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+                  <path d="M4 22h16" />
+                  <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+                  <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+                  <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+                </svg>
+                <h3>Cosmic Outpost &amp; 7 Hidden Secret Badges</h3>
+              </div>
+              <p>
+                Spend earned Stardust—never real money—on <em>Nova Hint Beacons</em>,
+                <em>Orbital Streak Shields</em>, <em>Time Warp Passes</em>, 6 Starship Emblems,
+                3 Victory Burst FX, and 4 live Cosmos Themes while discovering 7 hidden secret
+                badges like <em>Dual-Galaxy Explorer</em>, <em>Chrono Archivist</em>, and
+                <em>Zero-Gravity Ace</em>.
+              </p>
+              <div class="theme-swatches" aria-label="Four unlockable Cosmos Themes">
+                <span class="theme-chip">
+                  <span class="swatch-dots" aria-hidden="true">
+                    <span class="swatch-dot" style="background-color: #0B1020;"></span>
+                    <span class="swatch-dot" style="background-color: #38BDF8;"></span>
+                  </span>
+                  Obsidian Nebula
+                </span>
+                <span class="theme-chip">
+                  <span class="swatch-dots" aria-hidden="true">
+                    <span class="swatch-dot" style="background-color: #061519;"></span>
+                    <span class="swatch-dot" style="background-color: #34D399;"></span>
+                  </span>
+                  Emerald Aurora
+                </span>
+                <span class="theme-chip">
+                  <span class="swatch-dots" aria-hidden="true">
+                    <span class="swatch-dot" style="background-color: #15100A;"></span>
+                    <span class="swatch-dot" style="background-color: #FBBF24;"></span>
+                  </span>
+                  Solar Observatory
+                </span>
+                <span class="theme-chip">
+                  <span class="swatch-dots" aria-hidden="true">
+                    <span class="swatch-dot" style="background-color: #120A22;"></span>
+                    <span class="swatch-dot" style="background-color: #C084FC;"></span>
+                  </span>
+                  Violet Supernova
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Who Touches Your Data (Privacy Ledger) -->
+    <section class="section-band section-band--tinted" id="privacy" aria-labelledby="privacy-title">
+      <div class="container">
+        <div class="section-heading">
+          <h2 id="privacy-title">Who touches your data</h2>
+          <p>
+            Nova Quest is designed to live peacefully on a student&rsquo;s phone or family
+            computer with no cloud accounts, no surveillance, and plain-English transparency.
+          </p>
+        </div>
+
+        <div class="privacy-ledger">
+          <div class="privacy-row">
+            <div class="privacy-entity">Your devices</div>
+            <div class="privacy-scope">Everything</div>
+            <div class="privacy-desc">
+              All stars, streaks, Stardust, probed frontiers, and settings stay locally on your
+              hardware—stored in <code>~/Library/Application Support/NovaQuest/progress.json</code>
+              on macOS and private app storage on Android. Move progress between macOS and Android
+              anytime using a compact offline <code>NOVA3:</code> sync code in Settings.
+            </div>
+          </div>
+
+          <div class="privacy-row">
+            <div class="privacy-entity">Google Gemini API</div>
+            <div class="privacy-scope privacy-scope--optional">Optional BYOK only</div>
+            <div class="privacy-desc">
+              Contacted <em>only</em> if you voluntarily paste your own Bring-Your-Own-Key Gemini
+              API key inside Settings or macOS Preferences (<span class="tabular">&#8984;,</span>) for
+              live Coach Nova responses. Without a key, Nova Quest makes zero network requests.
+            </div>
+          </div>
+
+          <div class="privacy-row">
+            <div class="privacy-entity">Nova Quest maintainers</div>
+            <div class="privacy-scope privacy-scope--none">Nothing</div>
+            <div class="privacy-desc">
+              There are no Nova Quest servers, user accounts, telemetry beacons, crash reporters,
+              ad SDKs, or analytics. Neither the app nor this documentation page tracks visitors.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Lightweight Native Architecture & Build From Source -->
+    <section class="section-band" id="build" aria-labelledby="build-title">
+      <div class="container">
+        <div class="section-heading">
+          <h2 id="build-title">Native, lightweight, and open to remix</h2>
+          <p>
+            No bloated desktop runtime required. Nova Quest packages its offline bundle into tiny
+            native shells tuned for real everyday hardware—and builds cleanly from source with one
+            command.
+          </p>
+        </div>
+
+        <div class="build-grid">
+          <div class="platform-list">
+            <div class="platform-item">
+              <div class="platform-head">
+                <h3>macOS (Intel x86_64, macOS 14+)</h3>
+                <span class="platform-size tabular">~3.7 MB</span>
+              </div>
+              <p>
+                Native Swift + AppKit + <code>WKWebView</code> bundle—no Electron. Built to stay
+                cool and responsive even on a Late 2013 Intel iMac, with Eco 30fps Mode
+                (<span class="tabular">&#8984;E</span>), Force Safe 3D Mode, and automatic occlusion
+                pause when minimized.
+              </p>
+              <p class="platform-note">
+                First launch: right-click <strong>Nova Quest.app &rarr; Open</strong> (or
+                <em>System Settings &rarr; Privacy &amp; Security &rarr; Open Anyway</em>), since
+                the open-source build is ad-hoc signed.
+              </p>
+              <div class="platform-actions">
+                <a class="btn btn--primary" href="https://github.com/cored3sign/nova-quest/releases/latest/download/NovaQuest-macOS-x64.zip">
+                  Download macOS .zip
+                </a>
+                <a class="btn btn--ghost" href="https://github.com/cored3sign/nova-quest/releases/latest" target="_blank" rel="noopener noreferrer">
+                  Release Notes
+                </a>
+              </div>
+            </div>
+
+            <div class="platform-item">
+              <div class="platform-head">
+                <h3>Android (Android 7.0 &ndash; 14+)</h3>
+                <span class="platform-size tabular">~1.2 MB</span>
+              </div>
+              <p>
+                Pure-SDK signed APK verified on a Moto X4 running Android 9, featuring native
+                <code>VibrationEffect</code> tactile haptics, hardware Back navigation, safe-area
+                inset handling, and full Chrome 69+ WebView compatibility.
+              </p>
+              <p class="platform-note">
+                Install by copying the APK to your phone or running
+                <code>adb install -r NovaQuest-Android9-MotoX4.apk</code>.
+              </p>
+              <div class="platform-actions">
+                <a class="btn btn--secondary" href="https://github.com/cored3sign/nova-quest/releases/latest/download/NovaQuest-Android9-MotoX4.apk">
+                  Download Android APK
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="terminal-card">
+              <div class="terminal-bar">
+                <span class="terminal-label">Build from source &middot; Node.js 20+</span>
+                <button type="button" class="copy-btn" id="copyBuildCmd" aria-label="Copy build commands">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                  </svg>
+                  <span id="copyBuildLabel">Copy</span>
+                </button>
+              </div>
+              <pre class="terminal-code"><code id="buildCodeBlock"><span class="code-comment"># Clone &amp; launch the local dev server</span>
+<span class="code-cmd">git clone</span> https://github.com/cored3sign/nova-quest.git
+<span class="code-cmd">cd</span> nova-quest
+<span class="code-cmd">npm install</span>
+<span class="code-cmd">npm run dev</span>
+
+<span class="code-comment"># Package offline web bundle + macOS .app + signed Android .apk</span>
+<span class="code-cmd">npm run build:all</span></code></pre>
+            </div>
+
+            <div class="architecture-note">
+              <h3>One Engine, Many Star Systems</h3>
+              <p>
+                Want to chart Chemistry (<code>VALENCE</code>), Biology (<code>HELIX</code>),
+                Music Theory (<code>HARMONIA</code>), or any of the 20 uncharted worlds? Add a
+                module folder under <code>src/modules/</code>, register its lazy loader in
+                <a href="https://github.com/cored3sign/nova-quest/blob/main/src/modules/registry.js" target="_blank" rel="noopener noreferrer"><code>src/modules/registry.js</code></a>,
+                and run <code>npm run build:all</code>—the app shell, Cosmic Outpost Store, macOS
+                app, and Android APK pick it up automatically.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Clean Open Source Footer -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand-block">
+        <a class="footer-logo-link" href="#top" aria-label="Back to top — Nova Quest">
+          <img src="./img/nova-quest-logo.svg" alt="Nova Quest — Your Out-of-this-World Learning Tutor" width="240" height="60" />
+        </a>
+        <p class="footer-legal">
+          Copyright &copy; 2026 Nova Quest contributors. Released under the
+          <a href="https://github.com/cored3sign/nova-quest/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a>.
+          Self-hosted fonts (<em>Fredoka</em>, <em>Plus Jakarta Sans</em>, <em>JetBrains Mono</em>)
+          are licensed under the SIL Open Font License.
+        </p>
+      </div>
+
+      <nav class="footer-links" aria-label="Project links">
+        <a href="https://github.com/cored3sign/nova-quest" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+        <a href="https://github.com/cored3sign/nova-quest/releases/latest" target="_blank" rel="noopener noreferrer">Latest Releases</a>
+        <a href="https://github.com/cored3sign/nova-quest/blob/main/README.md" target="_blank" rel="noopener noreferrer">Documentation</a>
+        <a href="https://github.com/cored3sign/nova-quest/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="./main.js" defer></script>
+</body>
+</html>

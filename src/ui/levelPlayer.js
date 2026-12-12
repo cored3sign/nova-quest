@@ -1,0 +1,971 @@
+import { getActiveModule } from '../modules/registry.js';
+import { getGradeBand } from '../engine/gradeBands.js';
+import {
+  state,
+  isFeatureUnlocked,
+  recordQuizMistake,
+  recordLevelCompletion,
+  recordTimeMachineRead,
+  consumeHintBeacon
+} from '../engine/state.js';
+import { isWebGLAvailable } from '../engine/renderer3d.js';
+import { PlatformBridge } from '../engine/platformBridge.js';
+import { SFX } from '../engine/sfx.js';
+import { openNovaHintDrawer, closeNovaHintDrawer } from './novaChat.js';
+import { refreshIcons } from './icons.js';
+import { showToast } from './toast.js';
+
+let run = null;
+let activeSim = null;
+let unsubRenderBadge = null;
+let activeContextLostCleanup = null;
+let playerHooks = {};
+let unlockOpen = false;
+let novaBtnWired = false;
+let unlockBackdropWired = false;
+
+function escapeHtml(str) {
+  return String(str || '').replace(/[&<>"']/g, (ch) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  }[ch]));
+}
+
+function disposeActiveSim() {
+  if (typeof unsubRenderBadge === 'function') {
+    unsubRenderBadge();
+    unsubRenderBadge = null;
+  }
+  if (typeof activeContextLostCleanup === 'function') {
+    activeContextLostCleanup();
+    activeContextLostCleanup = null;
+  }
+  if (activeSim) {
+    try {
+      if (typeof activeSim.dispose === 'function') activeSim.dispose();
+    } catch (_) {}
+    activeSim = null;
+  }
+}
+
+function getCurrentNovaContext() {
+  if (!run) return {};
+  const ctx = {
+    moduleId: run.mod.id,
+    levelId: run.lv.id,
+    stage: run.stage,
+    labState: run.liveStatus
+  };
+  if (run.stage === 3 && Array.isArray(run.lv.quiz) && run.lv.quiz[run.quizIdx]) {
+    ctx.quizQuestion = run.lv.quiz[run.quizIdx].q;
+  }
+  return ctx;
+}
+
+function wireNovaHeaderButton() {
+  if (novaBtnWired) return;
+  const btn = document.getElementById('lvlNovaHintBtn');
+  if (!btn) return;
+  novaBtnWired = true;
+  btn.addEventListener('click', () => {
+    SFX.tap();
+    openNovaHintDrawer(getCurrentNovaContext());
+  });
+}
+
+function syncNovaHeaderButton() {
+  const btn = document.getElementById('lvlNovaHintBtn');
+  if (!btn) return;
+  const shouldShow = Boolean(
+    run && isFeatureUnlocked('nova') && (run.stage === 2 || run.stage === 3)
+  );
+  if (shouldShow) {
+    btn.classList.remove('hidden');
+    btn.classList.add('flex');
+  } else {
+    btn.classList.add('hidden');
+    btn.classList.remove('flex');
+  }
+}
+
+function markLabMissionComplete(badgeText) {
+  if (!run || run.labComplete) return;
+  run.labComplete = true;
+  SFX.star(0);
+  showToast(badgeText || 'Star 1 Earned! 3D Mission Complete!', 'success');
+
+  const card = document.getElementById('labMissionCard');
+  const iconWrap = document.getElementById('labMissionIcon');
+  const btn = document.getElementById('labContinueBtn');
+
+  if (card) {
+    card.className =
+      'px-3.5 py-2.5 rounded-2xl border flex items-center gap-2.5 text-xs transition bg-mintPop/15 border-mintPop/50 text-emerald-100 animate-spring';
+  }
+  if (iconWrap) {
+    iconWrap.className =
+      'w-7 h-7 rounded-full flex items-center justify-center shrink-0 bg-mintPop text-night';
+    iconWrap.innerHTML = '<i data-lucide="star" class="w-4 h-4 fill-current"></i>';
+    refreshIcons(iconWrap);
+  }
+  if (btn) {
+    btn.className =
+      'btn-game btn-mint flex-1 py-3.5 rounded-2xl font-display font-bold text-base flex items-center justify-center gap-2';
+    btn.innerHTML = `
+      <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+      <span>Mission Complete — Continue</span>
+      <i data-lucide="arrow-right" class="w-4 h-4"></i>
+    `;
+    refreshIcons(btn);
+  }
+}
+
+function renderStageComic(container) {
+  const lv = run.lv;
+  const mod = run.mod;
+  const grade = getGradeBand(state.gradeLevel);
+  const gradeBrief = lv.gradeBriefs && lv.gradeBriefs[state.gradeLevel];
+  const panels = Array.isArray(lv.comic) ? lv.comic : [];
+  const p = panels[run.comicIdx] || { title: lv.title, text: lv.subtitle, svg: '' };
+  const isLast = run.comicIdx >= panels.length - 1;
+  const showHistory = isFeatureUnlocked('profile') && Boolean(lv.history);
+
+  if (showHistory && isLast && !run.countedTimeMachine) {
+    run.countedTimeMachine = true;
+    const newSecrets = recordTimeMachineRead();
+    if (Array.isArray(newSecrets) && newSecrets.length > 0) {
+      SFX.unlock();
+      showToast(`Secret Unlocked: ${newSecrets[0].title} (+${newSecrets[0].reward} Stardust)`, 'unlock');
+    }
+  }
+
+  container.innerHTML = `
+    <div class="flex-1 flex flex-col justify-between p-5 gap-4 animate-slide-up">
+      <div class="space-y-4">
+        <div class="flex items-center justify-center gap-2" role="tablist" aria-label="Story Panels">
+          ${panels.map((_, i) => `
+            <button
+              type="button"
+              role="tab"
+              aria-selected="${i === run.comicIdx ? 'true' : 'false'}"
+              data-panel-dot="${i}"
+              aria-label="Panel ${i + 1} of ${panels.length}"
+              class="h-2 rounded-full transition-all ${i === run.comicIdx ? 'w-8 bg-skyPop' : 'w-2.5 bg-white/20 hover:bg-white/35'}"
+            ></button>
+          `).join('')}
+        </div>
+
+        <div id="comicSwipeCard" class="p-4 rounded-3xl bg-surface border border-white/10 space-y-4 shadow-xl">
+          <div class="overflow-hidden rounded-2xl">${p.svg || ''}</div>
+          <div class="space-y-1.5 px-1">
+            <div class="flex items-center justify-between gap-2 text-[11px] font-mono text-skyPop">
+              <span>Panel ${run.comicIdx + 1} of ${panels.length}</span>
+              ${p.caption ? `<span class="text-slate-300 truncate">${escapeHtml(p.caption)}</span>` : ''}
+            </div>
+            <h3 class="font-display text-2xl font-bold text-white leading-tight">${escapeHtml(p.title)}</h3>
+            <p class="text-sm text-slate-200 leading-relaxed">${escapeHtml(p.text)}</p>
+          </div>
+        </div>
+
+        ${run.comicIdx === 0 && gradeBrief ? `
+          <div class="p-3.5 rounded-2xl bg-surface border border-white/10 text-xs text-slate-200 flex items-start gap-2.5 animate-fade-in">
+            <div class="w-7 h-7 rounded-xl flex items-center justify-center shrink-0 mt-0.5" style="background:${grade.accent}22; color:${grade.accent};">
+              <i data-lucide="${escapeHtml(grade.icon)}" class="w-4 h-4"></i>
+            </div>
+            <div class="leading-relaxed">
+              <span class="font-display font-bold text-white block mb-0.5">${escapeHtml(grade.label)} Mission Lens (${escapeHtml(grade.grades)})</span>
+              <span>${escapeHtml(gradeBrief)}</span>
+            </div>
+          </div>
+        ` : ''}
+
+        ${run.comicIdx === 1 && lv.realWorld ? `
+          <div class="p-3.5 rounded-2xl bg-skyPop/10 border border-skyPop/30 text-xs text-sky-100 flex items-start gap-2.5 animate-fade-in">
+            <div class="w-7 h-7 rounded-xl bg-skyPop/20 text-skyPop flex items-center justify-center shrink-0 mt-0.5">
+              <i data-lucide="globe" class="w-4 h-4"></i>
+            </div>
+            <div class="leading-relaxed">
+              <span class="font-display font-bold text-white block mb-0.5">Real-World Connection</span>
+              <span>${escapeHtml(lv.realWorld)}</span>
+            </div>
+          </div>
+        ` : ''}
+
+        ${isLast && lv.commonTrap ? `
+          <div class="p-3.5 rounded-2xl bg-amber-400/10 border border-amber-400/30 text-xs text-amber-50 flex items-start gap-2.5 animate-fade-in">
+            <div class="w-7 h-7 rounded-xl bg-amber-400/20 text-amber-300 flex items-center justify-center shrink-0 mt-0.5">
+              <i data-lucide="shield-alert" class="w-4 h-4"></i>
+            </div>
+            <div class="space-y-1 leading-relaxed">
+              <span class="font-display font-bold text-white block">Common Trap</span>
+              <p class="text-amber-200">Myth: ${escapeHtml(lv.commonTrap.myth)}</p>
+              <p class="text-slate-100">Truth: ${escapeHtml(lv.commonTrap.truth)}</p>
+            </div>
+          </div>
+        ` : ''}
+
+        ${showHistory && isLast ? `
+          <div class="p-3.5 rounded-2xl bg-violetPop/15 border border-violetPop/35 text-xs text-violet-100 space-y-1.5 animate-spring">
+            <div class="flex items-center gap-1.5 font-mono text-[11px] text-violetPop font-bold">
+              <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+              <span>Time Machine · ${escapeHtml(lv.history.era)} (${escapeHtml(lv.history.who)})</span>
+            </div>
+            <p class="leading-relaxed text-slate-200">${escapeHtml(lv.history.story)}</p>
+          </div>
+        ` : ''}
+      </div>
+
+      <div class="flex gap-2.5 pt-2">
+        ${run.comicIdx > 0 ? `
+          <button id="comicPrevBtn" type="button" aria-label="Previous Panel" class="btn-game btn-slate px-4 py-3.5 rounded-2xl font-display font-bold text-sm flex items-center justify-center">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          </button>
+        ` : ''}
+        ${!isLast ? `
+          <button id="comicNextBtn" type="button" class="btn-game btn-cyan flex-1 py-3.5 rounded-2xl font-display font-bold text-base flex items-center justify-center gap-2">
+            <span>Next Panel</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        ` : `
+          <button id="comicLaunchLabBtn" type="button" class="btn-game btn-mint flex-1 py-3.5 rounded-2xl font-display font-bold text-base flex items-center justify-center gap-2">
+            <span>Launch ${escapeHtml(mod.stage2Title)}</span>
+            <i data-lucide="box" class="w-4 h-4"></i>
+          </button>
+        `}
+      </div>
+    </div>
+  `;
+
+  refreshIcons(container);
+
+  container.querySelectorAll('[data-panel-dot]').forEach((dot) => {
+    dot.addEventListener('click', () => {
+      const idx = Number(dot.getAttribute('data-panel-dot'));
+      if (idx !== run.comicIdx) {
+        SFX.tap();
+        run.comicIdx = idx;
+        renderLevelStage();
+      }
+    });
+  });
+
+  const prevBtn = container.querySelector('#comicPrevBtn');
+  if (prevBtn) {
+    prevBtn.addEventListener('click', () => {
+      SFX.tap();
+      run.comicIdx = Math.max(0, run.comicIdx - 1);
+      renderLevelStage();
+    });
+  }
+
+  const nextBtn = container.querySelector('#comicNextBtn');
+  if (nextBtn) {
+    nextBtn.addEventListener('click', () => {
+      SFX.tap();
+      run.comicIdx = Math.min(panels.length - 1, run.comicIdx + 1);
+      renderLevelStage();
+    });
+  }
+
+  const launchBtn = container.querySelector('#comicLaunchLabBtn');
+  if (launchBtn) {
+    launchBtn.addEventListener('click', () => {
+      SFX.tap();
+      run.stage = 2;
+      renderLevelStage();
+    });
+  }
+
+  const swipeCard = container.querySelector('#comicSwipeCard');
+  if (swipeCard) {
+    let startX = null;
+    let startY = null;
+    swipeCard.addEventListener('pointerdown', (e) => {
+      startX = e.clientX;
+      startY = e.clientY;
+    });
+    swipeCard.addEventListener('pointerup', (e) => {
+      if (startX === null || startY === null) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      startX = null;
+      startY = null;
+      if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+      if (dx < 0 && run.comicIdx < panels.length - 1) {
+        SFX.tap();
+        run.comicIdx += 1;
+        renderLevelStage();
+      } else if (dx > 0 && run.comicIdx > 0) {
+        SFX.tap();
+        run.comicIdx -= 1;
+        renderLevelStage();
+      }
+    });
+  }
+}
+
+function renderStage3DLab(container) {
+  const lv = run.lv;
+  const mod = run.mod;
+  const showFormula = isFeatureUnlocked('vault') && Boolean(lv.formula);
+  const initialSafeMode = !isWebGLAvailable();
+
+  container.innerHTML = `
+    <div class="flex-1 flex flex-col p-4 gap-3 animate-fade-in">
+      <div id="labMissionCard" class="px-3.5 py-2.5 rounded-2xl border flex items-center gap-2.5 text-xs transition ${
+        run.labComplete
+          ? 'bg-mintPop/15 border-mintPop/50 text-emerald-100'
+          : 'bg-surface border-white/10 text-slate-200'
+      }">
+        <span id="labMissionIcon" class="w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${
+          run.labComplete ? 'bg-mintPop text-night' : 'bg-goldStar/20 text-goldStar'
+        }">
+          <i data-lucide="${run.labComplete ? 'star' : 'target'}" class="w-4 h-4 ${run.labComplete ? 'fill-current' : ''}"></i>
+        </span>
+        <span class="flex-1 leading-snug">
+          <strong class="text-white">Star 1 Mission:</strong> ${escapeHtml(lv.missionText)}
+        </span>
+      </div>
+
+      <div class="relative w-full h-[270px] sm:h-[310px] rounded-3xl bg-surface border border-white/10 overflow-hidden shrink-0">
+        <canvas id="stage3DCanvas" class="w-full h-full touch-canvas cursor-grab active:cursor-grabbing"></canvas>
+        <div id="stage3DHud" class="absolute top-2.5 left-2.5 right-[126px] flex flex-wrap gap-1.5 pointer-events-none"></div>
+
+        <div class="absolute top-2.5 right-2.5 flex items-center gap-1.5">
+          <span id="labRendererBadge" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-night/80 border border-white/10 text-[10px] font-mono font-bold ${
+            initialSafeMode ? 'text-amber-300' : 'text-skyPop'
+          }">
+            <i data-lucide="${initialSafeMode ? 'layers' : 'box'}" class="w-3 h-3"></i>
+            <span>${initialSafeMode ? 'Safe 3D' : '3D'}</span>
+          </span>
+          <button id="labCamResetBtn" type="button" aria-label="Reset 3D Camera" title="Reset Camera" class="w-7 h-7 rounded-lg bg-night/80 hover:bg-card border border-white/10 text-slate-200 flex items-center justify-center transition">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+
+        <div class="absolute bottom-2 left-2.5 px-2 py-0.5 rounded-md bg-night/75 text-[10px] font-mono text-slate-300 pointer-events-none">
+          Drag to orbit · Pinch to zoom
+        </div>
+      </div>
+
+      <div id="stage3DControls" class="p-4 rounded-2xl bg-surface border border-white/10 space-y-3"></div>
+
+      ${showFormula ? `
+        <details class="p-3.5 rounded-2xl bg-surface border border-white/10 text-xs group">
+          <summary class="font-display font-bold text-skyPop cursor-pointer flex items-center justify-between gap-2 list-none">
+            <span class="flex items-center gap-2 min-w-0">
+              <i data-lucide="book-open" class="w-4 h-4 shrink-0"></i>
+              <span class="truncate">${escapeHtml(mod.decoderLabel)}: <span class="font-mono text-white ml-1">${escapeHtml(lv.formula.eq)}</span></span>
+            </span>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-300 shrink-0 transition-transform group-open:rotate-180"></i>
+          </summary>
+          <div class="mt-3 pt-3 border-t border-white/10 space-y-3">
+            <p class="text-slate-200 leading-relaxed">${escapeHtml(lv.formula.plain)}</p>
+
+            ${Array.isArray(lv.formula.units) && lv.formula.units.length > 0 ? `
+              <div class="space-y-1.5">
+                <p class="font-mono text-[10px] font-bold text-slate-400 uppercase">${escapeHtml(mod.decoderUnitHeading)}</p>
+                <div class="flex flex-wrap gap-1.5">
+                  ${lv.formula.units.map((u) => `
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-night border border-white/10 text-[11px] text-slate-200">
+                      <strong class="font-mono text-skyPop">${escapeHtml(u.sym)}</strong>
+                      <span>${escapeHtml(u.name)}</span>
+                    </span>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+
+            ${lv.formula.whatIf ? `
+              <div class="p-2.5 rounded-xl bg-night/90 border border-skyPop/25 text-slate-200 leading-relaxed flex items-start gap-2">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-skyPop shrink-0 mt-0.5"></i>
+                <span><strong class="text-white">What If?</strong> ${escapeHtml(lv.formula.whatIf)}</span>
+              </div>
+            ` : ''}
+          </div>
+        </details>
+      ` : ''}
+
+      <div class="mt-auto pt-1 flex gap-2">
+        <button id="labContinueBtn" type="button" class="btn-game flex-1 py-3.5 rounded-2xl font-display font-bold text-base flex items-center justify-center gap-2 ${
+          run.labComplete ? 'btn-mint' : 'btn-slate'
+        }">
+          ${run.labComplete
+            ? '<i data-lucide="star" class="w-4 h-4 fill-current"></i><span>Mission Complete — Continue</span><i data-lucide="arrow-right" class="w-4 h-4"></i>'
+            : '<span>Skip to Check-In</span><i data-lucide="arrow-right" class="w-4 h-4"></i>'}
+        </button>
+      </div>
+    </div>
+  `;
+
+  refreshIcons(container);
+
+  const canvas = container.querySelector('#stage3DCanvas');
+  const hudEl = container.querySelector('#stage3DHud');
+  const controlsEl = container.querySelector('#stage3DControls');
+
+  try {
+    activeSim = mod.mountSim(lv.id, {
+      canvas,
+      hudEl,
+      controlsEl,
+      onMissionComplete: (badgeText) => markLabMissionComplete(badgeText),
+      onLiveStateChange: (summary) => {
+        if (run && typeof summary === 'string' && summary.trim()) {
+          run.liveStatus = summary.trim();
+        }
+      }
+    });
+  } catch (_) {
+    if (controlsEl) {
+      controlsEl.innerHTML =
+        '<p class="text-xs text-slate-300">Unable to initialize 3D view on this device. Try enabling Safe 3D Mode in Settings, or continue to Check-In.</p>';
+    }
+  }
+
+  function updateRendererBadge(isFb) {
+    const badgeEl = container.querySelector('#labRendererBadge');
+    if (!badgeEl) return;
+    badgeEl.className = `inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-night/80 border border-white/10 text-[10px] font-mono font-bold ${
+      isFb ? 'text-amber-300' : 'text-skyPop'
+    }`;
+    badgeEl.innerHTML = `<i data-lucide="${isFb ? 'layers' : 'box'}" class="w-3 h-3"></i><span>${isFb ? 'Safe 3D' : '3D'}</span>`;
+    refreshIcons(badgeEl);
+  }
+
+  updateRendererBadge(Boolean((activeSim && activeSim.isFallback) || !isWebGLAvailable()));
+
+  if (canvas) {
+    const onLost = () => updateRendererBadge(true);
+    canvas.addEventListener('webglcontextlost', onLost, false);
+    activeContextLostCleanup = () => canvas.removeEventListener('webglcontextlost', onLost, false);
+  }
+
+  unsubRenderBadge = PlatformBridge.onRenderSettingsChange(({ forceSafe3D }) => {
+    updateRendererBadge(Boolean(forceSafe3D || (activeSim && activeSim.isFallback) || !isWebGLAvailable()));
+  });
+
+  const resetBtn = container.querySelector('#labCamResetBtn');
+  if (resetBtn) {
+    resetBtn.addEventListener('click', () => {
+      SFX.tap();
+      if (activeSim && typeof activeSim.resetCamera === 'function') {
+        activeSim.resetCamera();
+      }
+    });
+  }
+
+  const contBtn = container.querySelector('#labContinueBtn');
+  if (contBtn) {
+    contBtn.addEventListener('click', () => {
+      SFX.tap();
+      run.stage = 3;
+      renderLevelStage();
+    });
+  }
+
+  refreshIcons(controlsEl);
+}
+
+function renderStageQuiz(container) {
+  const lv = run.lv;
+  const mod = run.mod;
+  const qList = Array.isArray(lv.quiz) ? lv.quiz : [];
+  const q = qList[run.quizIdx];
+  if (!q) {
+    run.stage = 4;
+    renderLevelStage();
+    return;
+  }
+
+  run.answeredCurrent = false;
+  run.beaconUsedOnCurrent = false;
+  const qId = q.id || `l${lv.id}q${run.quizIdx + 1}`;
+  const cleanQuestionText = String(q.q || '').replace(/^INTUITION BOSS:\s*/i, '');
+  const beacons = Number(state.inventory.hintBeacons) || 0;
+
+  container.innerHTML = `
+    <div class="flex-1 flex flex-col justify-between p-5 gap-4 animate-slide-up">
+      <div class="space-y-4">
+        <div class="flex items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2">
+            <span class="font-mono text-skyPop font-bold tabular-nums">CHECK-IN · ${run.quizIdx + 1} OF ${qList.length}</span>
+            ${q.boss ? `
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-violetPop/20 border border-violetPop/40 text-violet-200 font-mono text-[10px] font-bold">
+                <i data-lucide="zap" class="w-3 h-3 text-violetPop"></i>
+                <span>Intuition Boss</span>
+              </span>
+            ` : ''}
+          </div>
+          <span id="quizStreakStatus" class="inline-flex items-center gap-1 text-slate-300 font-medium">
+            ${!run.hadMistake
+              ? '<i data-lucide="star" class="w-3.5 h-3.5 text-goldStar fill-goldStar"></i><span>3-Star Active</span>'
+              : '<span>Zero-Stress Mode</span>'}
+          </span>
+        </div>
+
+        <div class="p-5 rounded-3xl bg-surface border ${q.boss ? 'border-violetPop/40' : 'border-white/10'} space-y-4">
+          <h3 class="font-display text-xl font-bold text-white leading-snug">${escapeHtml(cleanQuestionText)}</h3>
+          <div class="space-y-2.5" id="quizOptsList">
+            ${q.opts.map((opt, idx) => `
+              <button
+                type="button"
+                data-quiz-opt="${idx}"
+                class="btn-game btn-slate w-full text-left px-4 py-3.5 rounded-2xl text-sm font-medium border border-white/10"
+              >
+                ${escapeHtml(opt)}
+              </button>
+            `).join('')}
+          </div>
+
+          ${beacons > 0 ? `
+            <button id="useHintBeaconBtn" type="button" class="w-full py-2.5 px-3.5 rounded-xl bg-violetPop/15 hover:bg-violetPop/25 border border-violetPop/35 text-violet-200 text-xs font-display font-bold flex items-center justify-center gap-2 transition">
+              <i data-lucide="radar" class="w-4 h-4 text-violetPop"></i>
+              <span>${
+                run.hadMistake
+                  ? `Reveal Hint Beacon (${beacons} left)`
+                  : `Use Hint Beacon (${beacons} left) — Keeps 3-Star Streak!`
+              }</span>
+            </button>
+          ` : ''}
+
+          <div id="quizBeaconBox" class="hidden p-3.5 rounded-2xl text-xs leading-relaxed bg-violetPop/15 border border-violetPop/40 text-violet-100"></div>
+          <div id="quizFeedback" class="hidden p-3.5 rounded-2xl text-xs leading-relaxed"></div>
+        </div>
+      </div>
+
+      <div id="quizNextWrap" class="hidden pt-1">
+        <button id="quizNextBtn" type="button" class="btn-game btn-mint w-full py-4 rounded-2xl font-display font-bold text-base flex items-center justify-center gap-2">
+          <span>${run.quizIdx < qList.length - 1 ? 'Next Question' : 'See My Stars'}</span>
+          <i data-lucide="${run.quizIdx < qList.length - 1 ? 'arrow-right' : 'star'}" class="w-4 h-4 ${run.quizIdx >= qList.length - 1 ? 'fill-current' : ''}"></i>
+        </button>
+      </div>
+    </div>
+  `;
+
+  refreshIcons(container);
+
+  const beaconBtn = container.querySelector('#useHintBeaconBtn');
+  if (beaconBtn) {
+    beaconBtn.addEventListener('click', () => {
+      if (!run || run.answeredCurrent || run.beaconUsedOnCurrent) return;
+      if (!consumeHintBeacon()) return;
+      run.beaconUsedOnCurrent = true;
+      SFX.unlock();
+      beaconBtn.classList.add('hidden');
+      const box = container.querySelector('#quizBeaconBox');
+      if (box) {
+        box.classList.remove('hidden');
+        box.classList.add('flex', 'items-start', 'gap-2', 'animate-spring');
+        box.innerHTML = `
+          <i data-lucide="radar" class="w-4 h-4 text-violetPop shrink-0 mt-0.5"></i>
+          <span><strong class="text-white">Nova Hint Beacon:</strong> ${escapeHtml(q.hint)}${
+            run.hadMistake ? '' : ' (3-Star streak protected!)'
+          }</span>
+        `;
+        refreshIcons(box);
+      }
+      if (typeof playerHooks.onChromeSync === 'function') playerHooks.onChromeSync();
+    });
+  }
+
+  container.querySelectorAll('[data-quiz-opt]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (!run || run.answeredCurrent) return;
+      const idx = Number(btn.getAttribute('data-quiz-opt'));
+      const fb = container.querySelector('#quizFeedback');
+      if (!fb) return;
+
+      fb.classList.remove('hidden');
+
+      if (idx === q.ans) {
+        run.answeredCurrent = true;
+        SFX.correct();
+        if (beaconBtn) beaconBtn.classList.add('hidden');
+        btn.className = 'btn-game btn-mint w-full text-left px-4 py-3.5 rounded-2xl text-sm font-bold';
+        fb.className =
+          'p-3.5 rounded-2xl text-xs leading-relaxed bg-mintPop/15 border border-mintPop/40 text-emerald-100 flex items-start gap-2 animate-spring';
+        fb.innerHTML = `
+          <i data-lucide="check-circle-2" class="w-4 h-4 text-mintPop shrink-0 mt-0.5"></i>
+          <span><strong class="text-white">Spot on!</strong> ${escapeHtml(q.exp)}</span>
+        `;
+        refreshIcons(fb);
+
+        const nextWrap = container.querySelector('#quizNextWrap');
+        if (nextWrap) nextWrap.classList.remove('hidden');
+      } else {
+        run.hadMistake = true;
+        if (beaconBtn) beaconBtn.classList.add('hidden');
+        const streakStatus = container.querySelector('#quizStreakStatus');
+        if (streakStatus) streakStatus.innerHTML = '<span>Zero-Stress Mode</span>';
+        recordQuizMistake(lv.id, qId, mod.id);
+        SFX.locked();
+        btn.disabled = true;
+        btn.classList.add('animate-shake');
+        fb.className =
+          'p-3.5 rounded-2xl text-xs leading-relaxed bg-goldStar/15 border border-goldStar/40 text-amber-100 flex items-start gap-2';
+        fb.innerHTML = `
+          <i data-lucide="lightbulb" class="w-4 h-4 text-goldStar shrink-0 mt-0.5"></i>
+          <span><strong class="text-white">Friendly Hint:</strong> ${escapeHtml(q.hint)} Try another option!</span>
+        `;
+        refreshIcons(fb);
+      }
+    });
+  });
+
+  const nextBtn = container.querySelector('#quizNextBtn');
+  if (nextBtn) {
+    nextBtn.addEventListener('click', () => {
+      SFX.tap();
+      if (!run) return;
+      if (run.quizIdx < qList.length - 1) {
+        run.quizIdx += 1;
+      } else {
+        run.stage = 4;
+      }
+      renderLevelStage();
+    });
+  }
+}
+
+function wireUnlockBackdrop() {
+  if (unlockBackdropWired) return;
+  const mod = document.getElementById('unlockModal');
+  if (!mod) return;
+  unlockBackdropWired = true;
+  mod.addEventListener('click', (e) => {
+    if (e.target && e.target.id === 'unlockModal') {
+      closeUnlockModal();
+    }
+  });
+}
+
+export function isUnlockModalOpen() {
+  return unlockOpen;
+}
+
+export function closeUnlockModal(switchToTabKey = null) {
+  unlockOpen = false;
+  const mod = document.getElementById('unlockModal');
+  if (mod) {
+    mod.classList.add('hidden');
+    mod.classList.remove('flex');
+  }
+  if (switchToTabKey && typeof playerHooks.onSwitchNav === 'function') {
+    playerHooks.onSwitchNav(switchToTabKey);
+  }
+}
+
+function showUnlockModal(reward) {
+  if (!reward) return;
+  wireUnlockBackdrop();
+  unlockOpen = true;
+  SFX.unlock();
+
+  const mod = document.getElementById('unlockModal');
+  const card = document.getElementById('unlockModalCard');
+  if (!mod || !card) return;
+
+  mod.classList.remove('hidden');
+  mod.classList.add('flex');
+
+  card.innerHTML = `
+    <div class="w-16 h-16 rounded-3xl bg-gradient-to-br from-skyPop to-violetPop flex items-center justify-center mx-auto shadow-xl animate-float">
+      <i data-lucide="${escapeHtml(reward.icon)}" class="w-8 h-8 text-white"></i>
+    </div>
+    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-goldStar/20 text-goldStar font-mono text-[11px] font-bold">
+      <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+      <span>Global Tool Unlocked</span>
+    </span>
+    <h3 class="font-display text-2xl font-bold text-white">${escapeHtml(reward.title)}</h3>
+    <p class="text-sm text-slate-200 leading-relaxed">${escapeHtml(reward.desc)}</p>
+    <div class="space-y-2 pt-1">
+      <button id="unlockCheckItBtn" type="button" class="btn-game btn-gold w-full py-3.5 rounded-2xl font-display font-bold text-sm flex items-center justify-center gap-2">
+        <span>Check It Out</span>
+        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+      </button>
+      <button id="unlockStayMapBtn" type="button" class="w-full py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white transition">
+        Stay on Quest Map
+      </button>
+    </div>
+  `;
+
+  refreshIcons(card);
+
+  const goBtn = card.querySelector('#unlockCheckItBtn');
+  if (goBtn) {
+    goBtn.addEventListener('click', () => {
+      SFX.tap();
+      closeUnlockModal(reward.key);
+    });
+  }
+
+  const stayBtn = card.querySelector('#unlockStayMapBtn');
+  if (stayBtn) {
+    stayBtn.addEventListener('click', () => {
+      SFX.tap();
+      closeUnlockModal(null);
+    });
+  }
+}
+
+function renderStageVictory(container) {
+  const lv = run.lv;
+  const mod = run.mod;
+  const result = recordLevelCompletion(
+    lv.id,
+    { labComplete: run.labComplete, hadMistake: run.hadMistake },
+    mod.id
+  );
+
+  if (result.newFeatureUnlock) {
+    run.pendingUnlockReward = result.newFeatureUnlock;
+  }
+
+  SFX.victory();
+
+  if (result.shieldConsumed) {
+    setTimeout(() => showToast('Orbital Streak Shield protected your daily streak!', 'info'), 400);
+  }
+
+  const earned = result.earned;
+  const hasNextLevel = result.wasFirstClear && lv.id < mod.levels.length;
+  const burstKey = (state.equipped && state.equipped.burst) || 'gold';
+  const burstClass = `victory-burst-ring victory-burst-${burstKey}`;
+
+  container.innerHTML = `
+    <div class="flex-1 flex flex-col justify-between p-6 text-center animate-slide-up">
+      <div class="my-auto space-y-5">
+        <div class="flex items-center justify-center pt-2">
+          <div class="inline-flex items-center justify-center gap-3 px-6 py-4 rounded-full ${burstClass}">
+            ${[1, 2, 3].map((s) => `
+              <div class="${s === 2 ? '-translate-y-3 scale-125' : ''} ${earned >= s ? 'animate-spring' : 'opacity-25'}" style="animation-delay:${(s - 1) * 90}ms">
+                <i data-lucide="star" class="w-12 h-12 ${earned >= s ? 'text-goldStar fill-goldStar' : 'text-slate-600'}"></i>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-center gap-2 flex-wrap">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-mintPop/15 border border-mintPop/35 font-mono text-xs font-bold text-mintPop tabular-nums">
+              <span>+${result.xpGain} XP</span>
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-violetPop/20 border border-violetPop/40 font-mono text-xs font-bold text-violet-200 tabular-nums">
+              <i data-lucide="gem" class="w-3.5 h-3.5 text-violetPop"></i>
+              <span>+${result.stardustGain} Stardust</span>
+            </span>
+          </div>
+          <h2 class="font-display text-3xl font-bold text-white">
+            ${earned === 3 ? '3-Star Mastery!' : earned === 2 ? 'Great Job!' : `${escapeHtml(mod.moonLabel)} Cleared!`}
+          </h2>
+          ${hasNextLevel ? `
+            <p class="text-sm text-skyPop font-semibold inline-flex items-center justify-center gap-1.5">
+              <i data-lucide="unlock" class="w-4 h-4"></i>
+              <span>${escapeHtml(mod.moonLabel)} ${lv.id + 1} is now unlocked on your Star Chart!</span>
+            </p>
+          ` : ''}
+        </div>
+
+        ${Array.isArray(result.newSecrets) && result.newSecrets.length > 0 ? `
+          <div class="space-y-2">
+            ${result.newSecrets.map((sec) => `
+              <div class="p-3 rounded-2xl bg-violetPop/15 border border-violetPop/45 flex items-center gap-3 text-left animate-spring">
+                <div class="w-9 h-9 rounded-xl bg-violetPop/25 text-violetPop flex items-center justify-center shrink-0">
+                  <i data-lucide="${escapeHtml(sec.icon)}" class="w-4 h-4"></i>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <p class="font-mono text-[10px] font-bold text-violet-200 uppercase">Hidden Secret Unlocked! (+${sec.reward} ✦)</p>
+                  <p class="font-display font-bold text-sm text-white truncate">${escapeHtml(sec.title)}</p>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+
+        <div class="p-4 rounded-2xl bg-surface border border-white/10 text-left space-y-2.5 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <span class="${run.labComplete ? 'text-white font-medium' : 'text-slate-400'}">3D Mission Completed</span>
+            <span class="inline-flex items-center gap-1 font-bold ${run.labComplete ? 'text-goldStar' : 'text-slate-400'}">
+              <i data-lucide="${run.labComplete ? 'star' : 'rotate-ccw'}" class="w-3.5 h-3.5 ${run.labComplete ? 'fill-current' : ''}"></i>
+              <span>${run.labComplete ? 'Earned' : 'Replay'}</span>
+            </span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-white font-medium">Pain-Free Check-In Passed</span>
+            <span class="inline-flex items-center gap-1 font-bold text-goldStar">
+              <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
+              <span>Earned</span>
+            </span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="${!run.hadMistake && run.labComplete ? 'text-white font-medium' : 'text-slate-400'}">First-Try Intuition Crown</span>
+            <span class="inline-flex items-center gap-1 font-bold ${!run.hadMistake && run.labComplete ? 'text-goldStar' : 'text-slate-400'}">
+              <i data-lucide="${!run.hadMistake && run.labComplete ? 'star' : 'rotate-ccw'}" class="w-3.5 h-3.5 ${!run.hadMistake && run.labComplete ? 'fill-current' : ''}"></i>
+              <span>${!run.hadMistake && run.labComplete ? 'Earned' : 'Replay'}</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-2.5 pt-4">
+        <button id="victoryContinueBtn" type="button" class="btn-game btn-cyan w-full py-4 rounded-2xl font-display font-bold text-base flex items-center justify-center gap-2">
+          <span>Continue on Star Chart</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+        ${earned < 3 ? `
+          <button id="victoryReplayBtn" type="button" class="btn-game btn-slate w-full py-3 rounded-2xl font-display font-bold text-sm flex items-center justify-center gap-2">
+            <i data-lucide="rotate-ccw" class="w-4 h-4 text-goldStar"></i>
+            <span>Replay for 3 Stars</span>
+          </button>
+        ` : ''}
+      </div>
+    </div>
+  `;
+
+  refreshIcons(container);
+  if (typeof playerHooks.onChromeSync === 'function') playerHooks.onChromeSync();
+
+  const contBtn = container.querySelector('#victoryContinueBtn');
+  if (contBtn) {
+    contBtn.addEventListener('click', () => {
+      exitLevel();
+    });
+  }
+
+  const replayBtn = container.querySelector('#victoryReplayBtn');
+  if (replayBtn) {
+    replayBtn.addEventListener('click', () => {
+      SFX.tap();
+      const pending = run ? run.pendingUnlockReward : null;
+      const id = lv.id;
+      const hooks = playerHooks;
+      startLevel(id, hooks);
+      if (pending && run) {
+        run.pendingUnlockReward = pending;
+      }
+    });
+  }
+}
+
+function renderLevelStage() {
+  disposeActiveSim();
+  if (!run) return;
+
+  const lv = run.lv;
+  const mod = run.mod;
+  const titleEl = document.getElementById('lvlTopTitle');
+  const stageEl = document.getElementById('lvlTopStage');
+  const barEl = document.getElementById('lvlProgressBar');
+  const body = document.getElementById('levelBody');
+
+  if (titleEl) titleEl.textContent = `${mod.moonLabel} ${lv.id} · ${lv.title}`;
+  syncNovaHeaderButton();
+
+  if (!body) return;
+  body.scrollTop = 0;
+
+  if (run.stage === 1) {
+    if (stageEl) stageEl.textContent = '1 / 3 · See It';
+    if (barEl) barEl.style.width = '33%';
+    renderStageComic(body);
+  } else if (run.stage === 2) {
+    if (stageEl) stageEl.textContent = `2 / 3 · ${mod.stage2Title}`;
+    if (barEl) barEl.style.width = '66%';
+    renderStage3DLab(body);
+  } else if (run.stage === 3) {
+    if (stageEl) stageEl.textContent = '3 / 3 · Nail It';
+    if (barEl) barEl.style.width = '90%';
+    renderStageQuiz(body);
+  } else {
+    if (stageEl) stageEl.textContent = 'Complete';
+    if (barEl) barEl.style.width = '100%';
+    renderStageVictory(body);
+  }
+}
+
+export function startLevel(levelId, hooks = {}) {
+  const mod = getActiveModule();
+  if (!mod || !Array.isArray(mod.levels)) return;
+  const lv = mod.levels.find((x) => x.id === Number(levelId));
+  if (!lv) return;
+
+  wireNovaHeaderButton();
+  playerHooks = hooks || {};
+  closeNovaHintDrawer();
+  disposeActiveSim();
+
+  run = {
+    mod,
+    lv,
+    stage: 1,
+    comicIdx: 0,
+    labComplete: false,
+    quizIdx: 0,
+    hadMistake: false,
+    answeredCurrent: false,
+    beaconUsedOnCurrent: false,
+    countedTimeMachine: false,
+    liveStatus: `${lv.title} 3D Scene`,
+    pendingUnlockReward: null
+  };
+
+  const el = document.getElementById('levelPlayer');
+  if (el) {
+    el.classList.remove('hidden');
+    el.classList.add('flex');
+  }
+
+  renderLevelStage();
+}
+
+export function exitLevel(options = {}) {
+  const pendingReward = run && !options.suppressUnlock ? run.pendingUnlockReward : null;
+
+  SFX.tap();
+  closeNovaHintDrawer();
+  disposeActiveSim();
+
+  const el = document.getElementById('levelPlayer');
+  if (el) {
+    el.classList.add('hidden');
+    el.classList.remove('flex');
+  }
+
+  const body = document.getElementById('levelBody');
+  if (body) body.innerHTML = '';
+
+  run = null;
+  syncNovaHeaderButton();
+
+  if (typeof playerHooks.onExit === 'function') {
+    playerHooks.onExit();
+  }
+
+  if (pendingReward) {
+    showUnlockModal(pendingReward);
+  }
+}
+
+export function isLevelActive() {
+  return Boolean(run);
+}
+
+export function handleLevelBack() {
+  if (unlockOpen) {
+    closeUnlockModal(null);
+    return true;
+  }
+  if (!run) return false;
+  if (run.stage === 1 && run.comicIdx > 0) {
+    SFX.tap();
+    run.comicIdx -= 1;
+    renderLevelStage();
+    return true;
+  }
+  exitLevel();
+  return true;
+}

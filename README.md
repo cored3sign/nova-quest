@@ -1,0 +1,107 @@
+<p align="center"><img src="docs/img/nova-quest-logo.svg" width="420" alt="Nova Quest — Your Out-of-this-World Learning Tutor" /></p>
+
+# Nova Quest
+
+Product page: https://cored3sign.github.io/nova-quest/
+
+**Nova Quest** is a free, open-source, offline-first **3D gamified learning galaxy** built to help young learners develop genuine conceptual intuition and confidence across challenging subjects—augmenting school lessons and homework through visual storytelling, hands-on 3D labs, and calm zero-stress mastery.
+
+No subscriptions, no accounts, no ads, no tracking—just a joyful universe of interactive worlds running natively on macOS and Android (including older hardware like a Late 2013 Intel iMac and a Moto X4 running Android 9).
+
+## Why Nova Quest
+
+Most educational apps turn learning into rote memorization, noisy feeds, or subscription funnels. Nova Quest is built around a calmer, deeper idea:
+
+- **Intuition before formulas or dates.** Every lesson follows a focused 3-step journey: **1. See It** (3-panel vector visual story) → **2. Explore It** (hands-on 3D interactive scene with one clear mission) → **3. Nail It** (4 bite-sized check-in questions with friendly hints and zero punitive scoring).
+- **Zero overwhelm, video-game progression.** Tools unlock naturally as you earn stars—and unlock **once globally** across every Star System.
+- **Adapts to the learner.** Pick a **Grade-Level Band** (*Explorer 5–6*, *Voyager 7–8*, *Navigator 9–10*, *Scholar 11–12*) and run an optional 60-second **Star Chart Calibration** to map what's already *Known*, what's in your *Focus Orbit*, and what's on the *Horizon*.
+- **Runs anywhere, completely offline.** Self-hosted fonts, bundled icons, synthesized Web Audio SFX, an offline Socratic Coach Nova tutor, and an automatic **Canvas 2D Safe 3D software renderer** fallback whenever WebGL isn't available.
+- **Free and open source.** Released under the MIT License—inspect it, remix it, or chart a brand-new Star System of your own.
+
+## The Nova Quest Galaxy (22 Star Systems)
+
+### Available to Visit (2)
+
+- **Physics (`KINETIC`)** — *4 Worlds, 10 Moons, 30 Stars, 10 3D Physics Labs:*
+  Metric Scale Chamber, Tug-of-War Sled & Friction, 1:1 Parabolic Projectile Cannon, Newton's 25° Inclined Glass Ramp, RK2 Energy Pendulum, Elastic/Inelastic Collision Track, 57-Node Standing Wave Field, Ohm's Law Circuit Loop, Snell's Law Total Internal Reflection Bench, and 3D Planetary Gravity Well & Orbits.
+- **World History (`CHRONOS`)** — *4 Eras, 10 Milestones, 30 Stars, 10 3D Historical Scenes:*
+  River Valley Irrigation & Ziggurat City, Ancient Bronze Forge & Cuneiform Trade Map, Greek Pnyx Amphitheater & Quorum, Eurasian Silk Road Corridor, Roman Arch Keystone & Aqueduct, Baghdad 3D Brass Astrolabe Observatory, Earth Globe Trade Winds & Columbian Exchange, Watt Steam Engine & Textile Mill, Constitutional Dome Checks & Balances, and Connected Planet Orbital Milestones.
+
+### Uncharted Deep Space (20 Upcoming Frontiers)
+
+Inside the Galaxy Switcher, learners can preview 20 upcoming Star Systems across four sectors—and dispatch deep-space probes to mark the topics they're most curious about:
+
+- **Math & Logic (5):** Algebra & Functions (`EQUINOX`), Geometry & Trigonometry (`PRISM`), Pre-Calc & Calculus (`APEX`), Probability & Statistics (`NEBULA`), Computer Science & Logic (`CIPHER`).
+- **Sciences (4):** Chemistry (`VALENCE`), Biology & Genetics (`HELIX`), Astronomy & Planetary Science (`SOLARIS`), Earth & Climate Systems (`GAIA`).
+- **Culture & Ideas (5):** World Languages & Linguistics (`ROSETTA`), Cultural Anthropology (`ETHNOS`), Reading, Rhetoric & Logic (`LEXICON`), Philosophy & Ethics (`SOPHIA`), Government & Civic Systems (`CAPITOL`).
+- **Arts, Mind & Making (6):** Music Theory & Acoustics (`HARMONIA`), Visual Art & Spatial Design (`ATELIER`), Psychology & How We Think (`SYNAPSE`), Economics & Financial Literacy (`LEDGER`), Entrepreneurship & Business (`VENTURE`), Engineering & Architecture (`FOUNDATION`).
+
+## Features at a Glance
+
+- **3D Animated Splash Screen (`< 5s`):** Choreographed starfield warp arrival, orbiting miniature worlds, and a swooping 3D explorer rocket leading cleanly into **Get Started**.
+- **Coach Nova Tutor:** Works 100% offline with topic-, grade-, and live-3D-lab-aware Socratic coaching (plus optional Bring-Your-Own-Key Gemini API support in Settings / macOS Preferences `⌘,`).
+- **Daily Spark:** 60-second adaptive micro-review prioritizing unlocked questions the learner previously missed.
+- **Cosmic Outpost Store & 7 Hidden Secret Badges:** Spend earned **Stardust (`✦`)** on *Nova Hint Beacons* (protects your 3-Star streak), *Orbital Streak Shields*, *Time Warp Passes*, 6 Starship Emblems, 4 live Cosmos Themes (*Obsidian Nebula*, *Emerald Aurora*, *Solar Observatory*, *Violet Supernova*), and 3 Victory Burst FX.
+- **Cross-Device Progress Sync:** Copy/paste a compact `NOVA3:` sync code in Settings to move stars, streaks, Stardust, and probed frontiers between macOS and Android—no cloud account needed.
+
+## Who Touches Your Data
+
+- **Your devices:** everything (stored locally in `~/Library/Application Support/NovaQuest/progress.json` on macOS and private app storage on Android).
+- **Google Gemini API:** *only* if you voluntarily enter your own API key in Settings / Preferences for live Coach Nova responses. Otherwise Nova Quest makes zero network requests.
+- **Nova Quest maintainers:** nothing. There are no servers, accounts, ads, or analytics.
+
+## Downloads
+
+Pre-built native binaries are published on the [GitHub Releases](https://github.com/cored3sign/nova-quest/releases/latest) page:
+
+- **macOS (Intel `x86_64`, macOS 14+):** `NovaQuest-macOS-x64.zip` (~3.7 MB native Swift + AppKit + `WKWebView` bundle—no Electron; includes Eco 30fps Mode `⌘E`, Force Safe 3D Mode, and occlusion auto-pause).
+  - First launch on macOS: right-click **Nova Quest.app → Open** (or **System Settings → Privacy & Security → Open Anyway**), since the app is ad-hoc signed.
+- **Android (Android 7.0 – 14+, verified on Android 9 Moto X4):** `NovaQuest-Android9-MotoX4.apk` (~1.2 MB signed APK with native `VibrationEffect` haptics, hardware Back navigation, safe-area inset handling, and Chrome 69+ WebView compatibility).
+  - Sideload via ADB (`adb install -r NovaQuest-Android9-MotoX4.apk`) or copy to your phone and tap to install.
+
+## Running & Building From Source
+
+Requires **Node.js 20+**. To run the web app locally:
+
+```sh
+npm install
+npm run dev
+```
+
+Open `http://127.0.0.1:5173`.
+
+### Packaging Native Builds
+
+- **Build production offline web bundle:**
+  ```sh
+  npm run build
+  ```
+- **Build native macOS `.app`** (requires macOS Command Line Tools / `swiftc`):
+  ```sh
+  npm run build:macos
+  ```
+- **Build signed Android `.apk`** (requires OpenJDK 21 + Android SDK `platforms/android-34` & `build-tools/34.0.0`; automatically creates a local signing keystore in `android/kinetic-signing.jks`, gitignored):
+  ```sh
+  npm run build:android
+  ```
+- **Build everything at once:**
+  ```sh
+  npm run build:all
+  ```
+
+## Adding a New Star System
+
+Nova Quest uses a clean `"One Engine, Many Star Systems"` architecture in [`src/modules/`](src/modules/registry.js). To chart any of the 20 uncharted worlds:
+
+1. Create `src/modules/<topic-id>/` with `index.js`, `levels.js`, `comics.js`, `baseline.js`, `novaOffline.js`, and `sims/level1.js`..`level10.js`.
+2. Promote its entry from `UNCHARTED_SYSTEMS` to `MODULE_CATALOG` and register its lazy `import()` loader in [`src/modules/registry.js`](src/modules/registry.js).
+3. Run `npm run build:all` — the app shell, progress persistence, Cosmic Outpost Store, macOS app, and Android APK pick it up automatically.
+
+## License
+
+Nova Quest is free software released under the [MIT License](LICENSE).
+Copyright (c) 2026 Nova Quest contributors.
+
+The software is provided "as is", without warranty of any kind. See [LICENSE](LICENSE) for full terms.
+
+"Nova Quest" and the Nova Quest emblem are the names of this project. The MIT License covers the code and documentation; if you fork or redistribute your own version, please use a distinct name and logo. Self-hosted fonts (*Fredoka*, *Plus Jakarta Sans*, *JetBrains Mono*) are licensed under the SIL Open Font License via Fontsource.

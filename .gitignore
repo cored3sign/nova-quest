@@ -1,0 +1,19 @@
+# Dependencies & build outputs
+node_modules/
+dist/
+.DS_Store
+*.log
+
+# Native build staging & packaged artifacts (published via GitHub Releases)
+macos/build/
+android/build/
+deliverables/
+
+# Private Android APK signing keystores (NEVER commit to public repos)
+*.jks
+*.keystore
+android/kinetic-signing.jks
+
+# Local workspace prototype/handoff scratch files
+kinetic_complete_project_architecture_handoff_macos_android.md
+kinetic_mobile_first_progressive_physics_adventure.html

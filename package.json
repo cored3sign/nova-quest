@@ -1,0 +1,51 @@
+{
+  "name": "nova-quest",
+  "version": "3.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Nova Quest — Your Out-of-this-World Learning Tutor. A free, offline-first 3D gamified learning galaxy for macOS and Android.",
+  "license": "MIT",
+  "author": "Nova Quest contributors",
+  "homepage": "https://cored3sign.github.io/nova-quest/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cored3sign/nova-quest.git"
+  },
+  "bugs": {
+    "url": "https://github.com/cored3sign/nova-quest/issues"
+  },
+  "keywords": [
+    "education",
+    "learning",
+    "physics",
+    "world-history",
+    "3d",
+    "threejs",
+    "offline-first",
+    "macos",
+    "android",
+    "gamified-learning",
+    "open-source"
+  ],
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5173",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4173",
+    "build:macos": "npm run build && bash macos/build_macos.sh",
+    "build:android": "npm run build && bash android/build_apk.sh",
+    "build:all": "npm run build && bash macos/build_macos.sh && bash android/build_apk.sh"
+  },
+  "dependencies": {
+    "@fontsource/fredoka": "^5.1.0",
+    "@fontsource/jetbrains-mono": "^5.1.0",
+    "@fontsource/plus-jakarta-sans": "^5.1.0",
+    "lucide": "^0.460.0",
+    "three": "0.149.0"
+  },
+  "devDependencies": {
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.15",
+    "vite": "^5.4.11"
+  }
+}

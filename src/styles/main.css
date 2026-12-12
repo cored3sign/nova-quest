@@ -1,0 +1,650 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-stage: #060913;
+  --bg-night: #0B1020;
+  --bg-surface: #141B33;
+  --bg-card: #1B2442;
+  --accent-primary: #38BDF8;
+  --accent-glow: rgba(56, 189, 248, 0.13);
+  --accent-glow-2: rgba(167, 139, 250, 0.12);
+}
+
+html[data-theme="aurora"] {
+  --bg-stage: #030D10;
+  --bg-night: #061519;
+  --bg-surface: #0E242B;
+  --bg-card: #15333C;
+  --accent-primary: #34D399;
+  --accent-glow: rgba(52, 211, 153, 0.16);
+  --accent-glow-2: rgba(56, 189, 248, 0.12);
+}
+
+html[data-theme="solar"] {
+  --bg-stage: #0D0905;
+  --bg-night: #15100A;
+  --bg-surface: #241B11;
+  --bg-card: #312416;
+  --accent-primary: #FBBF24;
+  --accent-glow: rgba(251, 191, 36, 0.16);
+  --accent-glow-2: rgba(249, 115, 22, 0.12);
+}
+
+html[data-theme="supernova"] {
+  --bg-stage: #0B0516;
+  --bg-night: #120A22;
+  --bg-surface: #1F1338;
+  --bg-card: #2B1B4C;
+  --accent-primary: #C084FC;
+  --accent-glow: rgba(192, 132, 252, 0.17);
+  --accent-glow-2: rgba(244, 114, 182, 0.13);
+}
+
+@layer base {
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html,
+  body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg-stage);
+    color: #F1F5F9;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background-color: rgba(56, 189, 248, 0.34);
+    color: #F8FAFC;
+  }
+
+  input,
+  textarea {
+    caret-color: var(--accent-primary);
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  summary:focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  /* Chrome 69 (Android 9 WebView) explicit non-:where() Preflight guards */
+  button,
+  input[type="button"],
+  input[type="reset"],
+  input[type="submit"] {
+    background-color: transparent;
+    background-image: none;
+    border: 0;
+  }
+
+  [hidden] {
+    display: none;
+  }
+}
+
+/* Live Cosmic Theme Surface Overrides */
+html[data-theme]:not([data-theme="nebula"]) .bg-night {
+  background-color: var(--bg-night);
+}
+
+html[data-theme]:not([data-theme="nebula"]) .bg-surface {
+  background-color: var(--bg-surface);
+}
+
+html[data-theme]:not([data-theme="nebula"]) .bg-card {
+  background-color: var(--bg-card);
+}
+
+html[data-theme]:not([data-theme="nebula"]) #topBar,
+html[data-theme]:not([data-theme="nebula"]) #levelPlayer,
+html[data-theme]:not([data-theme="nebula"]) #dailySparkOverlay,
+html[data-theme]:not([data-theme="nebula"]) #welcomeScreen,
+html[data-theme]:not([data-theme="nebula"]) #splashScreen,
+html[data-theme]:not([data-theme="nebula"]) #baselineOverlay {
+  background-color: var(--bg-night);
+}
+
+html[data-theme]:not([data-theme="nebula"]) #bottomNav {
+  background-color: var(--bg-surface);
+}
+
+/* Theme-Aware Translucent Surface & Night Utilities (Chrome 69 / Android 9 safe rgba) */
+html[data-theme="aurora"] .bg-night\/60 { background-color: rgba(6, 21, 25, 0.6); }
+html[data-theme="aurora"] .bg-night\/70 { background-color: rgba(6, 21, 25, 0.7); }
+html[data-theme="aurora"] .bg-night\/75 { background-color: rgba(6, 21, 25, 0.75); }
+html[data-theme="aurora"] .bg-night\/80 { background-color: rgba(6, 21, 25, 0.8); }
+html[data-theme="aurora"] .bg-night\/85 { background-color: rgba(6, 21, 25, 0.85); }
+html[data-theme="aurora"] .bg-night\/90 { background-color: rgba(6, 21, 25, 0.9); }
+html[data-theme="aurora"] .bg-night\/95 { background-color: rgba(6, 21, 25, 0.95); }
+html[data-theme="aurora"] .bg-surface\/45 { background-color: rgba(14, 36, 43, 0.45); }
+html[data-theme="aurora"] .bg-surface\/60 { background-color: rgba(14, 36, 43, 0.6); }
+html[data-theme="aurora"] .bg-surface\/70 { background-color: rgba(14, 36, 43, 0.7); }
+html[data-theme="aurora"] .bg-surface\/80 { background-color: rgba(14, 36, 43, 0.8); }
+html[data-theme="aurora"] .bg-surface\/85 { background-color: rgba(14, 36, 43, 0.85); }
+html[data-theme="aurora"] .bg-surface\/90 { background-color: rgba(14, 36, 43, 0.9); }
+html[data-theme="aurora"] .bg-surface\/95 { background-color: rgba(14, 36, 43, 0.95); }
+
+html[data-theme="solar"] .bg-night\/60 { background-color: rgba(21, 16, 10, 0.6); }
+html[data-theme="solar"] .bg-night\/70 { background-color: rgba(21, 16, 10, 0.7); }
+html[data-theme="solar"] .bg-night\/75 { background-color: rgba(21, 16, 10, 0.75); }
+html[data-theme="solar"] .bg-night\/80 { background-color: rgba(21, 16, 10, 0.8); }
+html[data-theme="solar"] .bg-night\/85 { background-color: rgba(21, 16, 10, 0.85); }
+html[data-theme="solar"] .bg-night\/90 { background-color: rgba(21, 16, 10, 0.9); }
+html[data-theme="solar"] .bg-night\/95 { background-color: rgba(21, 16, 10, 0.95); }
+html[data-theme="solar"] .bg-surface\/45 { background-color: rgba(36, 27, 17, 0.45); }
+html[data-theme="solar"] .bg-surface\/60 { background-color: rgba(36, 27, 17, 0.6); }
+html[data-theme="solar"] .bg-surface\/70 { background-color: rgba(36, 27, 17, 0.7); }
+html[data-theme="solar"] .bg-surface\/80 { background-color: rgba(36, 27, 17, 0.8); }
+html[data-theme="solar"] .bg-surface\/85 { background-color: rgba(36, 27, 17, 0.85); }
+html[data-theme="solar"] .bg-surface\/90 { background-color: rgba(36, 27, 17, 0.9); }
+html[data-theme="solar"] .bg-surface\/95 { background-color: rgba(36, 27, 17, 0.95); }
+
+html[data-theme="supernova"] .bg-night\/60 { background-color: rgba(18, 10, 34, 0.6); }
+html[data-theme="supernova"] .bg-night\/70 { background-color: rgba(18, 10, 34, 0.7); }
+html[data-theme="supernova"] .bg-night\/75 { background-color: rgba(18, 10, 34, 0.75); }
+html[data-theme="supernova"] .bg-night\/80 { background-color: rgba(18, 10, 34, 0.8); }
+html[data-theme="supernova"] .bg-night\/85 { background-color: rgba(18, 10, 34, 0.85); }
+html[data-theme="supernova"] .bg-night\/90 { background-color: rgba(18, 10, 34, 0.9); }
+html[data-theme="supernova"] .bg-night\/95 { background-color: rgba(18, 10, 34, 0.95); }
+html[data-theme="supernova"] .bg-surface\/45 { background-color: rgba(31, 19, 56, 0.45); }
+html[data-theme="supernova"] .bg-surface\/60 { background-color: rgba(31, 19, 56, 0.6); }
+html[data-theme="supernova"] .bg-surface\/70 { background-color: rgba(31, 19, 56, 0.7); }
+html[data-theme="supernova"] .bg-surface\/80 { background-color: rgba(31, 19, 56, 0.8); }
+html[data-theme="supernova"] .bg-surface\/85 { background-color: rgba(31, 19, 56, 0.85); }
+html[data-theme="supernova"] .bg-surface\/90 { background-color: rgba(31, 19, 56, 0.9); }
+html[data-theme="supernova"] .bg-surface\/95 { background-color: rgba(31, 19, 56, 0.95); }
+
+/* Keep active Star System title readable on 360px phones (Streak remains on Quest Map & >=400px) */
+.hdr-streak-pill {
+  display: none;
+}
+
+@media (min-width: 400px) {
+  .hdr-streak-pill {
+    display: flex;
+  }
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.28);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(56, 189, 248, 0.45);
+}
+
+/* Safe-Area Helpers (Android 9 Chrome 69 fallback + modern env() max()) */
+.safe-header {
+  padding-top: var(--safe-top, 0px);
+  padding-top: max(env(safe-area-inset-top, 0px), var(--safe-top, 0px));
+  min-height: calc(3.5rem + var(--safe-top, 0px));
+  min-height: calc(3.5rem + max(env(safe-area-inset-top, 0px), var(--safe-top, 0px)));
+}
+
+.safe-nav {
+  padding-bottom: calc(0.35rem + var(--safe-bottom, 0px));
+  padding-bottom: max(0.35rem, env(safe-area-inset-bottom, 0px), var(--safe-bottom, 0px));
+  min-height: calc(4.25rem + var(--safe-bottom, 0px));
+  min-height: calc(4.25rem + max(env(safe-area-inset-bottom, 0px), var(--safe-bottom, 0px)));
+}
+
+.safe-pad-top {
+  padding-top: calc(1.5rem + var(--safe-top, 0px));
+  padding-top: calc(1.5rem + max(env(safe-area-inset-top, 0px), var(--safe-top, 0px)));
+}
+
+.safe-pad-bottom {
+  padding-bottom: calc(1.25rem + var(--safe-bottom, 0px));
+  padding-bottom: calc(1.25rem + max(env(safe-area-inset-bottom, 0px), var(--safe-bottom, 0px)));
+}
+
+/* Tabular Numbers for Telemetry & Scores */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Mobile-First App Shell */
+.phone-frame {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  margin: 0 auto;
+  background-color: var(--bg-night);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: background-color 0.25s ease;
+}
+
+@media (min-width: 640px) {
+  .desktop-stage {
+    padding: 18px 0;
+    background-color: var(--bg-stage);
+    background-image:
+      radial-gradient(circle at 18% 18%, var(--accent-glow), transparent 44%),
+      radial-gradient(circle at 82% 82%, var(--accent-glow-2), transparent 44%);
+  }
+
+  .phone-frame {
+    max-width: 520px;
+    border-radius: 32px;
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.72), 0 4px 18px rgba(6, 12, 28, 0.55);
+  }
+}
+
+/* Tactile 3D Push Buttons */
+.btn-game {
+  transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease, opacity 0.15s ease;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: pointer;
+}
+
+.btn-game:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.btn-game:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 0 rgba(0, 0, 0, 0.45) !important;
+}
+
+.btn-game:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+}
+
+.btn-cyan {
+  background: linear-gradient(180deg, #38BDF8 0%, #0EA5E9 100%);
+  box-shadow: 0 4px 0 0 #0369A1, 0 8px 18px rgba(3, 105, 161, 0.25);
+  color: #061325;
+}
+
+.btn-mint {
+  background: linear-gradient(180deg, #34D399 0%, #10B981 100%);
+  box-shadow: 0 4px 0 0 #047857, 0 8px 18px rgba(4, 120, 87, 0.24);
+  color: #042117;
+}
+
+.btn-violet {
+  background: linear-gradient(180deg, #7C3AED 0%, #6D28D9 100%);
+  box-shadow: 0 4px 0 0 #4C1D95, 0 8px 18px rgba(76, 29, 149, 0.28);
+  color: #FFFFFF;
+}
+
+.btn-gold {
+  background: linear-gradient(180deg, #FCD34D 0%, #F59E0B 100%);
+  box-shadow: 0 4px 0 0 #B45309, 0 8px 18px rgba(180, 83, 9, 0.24);
+  color: #271402;
+}
+
+.btn-slate {
+  background: #1E2949;
+  box-shadow: 0 4px 0 0 #0F152A, 0 6px 14px rgba(5, 8, 18, 0.32);
+  color: #F1F5F9;
+}
+
+.btn-coral {
+  background: linear-gradient(180deg, #D41642 0%, #BE123C 100%);
+  box-shadow: 0 4px 0 0 #881337, 0 8px 18px rgba(136, 19, 55, 0.28);
+  color: #FFF1F2;
+}
+
+/* Large Touch-Friendly Sliders (24px Thumb for Android Touchscreens) */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: #0F162B;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  touch-action: pan-x;
+  cursor: pointer;
+}
+
+input[type="range"]:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 4px;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #38BDF8;
+  border: 3px solid #0B1020;
+  box-shadow: 0 2px 10px rgba(56, 189, 248, 0.55);
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+input[type="range"]::-webkit-slider-thumb:active {
+  transform: scale(1.12);
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #38BDF8;
+  border: 3px solid #0B1020;
+  box-shadow: 0 2px 10px rgba(56, 189, 248, 0.55);
+  cursor: pointer;
+}
+
+/* Touch 3D Viewport Canvas */
+.touch-canvas {
+  touch-action: none;
+  display: block;
+}
+
+/* Authored Animations */
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-float {
+  animation: floatSlow 2.8s ease-in-out infinite;
+}
+
+@keyframes pulseRing {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.85;
+  }
+  75% {
+    transform: scale(1.32);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.32);
+    opacity: 0;
+  }
+}
+
+.node-pulse::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 999px;
+  border: 3px solid var(--accent-primary);
+  animation: pulseRing 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+  pointer-events: none;
+}
+
+@keyframes popSpring {
+  0% {
+    transform: scale(0.72);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.05);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-spring {
+  animation: popSpring 0.36s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+@keyframes shakeNo {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-6px);
+  }
+  75% {
+    transform: translateX(6px);
+  }
+}
+
+.animate-shake {
+  animation: shakeNo 0.28s ease-in-out;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.animate-slide-up {
+  animation: slideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.2s ease-out forwards;
+}
+
+/* Victory Burst FX (Gold / Prism / Comet) */
+@keyframes burstGold {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.9;
+    box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.55);
+  }
+  100% {
+    transform: scale(1.55);
+    opacity: 0;
+    box-shadow: 0 0 32px 14px rgba(251, 191, 36, 0);
+  }
+}
+
+@keyframes burstPrism {
+  0% {
+    transform: scale(0.72) rotate(0deg);
+    opacity: 0.92;
+  }
+  50% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1.68) rotate(45deg);
+    opacity: 0;
+  }
+}
+
+@keyframes burstComet {
+  0% {
+    transform: scale(0.65) rotate(-18deg);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scale(1.8) rotate(32deg);
+    opacity: 0;
+  }
+}
+
+.victory-burst-ring {
+  position: relative;
+}
+
+.victory-burst-gold::before {
+  content: '';
+  position: absolute;
+  inset: -14px;
+  border-radius: 999px;
+  border: 3px solid rgba(251, 191, 36, 0.65);
+  animation: burstGold 1.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  pointer-events: none;
+}
+
+.victory-burst-prism::before {
+  content: '';
+  position: absolute;
+  inset: -16px;
+  border-radius: 999px;
+  border: 3px solid rgba(56, 189, 248, 0.75);
+  box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.35), 0 0 0 8px rgba(167, 139, 250, 0.25);
+  animation: burstPrism 1.5s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  pointer-events: none;
+}
+
+.victory-burst-comet::before {
+  content: '';
+  position: absolute;
+  inset: -18px;
+  border-radius: 999px;
+  border: 3px dashed rgba(244, 114, 182, 0.85);
+  box-shadow: 0 0 24px rgba(251, 191, 36, 0.35);
+  animation: burstComet 1.25s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  pointer-events: none;
+}
+
+/* 3D Cosmic Splash Screen Animations (Chrome 69 / Android 9 Compatible) */
+.splash-backdrop {
+  background-image:
+    radial-gradient(circle at 50% 44%, rgba(251, 191, 36, 0.14) 0%, rgba(56, 189, 248, 0.08) 32%, rgba(11, 16, 32, 0) 68%),
+    radial-gradient(circle at 20% 20%, rgba(167, 139, 250, 0.12) 0%, rgba(11, 16, 32, 0) 48%),
+    radial-gradient(circle at 82% 76%, rgba(56, 189, 248, 0.1) 0%, rgba(11, 16, 32, 0) 48%);
+  opacity: 1;
+  transition: opacity 0.26s ease;
+}
+
+.splash-fade-out {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.26s ease;
+}
+
+.splash-title-hidden {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.58s cubic-bezier(0.16, 1, 0.3, 1), transform 0.58s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.splash-title-visible {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.58s cubic-bezier(0.16, 1, 0.3, 1), transform 0.58s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes splashCtaPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.8) translateY(14px);
+  }
+  68% {
+    opacity: 1;
+    transform: scale(1.05) translateY(-2px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.splash-cta-reveal {
+  animation: splashCtaPop 0.44s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+@keyframes splashCtaAura {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.65;
+    box-shadow: 0 0 18px 2px rgba(56, 189, 248, 0.42), 0 0 32px 4px rgba(251, 191, 36, 0.16);
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 0.95;
+    box-shadow: 0 0 26px 5px rgba(56, 189, 248, 0.58), 0 0 44px 8px rgba(251, 191, 36, 0.28);
+  }
+}
+
+.splash-cta-pulse {
+  position: relative;
+}
+
+.splash-cta-pulse::after {
+  content: '';
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  bottom: -5px;
+  left: -5px;
+  border-radius: 9999px;
+  border: 2px solid rgba(125, 211, 252, 0.55);
+  animation: splashCtaAura 2.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float,
+  .node-pulse::after,
+  .animate-spring,
+  .animate-shake,
+  .animate-slide-up,
+  .animate-fade-in,
+  .splash-cta-reveal,
+  .splash-cta-pulse::after,
+  .victory-burst-gold::before,
+  .victory-burst-prism::before,
+  .victory-burst-comet::before {
+    animation: none !important;
+  }
+
+  .splash-title-hidden,
+  .splash-title-visible {
+    transition: none !important;
+    transform: none !important;
+  }
+}
