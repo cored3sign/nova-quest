@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.2.0 — 2026-12-13
+- **Cosmic MIDI-Style Synth Soundtrack (`state.music`):** Added a 100% offline procedural Web Audio MIDI sequencer with 5 serene, civilization-harmonized arpeggio scores (Cyber-Lattice, Observatory, Archive, Ethereal, and Resonance) that gently adapt to the active Star System and auto-pause in the background.
+- **Ambient Space Hum (`state.ambient`):** Added a soft, LFO-modulated low-pass starship observatory atmosphere pad in the background.
+- **Expanded Game Sound FX (`state.sound`):** Enriched existing UI/star chimes with harmonic overtones and added dedicated `warp()`, `probe()` sonar, and `panelFlip()` effects.
+- **Independent Audio Controls in Settings:** Added a clean **Audio & Cosmic Soundtrack** panel in Settings allowing learners to independently toggle **Game Sound FX**, **Cosmic Synth Music**, and **Ambient Space Hum** ON or OFF (persisted locally across sessions).
+
 ## 4.1.0 — 2026-12-13
 - **Interactive 3D Planetary System Browser:** Added a live orbitable, touch-tappable 3D Planetary System Explorer directly inside the Galaxy Switcher (`src/ui/galaxy3dBrowser.js`) with WebGL + Canvas 2D Safe 3D fallback, floating world labels, civilization-styled 3D planets for all 5 playable worlds, an outer belt of 25 color-harmonized uncharted frontiers, and one-tap **Warp Here** / **Send Probe** actions.
 - **Planetary Civilization Archetypes & Color Harmonies (`src/engine/planetaryLore.js`):** Grouped all 30 Star Systems into 5 visually distinct civilization archetypes with cohesive color harmonies and miniature SVG planet emblems in the Galaxy Catalog:

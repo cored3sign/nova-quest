@@ -325,7 +325,7 @@ function renderStageComic(container) {
   const prevBtn = container.querySelector('#comicPrevBtn');
   if (prevBtn) {
     prevBtn.addEventListener('click', () => {
-      SFX.tap();
+      SFX.panelFlip();
       run.comicIdx = Math.max(0, run.comicIdx - 1);
       renderLevelStage();
     });
@@ -334,7 +334,7 @@ function renderStageComic(container) {
   const nextBtn = container.querySelector('#comicNextBtn');
   if (nextBtn) {
     nextBtn.addEventListener('click', () => {
-      SFX.tap();
+      SFX.panelFlip();
       run.comicIdx = Math.min(panels.length - 1, run.comicIdx + 1);
       renderLevelStage();
     });

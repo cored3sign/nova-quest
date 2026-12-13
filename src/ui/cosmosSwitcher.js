@@ -535,7 +535,7 @@ function renderCosmosSwitcherCard(preserveScroll = false) {
   if (show3DPlanetaryView && mount3DEl) {
     active3DBrowser = mountGalaxy3DBrowser(mount3DEl, {
       onWarp: (targetId) => {
-        SFX.launch();
+        SFX.warp();
         closeCosmosSwitcher();
         if (targetId && typeof switcherActions.onSwitchModule === 'function') {
           switcherActions.onSwitchModule(targetId);
@@ -568,7 +568,7 @@ function renderCosmosSwitcherCard(preserveScroll = false) {
   card.querySelectorAll('[data-warp-module]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const targetId = btn.getAttribute('data-warp-module');
-      SFX.launch();
+      SFX.warp();
       closeCosmosSwitcher();
       if (targetId && typeof switcherActions.onSwitchModule === 'function') {
         switcherActions.onSwitchModule(targetId);
@@ -610,7 +610,7 @@ function renderCosmosSwitcherCard(preserveScroll = false) {
         if (unlockedSecret) {
           SFX.unlock();
         } else {
-          SFX.tap();
+          SFX.probe();
         }
         syncHeaderAndChrome();
         renderCosmosSwitcherCard(true);

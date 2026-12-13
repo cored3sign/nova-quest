@@ -136,15 +136,51 @@ function renderSettingsCard() {
         </button>
       ` : ''}
 
-      <button id="setSoundBtn" type="button" aria-pressed="${state.sound ? 'true' : 'false'}" class="w-full p-3.5 rounded-2xl bg-night border border-white/10 flex items-center justify-between gap-3 text-left hover:border-white/20 transition">
-        <div class="flex items-center gap-3 min-w-0">
-          <i data-lucide="${state.sound ? 'volume-2' : 'volume-x'}" class="w-4 h-4 ${state.sound ? 'text-mintPop' : 'text-slate-400'} shrink-0"></i>
-          <span class="font-medium text-white">Game Sound FX</span>
+      <div class="p-3.5 rounded-2xl bg-night border border-white/10 space-y-2">
+        <div class="flex items-center gap-2 text-white font-medium mb-1">
+          <i data-lucide="music" class="w-4 h-4 text-skyPop shrink-0"></i>
+          <span>Audio &amp; Cosmic Soundtrack</span>
         </div>
-        <span class="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold shrink-0 ${
-          state.sound ? 'bg-mintPop/20 text-mintPop' : 'bg-slate-700 text-slate-300'
-        }">${state.sound ? 'ON' : 'OFF'}</span>
-      </button>
+
+        <button id="setSoundBtn" type="button" aria-pressed="${state.sound ? 'true' : 'false'}" class="w-full p-2.5 rounded-xl bg-surface border border-white/10 flex items-center justify-between gap-3 text-left hover:border-white/20 transition">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <i data-lucide="${state.sound ? 'volume-2' : 'volume-x'}" class="w-4 h-4 ${state.sound ? 'text-mintPop' : 'text-slate-400'} shrink-0"></i>
+            <div class="min-w-0">
+              <span class="font-medium text-white text-xs block">Game Sound FX</span>
+              <span class="text-[10px] text-slate-300 block">Taps, warps, probe sonar &amp; star chimes</span>
+            </div>
+          </div>
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold shrink-0 ${
+            state.sound ? 'bg-mintPop/20 text-mintPop' : 'bg-slate-700 text-slate-300'
+          }">${state.sound ? 'ON' : 'OFF'}</span>
+        </button>
+
+        <button id="setMusicBtn" type="button" aria-pressed="${state.music ? 'true' : 'false'}" class="w-full p-2.5 rounded-xl bg-surface border border-white/10 flex items-center justify-between gap-3 text-left hover:border-white/20 transition">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <i data-lucide="music" class="w-4 h-4 ${state.music ? 'text-skyPop' : 'text-slate-400'} shrink-0"></i>
+            <div class="min-w-0">
+              <span class="font-medium text-white text-xs block">Cosmic Synth Music</span>
+              <span class="text-[10px] text-slate-300 block">Gentle MIDI arpeggios harmonized per world</span>
+            </div>
+          </div>
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold shrink-0 ${
+            state.music ? 'bg-skyPop/20 text-skyPop' : 'bg-slate-700 text-slate-300'
+          }">${state.music ? 'ON' : 'OFF'}</span>
+        </button>
+
+        <button id="setAmbientBtn" type="button" aria-pressed="${state.ambient ? 'true' : 'false'}" class="w-full p-2.5 rounded-xl bg-surface border border-white/10 flex items-center justify-between gap-3 text-left hover:border-white/20 transition">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <i data-lucide="radio" class="w-4 h-4 ${state.ambient ? 'text-violetPop' : 'text-slate-400'} shrink-0"></i>
+            <div class="min-w-0">
+              <span class="font-medium text-white text-xs block">Ambient Space Hum</span>
+              <span class="text-[10px] text-slate-300 block">Soft background starship atmosphere</span>
+            </div>
+          </div>
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold shrink-0 ${
+            state.ambient ? 'bg-violetPop/20 text-violetPop' : 'bg-slate-700 text-slate-300'
+          }">${state.ambient ? 'ON' : 'OFF'}</span>
+        </button>
+      </div>
 
       <button id="setEcoBtn" type="button" aria-pressed="${state.ecoMode ? 'true' : 'false'}" class="w-full p-3.5 rounded-2xl bg-night border border-white/10 flex items-center justify-between gap-3 text-left hover:border-white/20 transition">
         <div class="flex items-center gap-3 min-w-0">
@@ -320,7 +356,29 @@ function renderSettingsCard() {
     soundBtn.addEventListener('click', () => {
       state.sound = !state.sound;
       saveState();
+      if (state.sound) SFX.tap();
+      renderSettingsCard();
+    });
+  }
+
+  const musicBtn = card.querySelector('#setMusicBtn');
+  if (musicBtn) {
+    musicBtn.addEventListener('click', () => {
+      state.music = !state.music;
+      saveState();
       SFX.tap();
+      SFX.syncAudio();
+      renderSettingsCard();
+    });
+  }
+
+  const ambientBtn = card.querySelector('#setAmbientBtn');
+  if (ambientBtn) {
+    ambientBtn.addEventListener('click', () => {
+      state.ambient = !state.ambient;
+      saveState();
+      SFX.tap();
+      SFX.syncAudio();
       renderSettingsCard();
     });
   }
