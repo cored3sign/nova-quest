@@ -1,6 +1,8 @@
 import { MODULE_CATALOG, UNCHARTED_SYSTEMS } from '../modules/registry.js';
 import { getProbeTransmission } from '../modules/probeTransmissions.js';
 import { getGradeBand } from '../engine/gradeBands.js';
+import { getSystemArchetype, renderMiniPlanetSvg } from '../engine/planetaryLore.js';
+import { mountGalaxy3DBrowser } from './galaxy3dBrowser.js';
 import {
   state,
   getModuleState,
@@ -23,6 +25,17 @@ let switcherActions = {};
 let activeSectorFilter = 'all';
 let expandedProbeId = null;
 let wrongAttemptsBySys = {};
+let show3DPlanetaryView = true;
+let active3DBrowser = null;
+
+function dispose3DBrowser() {
+  if (active3DBrowser) {
+    try {
+      active3DBrowser.dispose();
+    } catch (_) {}
+    active3DBrowser = null;
+  }
+}
 
 const SECTOR_FILTERS = [
   { id: 'all', label: 'All' },
@@ -73,6 +86,7 @@ export function isCosmosSwitcherOpen() {
 export function closeCosmosSwitcher() {
   switcherOpen = false;
   expandedProbeId = null;
+  dispose3DBrowser();
   const ov = document.getElementById('cosmosSwitcherOverlay');
   if (!ov) return;
   ov.classList.add('hidden');
@@ -184,6 +198,7 @@ function renderCosmosSwitcherCard(preserveScroll = false) {
   const card = document.getElementById('cosmosSwitcherCard');
   if (!card) return;
 
+  dispose3DBrowser();
   const prevScrollTop = preserveScroll ? card.scrollTop : 0;
   const grade = getGradeBand(state.gradeLevel);
   const totalSystems = MODULE_CATALOG.length + UNCHARTED_SYSTEMS.length;
@@ -211,6 +226,20 @@ function renderCosmosSwitcherCard(preserveScroll = false) {
       </button>
     </div>
 
+    <!-- INTERACTIVE 3D PLANETARY SYSTEM BROWSER -->
+    <section class="space-y-2" aria-label="3D Planetary System Browser">
+      <div class="flex items-center justify-between gap-2">
+        <span class="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-skyPop">
+          <i data-lucide="orbit" class="w-3.5 h-3.5"></i>
+          <span>3D Planetary System Explorer</span>
+        </span>
+        <button id="toggleGalaxy3DBtn" type="button" class="px-2.5 py-1 rounded-lg bg-night border border-white/10 text-[10px] font-mono font-bold text-slate-300 hover:text-white transition">
+          ${show3DPlanetaryView ? 'Hide 3D View' : 'Open 3D View'}
+        </button>
+      </div>
+      ${show3DPlanetaryView ? '<div id="galaxy3dMount"></div>' : ''}
+    </section>
+
     <!-- SECTION 1: CHARTED STAR SYSTEMS -->
     <section class="space-y-3" aria-label="Charted Star Systems">
       <div class="flex items-center justify-between gap-2">
@@ -230,18 +259,22 @@ function renderCosmosSwitcherCard(preserveScroll = false) {
           const max = maxStars(m.id);
           const pct = max > 0 ? Math.round((earned / max) * 100) : 0;
           const calibrated = Boolean(mState.baselineResult);
+          const arch = getSystemArchetype(m);
 
           return `
-            <div class="p-4 rounded-2xl bg-night border ${isActive ? 'border-skyPop/60' : 'border-white/10'} space-y-3">
+            <div class="p-4 rounded-2xl bg-night border ${isActive ? 'border-skyPop/60' : 'border-white/10'} space-y-3" style="box-shadow: inset 0 0 0 1px ${arch.accent}18;">
               <div class="flex items-start justify-between gap-3">
                 <div class="flex items-start gap-3 min-w-0 flex-1">
-                  <div class="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0" style="background:${m.accent}22; color:${m.accent};">
-                    <i data-lucide="${escapeHtml(m.icon)}" class="w-6 h-6"></i>
+                  <div class="w-13 h-13 rounded-2xl flex items-center justify-center shrink-0 border" style="background:${arch.accent}14; border-color:${arch.accent}35;">
+                    ${renderMiniPlanetSvg(m, 46, false)}
                   </div>
                   <div class="min-w-0 flex-1">
                     <div class="flex items-center gap-1.5 flex-wrap">
                       <h5 class="font-display text-lg font-bold text-white leading-tight">${escapeHtml(m.name)}</h5>
                       <span class="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-surface text-slate-300">${escapeHtml(m.codename)}</span>
+                      <span class="px-1.5 py-0.5 rounded-md font-mono text-[9px] font-bold" style="background:${arch.accent}20; color:${arch.accent};">
+                        ${escapeHtml(arch.shortTag)}
+                      </span>
                       <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-mintPop/15 border border-mintPop/35 text-mintPop font-mono text-[10px] font-bold tracking-wide">
                         AVAILABLE TO VISIT
                       </span>
@@ -356,8 +389,9 @@ function renderCosmosSwitcherCard(preserveScroll = false) {
           const decoded = isProbeDecoded(sys.id);
           const isExpanded = probed && expandedProbeId === sys.id;
           const tx = isExpanded ? getProbeTransmission(sys.id) : null;
+          const arch = getSystemArchetype(sys);
           return `
-            <div class="p-3.5 rounded-2xl bg-night/60 border border-dashed ${
+            <div data-uncharted-card="${escapeHtml(sys.id)}" class="p-3.5 rounded-2xl bg-night/60 border border-dashed ${
               decoded
                 ? 'border-mintPop/45 opacity-100'
                 : probed
@@ -365,10 +399,8 @@ function renderCosmosSwitcherCard(preserveScroll = false) {
                   : 'border-white/15 opacity-90'
             } space-y-2.5 transition">
               <div class="flex items-start gap-3">
-                <div class="relative w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0 ${
-                  probed ? 'border-white/15' : 'bg-slate-800/80 border-white/10 text-slate-400'
-                }" ${probed ? `style="background:${sys.accent}20; color:${sys.accent};"` : ''}>
-                  <i data-lucide="${escapeHtml(sys.icon)}" class="w-5 h-5"></i>
+                <div class="relative w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0" style="background:${arch.accent}14; border-color:${probed ? arch.accent + '66' : arch.accent + '28'};">
+                  ${renderMiniPlanetSvg(sys, 38, !probed)}
                   <span class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-surface border border-white/15 ${
                     decoded ? 'text-mintPop' : probed ? 'text-skyPop' : 'text-slate-400'
                   } flex items-center justify-center" aria-hidden="true">
@@ -380,6 +412,9 @@ function renderCosmosSwitcherCard(preserveScroll = false) {
                   <div class="flex items-center gap-1.5 flex-wrap">
                     <h5 class="font-display font-bold text-base text-slate-100 leading-tight">${escapeHtml(sys.name)}</h5>
                     <span class="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-surface/90 text-slate-300">${escapeHtml(sys.codename)}</span>
+                    <span class="px-1.5 py-0.5 rounded font-mono text-[9px] font-bold" style="background:${arch.accent}18; color:${arch.accent};">
+                      ${escapeHtml(arch.shortTag)}
+                    </span>
                     ${decoded ? `
                       <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-mintPop/15 border border-mintPop/35 text-mintPop font-mono text-[10px] font-bold tracking-wide">
                         DECODED
@@ -484,6 +519,49 @@ function renderCosmosSwitcherCard(preserveScroll = false) {
     closeBtn.addEventListener('click', () => {
       SFX.tap();
       closeCosmosSwitcher();
+    });
+  }
+
+  const toggle3DBtn = card.querySelector('#toggleGalaxy3DBtn');
+  if (toggle3DBtn) {
+    toggle3DBtn.addEventListener('click', () => {
+      SFX.tap();
+      show3DPlanetaryView = !show3DPlanetaryView;
+      renderCosmosSwitcherCard(true);
+    });
+  }
+
+  const mount3DEl = card.querySelector('#galaxy3dMount');
+  if (show3DPlanetaryView && mount3DEl) {
+    active3DBrowser = mountGalaxy3DBrowser(mount3DEl, {
+      onWarp: (targetId) => {
+        SFX.launch();
+        closeCosmosSwitcher();
+        if (targetId && typeof switcherActions.onSwitchModule === 'function') {
+          switcherActions.onSwitchModule(targetId);
+        }
+      },
+      onProbe: (sysId) => {
+        const sys = UNCHARTED_SYSTEMS.find((item) => item.id === sysId);
+        if (!sys) return;
+        activeSectorFilter = 'all';
+        if (!isSystemProbed(sys.id)) {
+          const res = toggleProbedSystem(sys.id);
+          if (res.probed) {
+            expandedProbeId = sys.id;
+            syncHeaderAndChrome();
+            showToast(`Probe dispatched to ${sys.name} (${sys.codename})!`, 'info');
+          }
+        } else {
+          expandedProbeId = sys.id;
+        }
+        SFX.tap();
+        renderCosmosSwitcherCard(false);
+        const targetCard = card.querySelector(`[data-uncharted-card="${sys.id}"]`);
+        if (targetCard && typeof targetCard.scrollIntoView === 'function') {
+          targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
     });
   }
 

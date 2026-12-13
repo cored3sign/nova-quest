@@ -1,5 +1,15 @@
 # Changelog
 
+## 4.1.0 — 2026-12-13
+- **Interactive 3D Planetary System Browser:** Added a live orbitable, touch-tappable 3D Planetary System Explorer directly inside the Galaxy Switcher (`src/ui/galaxy3dBrowser.js`) with WebGL + Canvas 2D Safe 3D fallback, floating world labels, civilization-styled 3D planets for all 5 playable worlds, an outer belt of 25 color-harmonized uncharted frontiers, and one-tap **Warp Here** / **Send Probe** actions.
+- **Planetary Civilization Archetypes & Color Harmonies (`src/engine/planetaryLore.js`):** Grouped all 30 Star Systems into 5 visually distinct civilization archetypes with cohesive color harmonies and miniature SVG planet emblems in the Galaxy Catalog:
+  - *Cyber-Lattice Worlds* (Math & Logic — cyan/teal geometric grids & data rings)
+  - *Observatory & Biosphere Worlds* (Sciences — emerald/sky atmospheres & orbital moons)
+  - *Resonance Spire Worlds* (Languages — amber/coral twin acoustic rings)
+  - *Living Archive & Lantern Worlds* (Culture & Ideas — gold/amethyst astrolabe orbits)
+  - *Ethereal Atelier Worlds* (Arts, Mind & Making — rose/violet aurora halos)
+- **Grade-Band Scaled Planetary Guides:** Added 5 original vector-illustrated planetary guides (*VEX-9*, *LYRA*, *ORION*, *SERA*, *KAIRO*) who gently connect cosmic concepts to real-world Earth history (*"On your home world, Earth..."*)—full presence for *Explorer (Grades 5–6)*, compact for *Voyager (Grades 7–8)*, sparse single-line cue for *Navigator (Grades 9–10)*, and **zero characters** for *Scholar (Grades 11–12)* while preserving the planetary color harmony.
+
 ## 4.0.0 — 2026-12-13
 - **Promoted 3 Full Playable 3D Star Systems** from Uncharted Deep Space into live playable modules—expanding Nova Quest to **5 Playable Star Systems (50 Interactive 3D Labs & Scenes, 150 Vector SVG Comics, 200 Check-In Questions + 50 Scholar Extensions)** alongside **25 Uncharted Deep Space Frontiers**:
   - **Algebra & Functions (`EQUINOX`)** — 4 Realms, 10 Models, 10 interactive 3D Function Labs (Balance Scale, Slope Ski-Lift, Dual-Laser Systems, Feasible Region Inequalities, Function Portal & Vertical Line Test, Vertex-Form Parabola Arch, Area-Model Factoring, Exponential Super-Growth, Logarithms & Half-Life, and Function Transformations Studio), 30 SVG comics, 40 check-in questions, 6-Q Baseline Calibration, and 4-band offline Coach Nova.

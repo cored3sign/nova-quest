@@ -1,5 +1,6 @@
 import { getActiveModule } from '../modules/registry.js';
 import { getGradeBand } from '../engine/gradeBands.js';
+import { getLessonGuideData, renderGuidePortraitSvg } from '../engine/planetaryLore.js';
 import * as gradeExtensions from '../data/gradeExtensions.js';
 import {
   state,
@@ -159,6 +160,43 @@ function renderStageComic(container) {
   const p = panels[run.comicIdx] || { title: lv.title, text: lv.subtitle, svg: '' };
   const isLast = run.comicIdx >= panels.length - 1;
   const showHistory = isFeatureUnlocked('profile') && Boolean(lv.history);
+  const guideData = getLessonGuideData(mod.id, lv, state.gradeLevel);
+  const arch = guideData.archetype;
+
+  let guideBannerHtml = '';
+  if (run.comicIdx === 0) {
+    if (guideData.mode === 'full' && guideData.guide) {
+      guideBannerHtml = `
+        <div class="p-3.5 rounded-2xl bg-surface border text-xs text-slate-200 flex items-start gap-3 animate-fade-in" style="border-color:${arch.accent}44; background:linear-gradient(135deg, ${arch.accent}12, rgba(15,23,42,0.85));">
+          ${renderGuidePortraitSvg(arch.id, 46)}
+          <div class="min-w-0 flex-1 leading-relaxed">
+            <div class="flex items-center gap-1.5 flex-wrap mb-0.5">
+              <span class="font-display font-bold text-white">${escapeHtml(guideData.guide.name)}</span>
+              <span class="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-md" style="background:${arch.accent}22; color:${arch.accent};">
+                ${escapeHtml(guideData.guide.title)} · ${escapeHtml(arch.shortTag)}
+              </span>
+            </div>
+            <p class="text-slate-200">${escapeHtml(guideData.greeting)}</p>
+          </div>
+        </div>
+      `;
+    } else if (guideData.mode === 'moderate' && guideData.guide) {
+      guideBannerHtml = `
+        <div class="px-3.5 py-2.5 rounded-2xl bg-surface border text-xs text-slate-200 flex items-center gap-2.5 animate-fade-in" style="border-color:${arch.accent}35;">
+          ${renderGuidePortraitSvg(arch.id, 34)}
+          <p class="min-w-0 flex-1 leading-snug text-slate-200">${escapeHtml(guideData.greeting)}</p>
+        </div>
+      `;
+    } else if (guideData.mode === 'sparse') {
+      guideBannerHtml = `
+        <div class="px-3 py-2 rounded-xl bg-surface/80 border text-[11px] font-mono text-slate-300 flex items-center gap-2 animate-fade-in" style="border-color:${arch.accent}28;">
+          <span class="w-2 h-2 rounded-full shrink-0" style="background:${arch.accent};"></span>
+          <span class="truncate">${escapeHtml(guideData.greeting)}</span>
+        </div>
+      `;
+    }
+    // Scholar ('none'): intentionally zero fictional characters; planetary color harmony lives on the card accents!
+  }
 
   if (showHistory && isLast && !run.countedTimeMachine) {
     run.countedTimeMachine = true;
@@ -185,7 +223,7 @@ function renderStageComic(container) {
           `).join('')}
         </div>
 
-        <div id="comicSwipeCard" class="p-4 rounded-3xl bg-surface border border-white/10 space-y-4 shadow-xl">
+        <div id="comicSwipeCard" class="p-4 rounded-3xl bg-surface border space-y-4 shadow-xl" style="border-color:${arch.accent}33;">
           <div class="overflow-hidden rounded-2xl">${p.svg || ''}</div>
           <div class="space-y-1.5 px-1">
             <div class="flex items-center justify-between gap-2 text-[11px] font-mono text-skyPop">
@@ -196,6 +234,8 @@ function renderStageComic(container) {
             <p class="text-sm text-slate-200 leading-relaxed">${escapeHtml(p.text)}</p>
           </div>
         </div>
+
+        ${guideBannerHtml}
 
         ${run.comicIdx === 0 && gradeBrief ? `
           <div class="p-3.5 rounded-2xl bg-surface border border-white/10 text-xs text-slate-200 flex items-start gap-2.5 animate-fade-in">
@@ -238,8 +278,11 @@ function renderStageComic(container) {
           <div class="p-3.5 rounded-2xl bg-violetPop/15 border border-violetPop/35 text-xs text-violet-100 space-y-1.5 animate-spring">
             <div class="flex items-center gap-1.5 font-mono text-[11px] text-violetPop font-bold">
               <i data-lucide="clock" class="w-3.5 h-3.5"></i>
-              <span>Time Machine · ${escapeHtml(lv.history.era)} (${escapeHtml(lv.history.who)})</span>
+              <span>${guideData.mode === 'full' ? 'Earth Archive Dispatch' : 'Time Machine'} · ${escapeHtml(lv.history.era)} (${escapeHtml(lv.history.who)})</span>
             </div>
+            ${guideData.mode === 'full' && guideData.earthDispatch ? `
+              <p class="text-[11px] italic text-sky-200 leading-snug">${escapeHtml(guideData.earthDispatch)}</p>
+            ` : ''}
             <p class="leading-relaxed text-slate-200">${escapeHtml(lv.history.story)}</p>
           </div>
         ` : ''}
