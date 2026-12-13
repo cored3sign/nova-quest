@@ -116,9 +116,15 @@ function renderProbeTransmissionPanel(sys, tx, decoded) {
         `}
       </div>
 
-      <div class="space-y-1">
+      <div class="space-y-1.5">
         <h6 class="font-display font-bold text-sm text-white leading-snug">${escapeHtml(tx.signalTitle || `${sys.name} Signal`)}</h6>
         <p class="text-xs text-slate-200 leading-relaxed">${escapeHtml(tx.signal || '')}</p>
+        ${tx.gradeLens && tx.gradeLens[state.gradeLevel] ? `
+          <div class="p-2.5 rounded-xl bg-night/75 border border-white/10 text-[11px] text-skyPop leading-relaxed flex items-start gap-2">
+            <i data-lucide="compass" class="w-3.5 h-3.5 shrink-0 mt-0.5"></i>
+            <span>${escapeHtml(tx.gradeLens[state.gradeLevel])}</span>
+          </div>
+        ` : ''}
       </div>
 
       ${riddle && opts.length > 0 ? `

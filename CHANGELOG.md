@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.5.0 — 2026-12-13
+- Added 3 strictly secular, historical **Spirituality & World Religions** Star Systems to **Culture & Ideas (7)**—bringing the Nova Quest Galaxy to an even **30 Star Systems** (`2 Available to Visit` + `28 Uncharted Deep Space`):
+  - **Comparative World Religions (`PANTHEON`)** — Secular history, symbols, sacred architecture, and living global traditions.
+  - **History of Spiritual Thought & Theism (`MYTHOS`)** — Historical arc from prehistoric animism and polytheism to Axial Age ethics, monotheism, and modern secular humanism.
+  - **Contemplative Traditions & Meaning (`LOTUS`)** — Mythology, ritual, sacred music, Daoism, Stoicism, and contemplative practices across cultures.
+- Wired **Grade-Band Maturity Lenses** (`Explorer 5–6` → `Scholar 11–12`) directly into Probe Transmissions so learners see how each frontier adapts to their current maturity band.
+
 ## 3.4.0 — 2026-12-12
 - Added **Interactive Probe Transmissions** across all 25 uncharted deep-space Star Systems: dispatching a probe expands an inline **Incoming Probe Transmission** with a warm real-world curiosity hook and a 1-question intuition riddle awarding `+10 ✦` Stardust and `+15 XP` on first decode (persisted in `decodedProbes` and `NOVA3:` cross-device sync codes).
 - Added the **8th Hidden Secret Badge (`Deep-Space Scout`, `+75 ✦`)**, unlocked automatically upon dispatching probes to 3 uncharted Star Systems in the Galaxy Catalog.

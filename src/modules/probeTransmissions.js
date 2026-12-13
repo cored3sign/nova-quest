@@ -231,7 +231,7 @@ export const PROBE_TRANSMISSIONS = {
     }
   },
 
-  // ---- CULTURE & IDEAS (4) ----
+  // ---- CULTURE & IDEAS (7) ----
   'cultural-anthropology': {
     signalTitle: 'Human Mosaic Signal',
     signal:
@@ -297,6 +297,75 @@ export const PROBE_TRANSMISSIONS = {
       ans: 1,
       hint: 'Think of two goals working together: guarding shared rights nationwide while keeping everyday choices close to local communities!',
       exp: 'Civic architecture unlocked! Splitting power across levels and branches checks overreach while giving citizens multiple pathways to shape public life.'
+    }
+  },
+
+  'world-religions': {
+    signalTitle: 'Sacred Architecture Pulse',
+    signal:
+      'Studied through secular history and cultural literacy, world religions illuminate centuries of art, calendars, law, music, and architecture—from stupas and temples to synagogues, cathedrals, mosques, and gurdwaras.',
+    gradeLens: {
+      explorer: 'Explorer Lens (5–6): Discover colorful festivals, creation stories, sacred landmarks, and respectful curiosity about neighbors around the world.',
+      voyager: 'Voyager Lens (7–8): Trace how trade routes, empires, and migration carried religions across continents and shaped art, calendars, and daily life.',
+      navigator: 'Navigator Lens (9–10): Compare core historical texts, ethical frameworks, and how major traditions adapted across distinct cultural regions.',
+      scholar: 'Scholar Lens (11–12): Analyze primary scriptures, syncretism, schisms, and the historical sociology of religious institutions objectively.'
+    },
+    riddle: {
+      q: 'Historians note that ancient trade routes like the Silk Road and Indian Ocean monsoon network carried far more than silk and spices. How did those routes shape world religions?',
+      opts: [
+        'They kept every religion permanently sealed inside a single mountain valley',
+        'Monks, scholars, and merchants carried ideas, texts, and art across continents—helping traditions like Buddhism and Islam spread and adapt locally',
+        'They outlawed writing down any historical stories'
+      ],
+      ans: 1,
+      hint: 'Think of travelers sharing manuscripts, music, and architectural styles whenever caravans met at oasis cities!',
+      exp: 'Historical bridge decoded! Trade networks acted as humanity’s earliest cultural internet—carrying religious art, philosophy, and texts across Asia, Africa, and Europe.'
+    }
+  },
+
+  'history-of-theism': {
+    signalTitle: 'Axial Age Echo',
+    signal:
+      'Across tens of thousands of years, human ideas about the divine evolved alongside society itself—from hunter-gatherer animism and bronze-age pantheons to ethical monotheism, non-theistic philosophies, and secular humanism.',
+    gradeLens: {
+      explorer: 'Explorer Lens (5–6): Explore how ancient peoples looked up at stars, rivers, and seasons to tell wonder-filled stories explaining the natural world.',
+      voyager: 'Voyager Lens (7–8): Follow the timeline from early nature spirits and city-state gods to universal ethical teachings during the classical era.',
+      navigator: 'Navigator Lens (9–10): Compare animism, polytheism, henotheism, monotheism, and non-theistic traditions in their historical and social contexts.',
+      scholar: 'Scholar Lens (11–12): Examine Karl Jaspers’ Axial Age thesis, state-religion entanglement, Enlightenment deism, and modern secular philosophy.'
+    },
+    riddle: {
+      q: 'Historians call the era from roughly 800 to 200 BCE the "Axial Age" across China, India, Persia, Judea, and Greece. What major shift emerged independently across those regions?',
+      opts: [
+        'A turn from purely local ritual offerings toward universal ethics, inner conscience, and questions about justice and compassion',
+        'The invention of modern printed newspapers',
+        'The disappearance of all written languages'
+      ],
+      ans: 0,
+      hint: 'Think of thinkers like Confucius, the Buddha, Hebrew prophets, and Socrates all asking how humans should live ethically!',
+      exp: 'Deep history unlocked! During the Axial Age, diverse civilizations independently elevated personal ethics, empathy, and philosophical reflection to the center of spiritual thought.'
+    }
+  },
+
+  'contemplative-traditions': {
+    signalTitle: 'Stillness & Meaning Beacon',
+    signal:
+      'Long before modern psychology, contemplative traditions—from Buddhist mindfulness and Daoist harmony to Stoic journaling and Sufi poetry—crafted practical habits for attention, resilience, and wonder.',
+    gradeLens: {
+      explorer: 'Explorer Lens (5–6): Learn how breathing exercises, nature walks, music, and gratitude rituals help people feel calm and connected.',
+      voyager: 'Voyager Lens (7–8): Explore how poetry, calligraphy, pilgrimage, and quiet reflection appear in traditions from Japan and India to Greece and Persia.',
+      navigator: 'Navigator Lens (9–10): Compare historical contemplative practices—mindfulness, Daoist wu wei, Stoic reflection—and their ties to modern attention science.',
+      scholar: 'Scholar Lens (11–12): Investigate comparative mysticism, phenomenology of attention, and secular empirical research on contemplative habits.'
+    },
+    riddle: {
+      q: 'In classical Daoist philosophy, the concept of "wu wei" (often translated as "effortless action") uses water as its favorite metaphor. What does it encourage?',
+      opts: [
+        'Never lifting a finger or helping anyone ever again',
+        'Working with natural patterns and timing smoothly—like a skilled swimmer moving with a current instead of thrashing against it',
+        'Forcing every river to flow straight uphill'
+      ],
+      ans: 1,
+      hint: 'Picture how water shapes canyons patiently without stiff rigidity—moving skillfully with the grain of a situation!',
+      exp: 'Contemplative insight decoded! Wu wei isn’t laziness—it is calm, attentive skillfulness, an idea echoed across martial arts, ecology, and modern flow-state psychology.'
     }
   },
 

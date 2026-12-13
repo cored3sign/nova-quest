@@ -199,7 +199,7 @@ export const UNCHARTED_SYSTEMS = [
     accent: '#38BDF8'
   },
 
-  // ---- CULTURE & IDEAS (4) ----
+  // ---- CULTURE & IDEAS (7) ----
   {
     id: 'cultural-anthropology',
     name: 'Cultural Anthropology',
@@ -210,6 +210,39 @@ export const UNCHARTED_SYSTEMS = [
     tagline: 'Explore storytelling, kinship, architecture, and how societies solve universal human questions.',
     icon: 'users',
     accent: '#F59E0B'
+  },
+  {
+    id: 'world-religions',
+    name: 'Comparative World Religions',
+    codename: 'PANTHEON',
+    status: 'undiscovered',
+    sector: 'Culture & Ideas',
+    focusTag: 'Secular History, Symbols & Living Traditions',
+    tagline: 'Trace how Hinduism, Buddhism, Judaism, Christianity, Islam, Sikhism, and indigenous traditions developed across eras—through history, art, and sacred architecture.',
+    icon: 'sun',
+    accent: '#FBBF24'
+  },
+  {
+    id: 'history-of-theism',
+    name: 'History of Spiritual Thought & Theism',
+    codename: 'MYTHOS',
+    status: 'undiscovered',
+    sector: 'Culture & Ideas',
+    focusTag: 'Animism, Polytheism, Monotheism & Humanism',
+    tagline: 'Follow the secular historical arc of how humanity pictured the cosmos—from prehistoric animism and temple pantheons to Axial Age ethics, monotheism, and modern secular thought.',
+    icon: 'book-marked',
+    accent: '#A78BFA'
+  },
+  {
+    id: 'contemplative-traditions',
+    name: 'Contemplative Traditions & Meaning',
+    codename: 'LOTUS',
+    status: 'undiscovered',
+    sector: 'Culture & Ideas',
+    focusTag: 'Mythology, Ritual & Inner Practice',
+    tagline: 'Explore how meditation, pilgrimage, sacred music, Daoism, Stoicism, and mysticism shaped human psychology, literature, and community across cultures.',
+    icon: 'wind',
+    accent: '#34D399'
   },
   {
     id: 'rhetoric-logic',

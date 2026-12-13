@@ -65,9 +65,9 @@ cat > "$APP_BUNDLE/Contents/Info.plist" << 'EOF'
   <key>CFBundlePackageType</key>
   <string>APPL</string>
   <key>CFBundleShortVersionString</key>
-  <string>3.4.0</string>
+  <string>3.5.0</string>
   <key>CFBundleVersion</key>
-  <string>8</string>
+  <string>9</string>
   <key>LSApplicationCategoryType</key>
   <string>public.app-category.education</string>
   <key>LSMinimumSystemVersion</key>

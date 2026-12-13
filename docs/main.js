@@ -191,7 +191,7 @@
       accent: '#38BDF8'
     },
 
-    // Culture & Ideas (4)
+    // Culture & Ideas (7)
     {
       id: 'cultural-anthropology',
       name: 'Cultural Anthropology',
@@ -203,6 +203,42 @@
       signal: 'Cultural anthropology explores the dazzling ways human communities craft music, kinship, meals, and shelter\u2014showing that our own "normal" is just one creative solution among thousands.',
       icon: 'users',
       accent: '#F59E0B'
+    },
+    {
+      id: 'world-religions',
+      name: 'Comparative World Religions',
+      codename: 'PANTHEON',
+      sector: 'Culture & Ideas',
+      focusTag: 'Secular History, Symbols & Living Traditions',
+      tagline: 'Trace how Hinduism, Buddhism, Judaism, Christianity, Islam, Sikhism, and indigenous traditions developed across eras\u2014through history, art, and sacred architecture.',
+      signalTitle: 'Sacred Architecture Pulse',
+      signal: 'Studied through secular history and cultural literacy, world religions illuminate centuries of art, calendars, law, music, and architecture\u2014from stupas and temples to synagogues, cathedrals, mosques, and gurdwaras.',
+      icon: 'sun',
+      accent: '#FBBF24'
+    },
+    {
+      id: 'history-of-theism',
+      name: 'History of Spiritual Thought & Theism',
+      codename: 'MYTHOS',
+      sector: 'Culture & Ideas',
+      focusTag: 'Animism, Polytheism, Monotheism & Humanism',
+      tagline: 'Follow the secular historical arc of how humanity pictured the cosmos\u2014from prehistoric animism and temple pantheons to Axial Age ethics, monotheism, and modern secular thought.',
+      signalTitle: 'Axial Age Echo',
+      signal: 'Across tens of thousands of years, human ideas about the divine evolved alongside society itself\u2014from hunter-gatherer animism and bronze-age pantheons to ethical monotheism, non-theistic philosophies, and secular humanism.',
+      icon: 'book-marked',
+      accent: '#A78BFA'
+    },
+    {
+      id: 'contemplative-traditions',
+      name: 'Contemplative Traditions & Meaning',
+      codename: 'LOTUS',
+      sector: 'Culture & Ideas',
+      focusTag: 'Mythology, Ritual & Inner Practice',
+      tagline: 'Explore how meditation, pilgrimage, sacred music, Daoism, Stoicism, and mysticism shaped human psychology, literature, and community across cultures.',
+      signalTitle: 'Stillness & Meaning Beacon',
+      signal: 'Long before modern psychology, contemplative traditions\u2014from Buddhist mindfulness and Daoist harmony to Stoic journaling and Sufi poetry\u2014crafted practical habits for attention, resilience, and wonder.',
+      icon: 'wind',
+      accent: '#34D399'
     },
     {
       id: 'rhetoric-logic',
@@ -364,6 +400,9 @@
     'message-circle': '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />',
     'scroll-text': '<path d="M15 12h-5" /><path d="M15 8h-5" /><path d="M19 17V5a2 2 0 0 0-2-2H4" /><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3" />',
     users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" />',
+    sun: '<circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" />',
+    'book-marked': '<path d="M10 2v8l3-3 3 3V2" /><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" />',
+    wind: '<path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2" /><path d="M9.6 4.6A2 2 0 1 1 11 8H2" /><path d="M12.6 19.4A2 2 0 1 0 14 16H2" />',
     'book-open-text': '<path d="M12 7v14" /><path d="M16 12h2" /><path d="M16 8h2" /><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /><path d="M6 12h2" /><path d="M6 8h2" />',
     lightbulb: '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /><path d="M9 18h6" /><path d="M10 22h4" />',
     scale: '<path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" /><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" /><path d="M7 21h10" /><path d="M12 3v18" /><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2" />',
@@ -1132,7 +1171,7 @@
   }
 
   /* ==========================================================================
-     4. Uncharted Deep Space (25 Star Systems) Explorer + Probe Dispatch
+     4. Uncharted Deep Space (28 Star Systems) Explorer + Probe Dispatch
      ========================================================================== */
   function initUnchartedExplorer() {
     const grid = document.getElementById('unchartedGrid');
