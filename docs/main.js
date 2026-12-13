@@ -5,19 +5,7 @@
      1. Authentic Product Data (exact mirror of src/modules/registry.js & briefs)
      ========================================================================== */
   const UNCHARTED_SYSTEMS = [
-    // Math & Logic (5)
-    {
-      id: 'algebra-functions',
-      name: 'Algebra & Functions',
-      codename: 'EQUINOX',
-      sector: 'Math & Logic',
-      focusTag: 'Patterns, Change & Modeling',
-      tagline: 'Sculpt linear, quadratic, and exponential models on interactive 3D function terrain.',
-      signalTitle: 'Pattern Engine Online',
-      signal: 'Functions turn real-world change\u2014from rocket fuel burn and viral music streams to video-game jump arcs\u2014into clear visual shapes you can predict and steer.',
-      icon: 'trending-up',
-      accent: '#38BDF8'
-    },
+    // Math & Logic (4)
     {
       id: 'geometry-trig',
       name: 'Geometry & Trigonometry',
@@ -277,7 +265,7 @@
       accent: '#FB7185'
     },
 
-    // Arts, Mind & Making (6)
+    // Arts, Mind & Making (4)
     {
       id: 'music-theory',
       name: 'Music Theory & Acoustics',
@@ -289,30 +277,6 @@
       signal: 'Music theory turns sound into playable magic\u2014uncovering the crisp ratios behind soaring film scores, infectious rhythms, and why certain notes blend together like sunlight.',
       icon: 'music',
       accent: '#C084FC'
-    },
-    {
-      id: 'visual-art-design',
-      name: 'Visual Art & Spatial Design',
-      codename: 'ATELIER',
-      sector: 'Arts, Mind & Making',
-      focusTag: 'Perspective, Color & Composition',
-      tagline: 'Play with 3D vanishing points, light, color harmony, and timeless creative breakthroughs.',
-      signalTitle: 'Perspective Grid Flash',
-      signal: 'Visual art and spatial design unlock how human eyes read depth, shadow, and color\u2014letting illustrators, architects, and game artists turn a flat canvas into an unforgettable 3D world.',
-      icon: 'paintbrush',
-      accent: '#FB7185'
-    },
-    {
-      id: 'psychology-mind',
-      name: 'Psychology & How We Think',
-      codename: 'SYNAPSE',
-      sector: 'Arts, Mind & Making',
-      focusTag: 'Memory, Perception & Habits',
-      tagline: 'Uncover optical illusions, attention, cognitive shortcuts, and the science of learning itself.',
-      signalTitle: 'Neural Spark Channel',
-      signal: 'Psychology explores the most fascinating lab you\u2019ll ever own\u2014your own mind\u2014revealing how memory builds lasting skills, why illusions trick our eyes, and how tiny habits grow.',
-      icon: 'brain',
-      accent: '#A78BFA'
     },
     {
       id: 'economics-finance',
@@ -1171,7 +1135,7 @@
   }
 
   /* ==========================================================================
-     4. Uncharted Deep Space (28 Star Systems) Explorer + Probe Dispatch
+     4. Uncharted Deep Space (25 Star Systems) Explorer + Probe Dispatch
      ========================================================================== */
   function initUnchartedExplorer() {
     const grid = document.getElementById('unchartedGrid');

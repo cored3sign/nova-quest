@@ -6,6 +6,19 @@
  *   the Check-In for Explorer (Grades 5–6) learners across all 20 levels.
  */
 
+import {
+  ALGEBRA_SCHOLAR_EXTENSIONS,
+  ALGEBRA_EXPLORER_TIPS
+} from '../modules/algebra-functions/gradeExtensions.js';
+import {
+  PSYCHOLOGY_SCHOLAR_EXTENSIONS,
+  PSYCHOLOGY_EXPLORER_TIPS
+} from '../modules/psychology-mind/gradeExtensions.js';
+import {
+  ART_SCHOLAR_EXTENSIONS,
+  ART_EXPLORER_TIPS
+} from '../modules/visual-art-design/gradeExtensions.js';
+
 export const SCHOLAR_EXTENSIONS = {
   physics: {
     1: {
@@ -271,7 +284,10 @@ export const SCHOLAR_EXTENSIONS = {
       exp: 'Capstone global insight! Governing a tightly wired 21st-century planet means continuously bridging borderless shared challenges and sovereign national politics through adaptive multilateral cooperation.',
       scholar: true
     }
-  }
+  },
+  'algebra-functions': ALGEBRA_SCHOLAR_EXTENSIONS,
+  'psychology-mind': PSYCHOLOGY_SCHOLAR_EXTENSIONS,
+  'visual-art-design': ART_SCHOLAR_EXTENSIONS
 };
 
 export const EXPLORER_SCAFFOLD_TIPS = {
@@ -298,7 +314,10 @@ export const EXPLORER_SCAFFOLD_TIPS = {
     8: 'Picture hissing steam spinning giant factory gears and iron locomotives racing across countries—bringing exciting speed alongside new puzzles to solve!',
     9: 'Imagine everyday citizens speaking up for fair rules and balancing government on three sturdy pillars so no one acts like an unchecked bully!',
     10: 'Picture blinking light beams zipping beneath Earth’s oceans and astronauts gazing back at our shared blue planet—every era led right to you!'
-  }
+  },
+  'algebra-functions': ALGEBRA_EXPLORER_TIPS,
+  'psychology-mind': PSYCHOLOGY_EXPLORER_TIPS,
+  'visual-art-design': ART_EXPLORER_TIPS
 };
 
 export function getScholarExtension(moduleId, levelId) {

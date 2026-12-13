@@ -1,5 +1,12 @@
 # Changelog
 
+## 4.0.0 — 2026-12-13
+- **Promoted 3 Full Playable 3D Star Systems** from Uncharted Deep Space into live playable modules—expanding Nova Quest to **5 Playable Star Systems (50 Interactive 3D Labs & Scenes, 150 Vector SVG Comics, 200 Check-In Questions + 50 Scholar Extensions)** alongside **25 Uncharted Deep Space Frontiers**:
+  - **Algebra & Functions (`EQUINOX`)** — 4 Realms, 10 Models, 10 interactive 3D Function Labs (Balance Scale, Slope Ski-Lift, Dual-Laser Systems, Feasible Region Inequalities, Function Portal & Vertical Line Test, Vertex-Form Parabola Arch, Area-Model Factoring, Exponential Super-Growth, Logarithms & Half-Life, and Function Transformations Studio), 30 SVG comics, 40 check-in questions, 6-Q Baseline Calibration, and 4-band offline Coach Nova.
+  - **Psychology & How We Think (`SYNAPSE`)** — 4 Domains, 10 Labs, 10 interactive 3D Mind Labs (Optical Illusion Ames/Ponzo Chamber, Spotlight of Attention, Working Memory Chunking Vault, Ebbinghaus Forgetting Curve, Fast vs. Slow Thinking Switchboard, Confirmation Bias Evidence Prism, Habit Loop Flywheel, Yerkes-Dodson Stress & Flow Curve, Neuroplasticity Myelin Network, and Empathy Multi-Viewpoint Lighthouse), 30 SVG comics, 40 check-in questions, 6-Q Baseline Calibration, and 4-band offline Coach Nova.
+  - **Visual Art & Spatial Design (`ATELIER`)** — 4 Studios, 10 Studies, 10 interactive 3D Studios (Chiaroscuro Light & Form, Value Contrast Stage, 3D HSV Color Sphere, Atmospheric Perspective Vista, One-Point Perspective Corridor, Two-Point Perspective City, Foreshortening & Camera Lens, Rule of Thirds Composition Frame, Negative Space Figure-Ground, and Architectural Spatial Harmony Pavilion), 30 SVG comics, 40 check-in questions, 6-Q Baseline Calibration, and 4-band offline Coach Nova.
+- Wired **Explorer Spark** scaffolding tips and optional 5th **Scholar Extension** (`+25 ✦`) honors synthesis challenges across all 5 playable Star Systems (50 total levels).
+
 ## 3.5.0 — 2026-12-13
 - Added 3 strictly secular, historical **Spirituality & World Religions** Star Systems to **Culture & Ideas (7)**—bringing the Nova Quest Galaxy to an even **30 Star Systems** (`2 Available to Visit` + `28 Uncharted Deep Space`):
   - **Comparative World Religions (`PANTHEON`)** — Secular history, symbols, sacred architecture, and living global traditions.

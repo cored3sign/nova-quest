@@ -24,22 +24,50 @@ export const MODULE_CATALOG = [
     secondaryAccent: '#34D399',
     levelCount: 10,
     worldCount: 4
-  }
-];
-
-export const UNCHARTED_SYSTEMS = [
-  // ---- MATH & LOGIC (5) ----
+  },
   {
     id: 'algebra-functions',
     name: 'Algebra & Functions',
     codename: 'EQUINOX',
-    status: 'undiscovered',
-    sector: 'Math & Logic',
+    status: 'available',
     focusTag: 'Patterns, Change & Modeling',
     tagline: 'Sculpt linear, quadratic, and exponential models on interactive 3D function terrain.',
     icon: 'trending-up',
-    accent: '#38BDF8'
+    accent: '#38BDF8',
+    secondaryAccent: '#34D399',
+    levelCount: 10,
+    worldCount: 4
   },
+  {
+    id: 'psychology-mind',
+    name: 'Psychology & How We Think',
+    codename: 'SYNAPSE',
+    status: 'available',
+    focusTag: 'Memory, Perception & Habits',
+    tagline: 'Uncover optical illusions, attention, cognitive shortcuts, and the science of learning in 3D.',
+    icon: 'brain',
+    accent: '#A78BFA',
+    secondaryAccent: '#38BDF8',
+    levelCount: 10,
+    worldCount: 4
+  },
+  {
+    id: 'visual-art-design',
+    name: 'Visual Art & Spatial Design',
+    codename: 'ATELIER',
+    status: 'available',
+    focusTag: 'Perspective, Color & Composition',
+    tagline: 'Play with 3D light, vanishing points, color harmony, and spatial balance in interactive studios.',
+    icon: 'paintbrush',
+    accent: '#FB7185',
+    secondaryAccent: '#FBBF24',
+    levelCount: 10,
+    worldCount: 4
+  }
+];
+
+export const UNCHARTED_SYSTEMS = [
+  // ---- MATH & LOGIC (4) ----
   {
     id: 'geometry-trig',
     name: 'Geometry & Trigonometry',
@@ -278,7 +306,7 @@ export const UNCHARTED_SYSTEMS = [
     accent: '#FB7185'
   },
 
-  // ---- ARTS, MIND & MAKING (6) ----
+  // ---- ARTS, MIND & MAKING (4) ----
   {
     id: 'music-theory',
     name: 'Music Theory & Acoustics',
@@ -289,28 +317,6 @@ export const UNCHARTED_SYSTEMS = [
     tagline: 'Hear and sculpt 3D intervals, chord geometry, overtones, and rhythm across global traditions.',
     icon: 'music',
     accent: '#C084FC'
-  },
-  {
-    id: 'visual-art-design',
-    name: 'Visual Art & Spatial Design',
-    codename: 'ATELIER',
-    status: 'undiscovered',
-    sector: 'Arts, Mind & Making',
-    focusTag: 'Perspective, Color & Composition',
-    tagline: 'Play with 3D vanishing points, light, color harmony, and timeless creative breakthroughs.',
-    icon: 'paintbrush',
-    accent: '#FB7185'
-  },
-  {
-    id: 'psychology-mind',
-    name: 'Psychology & How We Think',
-    codename: 'SYNAPSE',
-    status: 'undiscovered',
-    sector: 'Arts, Mind & Making',
-    focusTag: 'Memory, Perception & Habits',
-    tagline: 'Uncover optical illusions, attention, cognitive shortcuts, and the science of learning itself.',
-    icon: 'brain',
-    accent: '#A78BFA'
   },
   {
     id: 'economics-finance',
@@ -349,7 +355,10 @@ export const UNCHARTED_SYSTEMS = [
 
 const LOADERS = {
   physics: () => import('./physics/index.js'),
-  'world-history': () => import('./world-history/index.js')
+  'world-history': () => import('./world-history/index.js'),
+  'algebra-functions': () => import('./algebra-functions/index.js'),
+  'psychology-mind': () => import('./psychology-mind/index.js'),
+  'visual-art-design': () => import('./visual-art-design/index.js')
 };
 
 const loadedCache = {};

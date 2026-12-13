@@ -11,10 +11,19 @@ import { STORE_ITEMS, SECRET_BADGES, getStoreItem } from './storeCatalog.js';
 export const SAVE_KEY = 'kinetic_quest_v2';
 
 function createDefaultModuleState(moduleId = 'physics') {
+  const welcomes = {
+    'world-history':
+      "Greetings, Chrono Explorer! I'm Coach Nova. Ask me how empires rose, why trade routes transformed continents, or for a crisp hint on any 3D diorama.",
+    'algebra-functions':
+      "Welcome aboard EQUINOX! I'm Coach Nova. Ask me to unpack slopes, parabolas, or logarithms visually—or for a gentle clue on any 3D function lab.",
+    'psychology-mind':
+      "Welcome to SYNAPSE! I'm Coach Nova. Ask me how optical illusions trick our eyes, how spaced repetition locks in memory, or for a hint on any 3D mind lab.",
+    'visual-art-design':
+      "Welcome to ATELIER! I'm Coach Nova. Ask me about light and shadow, color harmony, perspective vanishing points, or for a tip inside any 3D studio."
+  };
   const welcome =
-    moduleId === 'world-history'
-      ? "Greetings, Chrono Explorer! I'm Coach Nova. Ask me how empires rose, why trade routes transformed continents, or for a crisp hint on any 3D diorama."
-      : "Hey! I'm Coach Nova. Ask me for a no-math analogy, a hint on any 3D lab, or help unpacking a tricky concept anytime.";
+    welcomes[moduleId] ||
+    "Hey! I'm Coach Nova. Ask me for a no-math analogy, a hint on any 3D lab, or help unpacking a tricky concept anytime.";
   return {
     stars: {},
     streak: 1,
