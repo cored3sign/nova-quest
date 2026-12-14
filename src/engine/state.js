@@ -83,6 +83,9 @@ function createDefaultState() {
     secretsUnlocked: [],
     probedSystems: [],
     decodedProbes: [],
+    unlockedPersonas: [],
+    seenWorldIntros: [],
+    deepDivesClaimed: [],
     stats: {
       timeMachineReads: 0,
       perfectStreak: 0,
@@ -303,6 +306,15 @@ export function loadState() {
           : [];
         state.decodedProbes = Array.isArray(parsed.decodedProbes)
           ? Array.from(new Set(parsed.decodedProbes.map((s) => String(s)).filter(Boolean))).slice(0, 40)
+          : [];
+        state.unlockedPersonas = Array.isArray(parsed.unlockedPersonas)
+          ? Array.from(new Set(parsed.unlockedPersonas.map((s) => String(s)).filter(Boolean))).slice(0, 60)
+          : [];
+        state.seenWorldIntros = Array.isArray(parsed.seenWorldIntros)
+          ? Array.from(new Set(parsed.seenWorldIntros.map((s) => String(s)).filter(Boolean))).slice(0, 60)
+          : [];
+        state.deepDivesClaimed = Array.isArray(parsed.deepDivesClaimed)
+          ? Array.from(new Set(parsed.deepDivesClaimed.map((s) => String(s)).filter(Boolean))).slice(0, 120)
           : [];
         state.stats = {
           ...defaults.stats,
@@ -1256,4 +1268,62 @@ export function awardBonusStardust(amount, xpAmount = 0) {
     stardust: state.stardust,
     xp: state.xp
   };
+}
+
+export function isPersonaUnlocked(cardId) {
+  return Array.isArray(state.unlockedPersonas) && state.unlockedPersonas.includes(String(cardId));
+}
+
+export function unlockPersonaCard(cardId, bonusStardust = 15) {
+  const id = String(cardId || '');
+  if (!id) return { newlyUnlocked: false, stardustGain: 0 };
+  if (!Array.isArray(state.unlockedPersonas)) {
+    state.unlockedPersonas = [];
+  }
+  if (state.unlockedPersonas.includes(id)) {
+    return { newlyUnlocked: false, stardustGain: 0 };
+  }
+  state.unlockedPersonas.push(id);
+  const gain = Math.max(0, Number(bonusStardust) || 0);
+  if (gain > 0) {
+    state.stardust = (Number(state.stardust) || 0) + gain;
+  }
+  saveState();
+  return { newlyUnlocked: true, stardustGain: gain };
+}
+
+export function hasSeenWorldIntro(key) {
+  return Array.isArray(state.seenWorldIntros) && state.seenWorldIntros.includes(String(key));
+}
+
+export function markWorldIntroSeen(key) {
+  const k = String(key || '');
+  if (!k) return;
+  if (!Array.isArray(state.seenWorldIntros)) {
+    state.seenWorldIntros = [];
+  }
+  if (!state.seenWorldIntros.includes(k)) {
+    state.seenWorldIntros.push(k);
+    saveState();
+  }
+}
+
+export function isDeepDiveClaimed(key) {
+  return Array.isArray(state.deepDivesClaimed) && state.deepDivesClaimed.includes(String(key));
+}
+
+export function claimDeepDiveBonus(key) {
+  const k = String(key || '');
+  if (!k) return { claimedNow: false, stardustGain: 0 };
+  if (!Array.isArray(state.deepDivesClaimed)) {
+    state.deepDivesClaimed = [];
+  }
+  if (state.deepDivesClaimed.includes(k)) {
+    return { claimedNow: false, stardustGain: 0 };
+  }
+  state.deepDivesClaimed.push(k);
+  const stardustGain = 5;
+  state.stardust = (Number(state.stardust) || 0) + stardustGain;
+  saveState();
+  return { claimedNow: true, stardustGain };
 }

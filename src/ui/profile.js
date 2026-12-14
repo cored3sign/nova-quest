@@ -2,6 +2,11 @@ import { MODULE_CATALOG, UNCHARTED_SYSTEMS, getActiveModule } from '../modules/r
 import { getGradeBand } from '../engine/gradeBands.js';
 import { SECRET_BADGES, getEmblemById } from '../engine/storeCatalog.js';
 import {
+  PERSONA_CARDS,
+  getPersonasByModule,
+  renderCollectiblePersonaCard
+} from '../engine/personaCards.js';
+import {
   state,
   getModuleState,
   totalStars,
@@ -10,6 +15,7 @@ import {
   globalMaxStars,
   isLevelUnlocked,
   isProbeDecoded,
+  isPersonaUnlocked,
   getUnlockedBadges,
   getWorldProgress
 } from '../engine/state.js';
@@ -125,10 +131,25 @@ export function renderProfileTab(container, actions = {}) {
     const badges = getUnlockedBadges(mod.id);
     const earnedBadges = badges.filter((b) => b.unlocked).length;
     const unlockedSecretIds = Array.isArray(state.secretsUnlocked) ? state.secretsUnlocked : [];
+    const totalUnlockedPersonas = PERSONA_CARDS.filter((c) => isPersonaUnlocked(c.id)).length;
+    const modPersonas = getPersonasByModule(mod.id);
 
     subBody.innerHTML = `
       <div class="space-y-5">
         <section class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display font-bold text-base text-white">Collectible Persona Cards</h3>
+            <span class="font-mono text-xs text-skyPop font-bold tabular-nums">${totalUnlockedPersonas} / ${PERSONA_CARDS.length}</span>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Meet guides across all 5 Star Systems to collect their character cards—each new card awards <strong class="text-goldStar">+15 ✦ Stardust</strong>! Showing <strong>${escapeHtml(mod.name)}</strong>:
+          </p>
+          <div class="space-y-2.5">
+            ${modPersonas.map((card) => renderCollectiblePersonaCard(card, isPersonaUnlocked(card.id))).join('')}
+          </div>
+        </section>
+
+        <section class="space-y-2.5 pt-2 border-t border-white/10">
           <div class="flex items-center justify-between">
             <h3 class="font-display font-bold text-base text-white">Hidden Secret Badges</h3>
             <span class="font-mono text-xs text-violetPop font-bold tabular-nums">${unlockedSecretIds.length} / ${SECRET_BADGES.length}</span>

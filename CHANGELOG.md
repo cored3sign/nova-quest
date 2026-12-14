@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.3.0 — 2026-12-14
+- **20 Collectible Persona Cards (`src/engine/personaCards.js`):** Added 4 distinct vector-illustrated guides per playable Star System (1 per World/Era/Realm/Domain/Studio across `KINETIC`, `CHRONOS`, `EQUINOX`, `SYNAPSE`, and `ATELIER`), complete with rarities (*Common* → *Mythic*), unique SVG portraits, and Earth connection lore (`+15 ✦` bonus Stardust on first collect).
+- **Game-Style World Intro Dialogues (Speech Bubble + Tap to Continue):** Entering a new World now opens a snappy tap-to-continue character transmission with speech bubbles and Skip control—full 3-beat dialogue for *Explorer (5–6)*, 2 beats for *Voyager (7–8)*, 1 quick beat for *Navigator (9–10)*, and **zero characters** for *Scholar (11–12)*.
+- **Slimmed-Down Stage 1 + "Dive Deeper (+5 ✦)" Drawer:** Replaced heavy default reading blocks with a fast, visual-first Stage 1 comic and an optional **"Dive Deeper"** drawer holding Mission Lens, Real-World Connection, Common Trap, and Time Machine lore—awarding `+5 ✦` Stardust on first explore per Moon.
+- **Victory Character Comeback & Collectible Card Album:** Guides return on Victory to salute learners and drop their collectible Persona Card, viewable anytime in **Hero Profile → Badges → Collectible Persona Cards (`X / 20`)**.
+
 ## 4.2.0 — 2026-12-13
 - **Cosmic MIDI-Style Synth Soundtrack (`state.music`):** Added a 100% offline procedural Web Audio MIDI sequencer with 5 serene, civilization-harmonized arpeggio scores (Cyber-Lattice, Observatory, Archive, Ethereal, and Resonance) that gently adapt to the active Star System and auto-pause in the background.
 - **Ambient Space Hum (`state.ambient`):** Added a soft, LFO-modulated low-pass starship observatory atmosphere pad in the background.

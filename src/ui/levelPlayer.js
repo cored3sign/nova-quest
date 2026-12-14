@@ -1,6 +1,13 @@
 import { getActiveModule } from '../modules/registry.js';
 import { getGradeBand } from '../engine/gradeBands.js';
-import { getLessonGuideData, renderGuidePortraitSvg } from '../engine/planetaryLore.js';
+import { getLessonGuideData } from '../engine/planetaryLore.js';
+import {
+  getPersonaForWorld,
+  getDialogueBeatsForGrade,
+  renderPersonaPortraitSvg,
+  renderCollectiblePersonaCard,
+  RARITY_STYLES
+} from '../engine/personaCards.js';
 import * as gradeExtensions from '../data/gradeExtensions.js';
 import {
   state,
@@ -9,7 +16,13 @@ import {
   recordLevelCompletion,
   recordTimeMachineRead,
   consumeHintBeacon,
-  awardBonusStardust
+  awardBonusStardust,
+  isPersonaUnlocked,
+  unlockPersonaCard,
+  hasSeenWorldIntro,
+  markWorldIntroSeen,
+  isDeepDiveClaimed,
+  claimDeepDiveBonus
 } from '../engine/state.js';
 
 function getScholarExtensionSafe(moduleId, levelId) {
@@ -151,6 +164,106 @@ function markLabMissionComplete(badgeText) {
   }
 }
 
+function renderStageIntro(container) {
+  const lv = run.lv;
+  const mod = run.mod;
+  const persona = getPersonaForWorld(mod.id, lv.world);
+  const beats = getDialogueBeatsForGrade(persona, state.gradeLevel);
+  if (!beats.length) {
+    run.stage = 1;
+    renderLevelStage();
+    return;
+  }
+
+  const beatIdx = Math.min(run.introIdx || 0, beats.length - 1);
+  const isLastBeat = beatIdx >= beats.length - 1;
+  const rStyle = RARITY_STYLES[persona.rarity] || RARITY_STYLES.Common;
+  const introKey = `${mod.id}-w${lv.world}`;
+
+  function finishIntro() {
+    markWorldIntroSeen(introKey);
+    const unlockRes = unlockPersonaCard(persona.id, 15);
+    if (unlockRes.newlyUnlocked) {
+      SFX.unlock();
+      showToast(`Persona Card Collected: ${persona.name} (+${unlockRes.stardustGain} ✦)!`, 'unlock');
+      if (typeof playerHooks.onChromeSync === 'function') playerHooks.onChromeSync();
+    } else {
+      SFX.tap();
+    }
+    run.stage = 1;
+    renderLevelStage();
+  }
+
+  container.innerHTML = `
+    <div class="flex-1 flex flex-col justify-between p-5 gap-4 animate-slide-up">
+      <div class="flex items-center justify-between">
+        <span class="px-2.5 py-1 rounded-full font-mono text-[10px] font-bold uppercase tracking-wider border" style="background:${rStyle.bg}; border-color:${rStyle.border}; color:${rStyle.text};">
+          ${escapeHtml(persona.civilization)} · ${escapeHtml(persona.rarity)} Guide
+        </span>
+        <button id="introSkipBtn" type="button" class="px-3 py-1 rounded-xl bg-surface border border-white/10 text-xs font-mono text-slate-300 hover:text-white transition">
+          Skip
+        </button>
+      </div>
+
+      <div class="my-auto flex flex-col items-center text-center space-y-5">
+        <div class="relative p-1.5 rounded-3xl animate-spring" style="background:linear-gradient(135deg, ${persona.accent}55, ${persona.secondary}33); box-shadow: 0 12px 36px ${persona.accent}28;">
+          ${renderPersonaPortraitSvg(persona, 108, false)}
+        </div>
+
+        <div class="space-y-1">
+          <h3 class="font-display text-2xl font-bold text-white leading-tight">${escapeHtml(persona.name)}</h3>
+          <p class="font-mono text-xs font-bold" style="color:${persona.accent};">
+            ${escapeHtml(persona.title)} · ${escapeHtml(lv.worldName || `World ${lv.world}`)}
+          </p>
+        </div>
+
+        <!-- Game-Style Speech Bubble -->
+        <div id="introSpeechTap" class="relative w-full p-5 rounded-3xl bg-surface border text-left space-y-3 shadow-xl cursor-pointer transition hover:border-skyPop/50" style="border-color:${persona.accent}55;">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono text-[10px] font-bold uppercase tracking-wider" style="color:${persona.accent};">
+              Incoming Transmission
+            </span>
+            <div class="flex items-center gap-1.5">
+              ${beats.map((_, i) => `
+                <span class="h-1.5 rounded-full transition-all ${i === beatIdx ? 'w-5 bg-skyPop' : 'w-1.5 bg-white/20'}"></span>
+              `).join('')}
+            </div>
+          </div>
+          <p class="font-display text-lg font-semibold text-white leading-snug">
+            &ldquo;${escapeHtml(beats[beatIdx])}&rdquo;
+          </p>
+        </div>
+      </div>
+
+      <button id="introContinueBtn" type="button" class="btn-game btn-cyan w-full py-4 rounded-2xl font-display font-bold text-base flex items-center justify-center gap-2">
+        <span>${isLastBeat ? `Start ${escapeHtml(lv.title)}` : 'Tap to Continue'}</span>
+        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+      </button>
+    </div>
+  `;
+
+  refreshIcons(container);
+
+  const advance = () => {
+    if (!isLastBeat) {
+      SFX.panelFlip();
+      run.introIdx = beatIdx + 1;
+      renderStageIntro(container);
+    } else {
+      finishIntro();
+    }
+  };
+
+  const contBtn = container.querySelector('#introContinueBtn');
+  if (contBtn) contBtn.addEventListener('click', advance);
+
+  const bubble = container.querySelector('#introSpeechTap');
+  if (bubble) bubble.addEventListener('click', advance);
+
+  const skipBtn = container.querySelector('#introSkipBtn');
+  if (skipBtn) skipBtn.addEventListener('click', finishIntro);
+}
+
 function renderStageComic(container) {
   const lv = run.lv;
   const mod = run.mod;
@@ -162,43 +275,12 @@ function renderStageComic(container) {
   const showHistory = isFeatureUnlocked('profile') && Boolean(lv.history);
   const guideData = getLessonGuideData(mod.id, lv, state.gradeLevel);
   const arch = guideData.archetype;
+  const persona = getPersonaForWorld(mod.id, lv.world);
+  const deepKey = `${mod.id}-${lv.id}`;
+  const deepClaimed = isDeepDiveClaimed(deepKey);
+  const deepOpen = Boolean(run.deepDiveOpen);
 
-  let guideBannerHtml = '';
-  if (run.comicIdx === 0) {
-    if (guideData.mode === 'full' && guideData.guide) {
-      guideBannerHtml = `
-        <div class="p-3.5 rounded-2xl bg-surface border text-xs text-slate-200 flex items-start gap-3 animate-fade-in" style="border-color:${arch.accent}44; background:linear-gradient(135deg, ${arch.accent}12, rgba(15,23,42,0.85));">
-          ${renderGuidePortraitSvg(arch.id, 46)}
-          <div class="min-w-0 flex-1 leading-relaxed">
-            <div class="flex items-center gap-1.5 flex-wrap mb-0.5">
-              <span class="font-display font-bold text-white">${escapeHtml(guideData.guide.name)}</span>
-              <span class="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-md" style="background:${arch.accent}22; color:${arch.accent};">
-                ${escapeHtml(guideData.guide.title)} · ${escapeHtml(arch.shortTag)}
-              </span>
-            </div>
-            <p class="text-slate-200">${escapeHtml(guideData.greeting)}</p>
-          </div>
-        </div>
-      `;
-    } else if (guideData.mode === 'moderate' && guideData.guide) {
-      guideBannerHtml = `
-        <div class="px-3.5 py-2.5 rounded-2xl bg-surface border text-xs text-slate-200 flex items-center gap-2.5 animate-fade-in" style="border-color:${arch.accent}35;">
-          ${renderGuidePortraitSvg(arch.id, 34)}
-          <p class="min-w-0 flex-1 leading-snug text-slate-200">${escapeHtml(guideData.greeting)}</p>
-        </div>
-      `;
-    } else if (guideData.mode === 'sparse') {
-      guideBannerHtml = `
-        <div class="px-3 py-2 rounded-xl bg-surface/80 border text-[11px] font-mono text-slate-300 flex items-center gap-2 animate-fade-in" style="border-color:${arch.accent}28;">
-          <span class="w-2 h-2 rounded-full shrink-0" style="background:${arch.accent};"></span>
-          <span class="truncate">${escapeHtml(guideData.greeting)}</span>
-        </div>
-      `;
-    }
-    // Scholar ('none'): intentionally zero fictional characters; planetary color harmony lives on the card accents!
-  }
-
-  if (showHistory && isLast && !run.countedTimeMachine) {
+  if (showHistory && deepOpen && !run.countedTimeMachine) {
     run.countedTimeMachine = true;
     const newSecrets = recordTimeMachineRead();
     if (Array.isArray(newSecrets) && newSecrets.length > 0) {
@@ -207,9 +289,34 @@ function renderStageComic(container) {
     }
   }
 
+  let compactGuideChip = '';
+  if (run.comicIdx === 0) {
+    if (guideData.mode === 'full' || guideData.mode === 'moderate') {
+      compactGuideChip = `
+        <button id="replayGuideIntroBtn" type="button" class="w-full px-3 py-2 rounded-2xl bg-surface/90 border flex items-center justify-between gap-2.5 text-left transition hover:border-skyPop/50" style="border-color:${persona.accent}35;">
+          <div class="flex items-center gap-2.5 min-w-0">
+            ${renderPersonaPortraitSvg(persona, 32, false)}
+            <div class="min-w-0">
+              <span class="font-display font-bold text-xs text-white block leading-tight">${escapeHtml(persona.name)} · ${escapeHtml(persona.title)}</span>
+              <span class="text-[11px] text-slate-300 truncate block">${escapeHtml(persona.introLines[0])}</span>
+            </div>
+          </div>
+          <span class="font-mono text-[10px] font-bold text-skyPop shrink-0">Chat</span>
+        </button>
+      `;
+    } else if (guideData.mode === 'sparse') {
+      compactGuideChip = `
+        <div class="px-3 py-1.5 rounded-xl bg-surface/80 border text-[11px] font-mono text-slate-300 flex items-center gap-2" style="border-color:${arch.accent}28;">
+          <span class="w-2 h-2 rounded-full shrink-0" style="background:${arch.accent};"></span>
+          <span class="truncate">${escapeHtml(arch.civilization)} · ${escapeHtml(lv.worldName || '')}</span>
+        </div>
+      `;
+    }
+  }
+
   container.innerHTML = `
     <div class="flex-1 flex flex-col justify-between p-5 gap-4 animate-slide-up">
-      <div class="space-y-4">
+      <div class="space-y-3.5">
         <div class="flex items-center justify-center gap-2" role="tablist" aria-label="Story Panels">
           ${panels.map((_, i) => `
             <button
@@ -223,9 +330,11 @@ function renderStageComic(container) {
           `).join('')}
         </div>
 
-        <div id="comicSwipeCard" class="p-4 rounded-3xl bg-surface border space-y-4 shadow-xl" style="border-color:${arch.accent}33;">
+        ${compactGuideChip}
+
+        <div id="comicSwipeCard" class="p-4 rounded-3xl bg-surface border space-y-3.5 shadow-xl" style="border-color:${arch.accent}33;">
           <div class="overflow-hidden rounded-2xl">${p.svg || ''}</div>
-          <div class="space-y-1.5 px-1">
+          <div class="space-y-1 px-1">
             <div class="flex items-center justify-between gap-2 text-[11px] font-mono text-skyPop">
               <span>Panel ${run.comicIdx + 1} of ${panels.length}</span>
               ${p.caption ? `<span class="text-slate-300 truncate">${escapeHtml(p.caption)}</span>` : ''}
@@ -235,57 +344,69 @@ function renderStageComic(container) {
           </div>
         </div>
 
-        ${guideBannerHtml}
+        <!-- Optional Dive Deeper Drawer (+5 Stardust reward for curious explorers!) -->
+        <div class="rounded-2xl bg-surface/85 border ${deepOpen ? 'border-skyPop/40' : 'border-white/10'} overflow-hidden transition">
+          <button id="diveDeeperToggleBtn" type="button" aria-expanded="${deepOpen ? 'true' : 'false'}" class="w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-left hover:bg-white/5 transition">
+            <div class="flex items-center gap-2 min-w-0">
+              <i data-lucide="telescope" class="w-4 h-4 text-skyPop shrink-0"></i>
+              <span class="font-display font-bold text-xs text-white truncate">
+                ${deepOpen ? 'Hide Deeper Lore' : 'Dive Deeper (Notes, Trap & Earth History)'}
+              </span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${!deepClaimed ? `
+                <span class="px-2 py-0.5 rounded-full bg-goldStar/15 border border-goldStar/35 font-mono text-[10px] font-bold text-goldStar tabular-nums">+5 ✦</span>
+              ` : `
+                <span class="px-2 py-0.5 rounded-full bg-mintPop/15 border border-mintPop/35 font-mono text-[10px] font-bold text-mintPop">Earned</span>
+              `}
+              <i data-lucide="${deepOpen ? 'chevron-up' : 'chevron-down'}" class="w-4 h-4 text-slate-400"></i>
+            </div>
+          </button>
 
-        ${run.comicIdx === 0 && gradeBrief ? `
-          <div class="p-3.5 rounded-2xl bg-surface border border-white/10 text-xs text-slate-200 flex items-start gap-2.5 animate-fade-in">
-            <div class="w-7 h-7 rounded-xl flex items-center justify-center shrink-0 mt-0.5" style="background:${grade.accent}22; color:${grade.accent};">
-              <i data-lucide="${escapeHtml(grade.icon)}" class="w-4 h-4"></i>
-            </div>
-            <div class="leading-relaxed">
-              <span class="font-display font-bold text-white block mb-0.5">${escapeHtml(grade.label)} Mission Lens (${escapeHtml(grade.grades)})</span>
-              <span>${escapeHtml(gradeBrief)}</span>
-            </div>
-          </div>
-        ` : ''}
+          ${deepOpen ? `
+            <div class="px-3.5 pb-3.5 pt-1 space-y-2.5 border-t border-white/10 animate-fade-in">
+              ${gradeBrief ? `
+                <div class="p-3 rounded-xl bg-night/75 border border-white/10 text-xs text-slate-200 flex items-start gap-2.5">
+                  <div class="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 mt-0.5" style="background:${grade.accent}22; color:${grade.accent};">
+                    <i data-lucide="${escapeHtml(grade.icon)}" class="w-3.5 h-3.5"></i>
+                  </div>
+                  <div class="leading-relaxed">
+                    <span class="font-display font-bold text-white block mb-0.5">${escapeHtml(grade.label)} Lens (${escapeHtml(grade.grades)})</span>
+                    <span>${escapeHtml(gradeBrief)}</span>
+                  </div>
+                </div>
+              ` : ''}
 
-        ${run.comicIdx === 1 && lv.realWorld ? `
-          <div class="p-3.5 rounded-2xl bg-skyPop/10 border border-skyPop/30 text-xs text-sky-100 flex items-start gap-2.5 animate-fade-in">
-            <div class="w-7 h-7 rounded-xl bg-skyPop/20 text-skyPop flex items-center justify-center shrink-0 mt-0.5">
-              <i data-lucide="globe" class="w-4 h-4"></i>
-            </div>
-            <div class="leading-relaxed">
-              <span class="font-display font-bold text-white block mb-0.5">Real-World Connection</span>
-              <span>${escapeHtml(lv.realWorld)}</span>
-            </div>
-          </div>
-        ` : ''}
+              ${lv.realWorld ? `
+                <div class="p-3 rounded-xl bg-skyPop/10 border border-skyPop/25 text-xs text-sky-100 leading-relaxed">
+                  <span class="font-display font-bold text-white block mb-0.5">Real-World Connection</span>
+                  <span>${escapeHtml(lv.realWorld)}</span>
+                </div>
+              ` : ''}
 
-        ${isLast && lv.commonTrap ? `
-          <div class="p-3.5 rounded-2xl bg-amber-400/10 border border-amber-400/30 text-xs text-amber-50 flex items-start gap-2.5 animate-fade-in">
-            <div class="w-7 h-7 rounded-xl bg-amber-400/20 text-amber-300 flex items-center justify-center shrink-0 mt-0.5">
-              <i data-lucide="shield-alert" class="w-4 h-4"></i>
-            </div>
-            <div class="space-y-1 leading-relaxed">
-              <span class="font-display font-bold text-white block">Common Trap</span>
-              <p class="text-amber-200">Myth: ${escapeHtml(lv.commonTrap.myth)}</p>
-              <p class="text-slate-100">Truth: ${escapeHtml(lv.commonTrap.truth)}</p>
-            </div>
-          </div>
-        ` : ''}
+              ${lv.commonTrap ? `
+                <div class="p-3 rounded-xl bg-amber-400/10 border border-amber-400/25 text-xs text-amber-50 space-y-1 leading-relaxed">
+                  <span class="font-display font-bold text-white block">Common Trap</span>
+                  <p class="text-amber-200">Myth: ${escapeHtml(lv.commonTrap.myth)}</p>
+                  <p class="text-slate-100">Truth: ${escapeHtml(lv.commonTrap.truth)}</p>
+                </div>
+              ` : ''}
 
-        ${showHistory && isLast ? `
-          <div class="p-3.5 rounded-2xl bg-violetPop/15 border border-violetPop/35 text-xs text-violet-100 space-y-1.5 animate-spring">
-            <div class="flex items-center gap-1.5 font-mono text-[11px] text-violetPop font-bold">
-              <i data-lucide="clock" class="w-3.5 h-3.5"></i>
-              <span>${guideData.mode === 'full' ? 'Earth Archive Dispatch' : 'Time Machine'} · ${escapeHtml(lv.history.era)} (${escapeHtml(lv.history.who)})</span>
+              ${showHistory ? `
+                <div class="p-3 rounded-xl bg-violetPop/15 border border-violetPop/30 text-xs text-violet-100 space-y-1">
+                  <div class="flex items-center gap-1.5 font-mono text-[10px] text-violetPop font-bold">
+                    <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                    <span>${guideData.mode === 'full' ? 'Earth Archive Dispatch' : 'Time Machine'} · ${escapeHtml(lv.history.era)} (${escapeHtml(lv.history.who)})</span>
+                  </div>
+                  ${guideData.mode === 'full' && guideData.earthDispatch ? `
+                    <p class="text-[11px] italic text-sky-200 leading-snug">${escapeHtml(guideData.earthDispatch)}</p>
+                  ` : ''}
+                  <p class="leading-relaxed text-slate-200">${escapeHtml(lv.history.story)}</p>
+                </div>
+              ` : ''}
             </div>
-            ${guideData.mode === 'full' && guideData.earthDispatch ? `
-              <p class="text-[11px] italic text-sky-200 leading-snug">${escapeHtml(guideData.earthDispatch)}</p>
-            ` : ''}
-            <p class="leading-relaxed text-slate-200">${escapeHtml(lv.history.story)}</p>
-          </div>
-        ` : ''}
+          ` : ''}
+        </div>
       </div>
 
       <div class="flex gap-2.5 pt-2">
@@ -310,6 +431,36 @@ function renderStageComic(container) {
   `;
 
   refreshIcons(container);
+
+  const replayIntroBtn = container.querySelector('#replayGuideIntroBtn');
+  if (replayIntroBtn) {
+    replayIntroBtn.addEventListener('click', () => {
+      SFX.tap();
+      run.introIdx = 0;
+      run.stage = 0;
+      renderLevelStage();
+    });
+  }
+
+  const deepBtn = container.querySelector('#diveDeeperToggleBtn');
+  if (deepBtn) {
+    deepBtn.addEventListener('click', () => {
+      run.deepDiveOpen = !run.deepDiveOpen;
+      if (run.deepDiveOpen) {
+        const res = claimDeepDiveBonus(deepKey);
+        if (res.claimedNow) {
+          SFX.star(1);
+          showToast(`Dive Deeper Bonus! +${res.stardustGain} ✦ Stardust`, 'success');
+          if (typeof playerHooks.onChromeSync === 'function') playerHooks.onChromeSync();
+        } else {
+          SFX.tap();
+        }
+      } else {
+        SFX.tap();
+      }
+      renderStageComic(container);
+    });
+  }
 
   container.querySelectorAll('[data-panel-dot]').forEach((dot) => {
     dot.addEventListener('click', () => {
@@ -472,6 +623,36 @@ function renderStage3DLab(container) {
   `;
 
   refreshIcons(container);
+
+  const replayIntroBtn = container.querySelector('#replayGuideIntroBtn');
+  if (replayIntroBtn) {
+    replayIntroBtn.addEventListener('click', () => {
+      SFX.tap();
+      run.introIdx = 0;
+      run.stage = 0;
+      renderLevelStage();
+    });
+  }
+
+  const deepBtn = container.querySelector('#diveDeeperToggleBtn');
+  if (deepBtn) {
+    deepBtn.addEventListener('click', () => {
+      run.deepDiveOpen = !run.deepDiveOpen;
+      if (run.deepDiveOpen) {
+        const res = claimDeepDiveBonus(deepKey);
+        if (res.claimedNow) {
+          SFX.star(1);
+          showToast(`Dive Deeper Bonus! +${res.stardustGain} ✦ Stardust`, 'success');
+          if (typeof playerHooks.onChromeSync === 'function') playerHooks.onChromeSync();
+        } else {
+          SFX.tap();
+        }
+      } else {
+        SFX.tap();
+      }
+      renderStageComic(container);
+    });
+  }
 
   const canvas = container.querySelector('#stage3DCanvas');
   const hudEl = container.querySelector('#stage3DHud');
@@ -665,6 +846,36 @@ function renderStageQuiz(container) {
   `;
 
   refreshIcons(container);
+
+  const replayIntroBtn = container.querySelector('#replayGuideIntroBtn');
+  if (replayIntroBtn) {
+    replayIntroBtn.addEventListener('click', () => {
+      SFX.tap();
+      run.introIdx = 0;
+      run.stage = 0;
+      renderLevelStage();
+    });
+  }
+
+  const deepBtn = container.querySelector('#diveDeeperToggleBtn');
+  if (deepBtn) {
+    deepBtn.addEventListener('click', () => {
+      run.deepDiveOpen = !run.deepDiveOpen;
+      if (run.deepDiveOpen) {
+        const res = claimDeepDiveBonus(deepKey);
+        if (res.claimedNow) {
+          SFX.star(1);
+          showToast(`Dive Deeper Bonus! +${res.stardustGain} ✦ Stardust`, 'success');
+          if (typeof playerHooks.onChromeSync === 'function') playerHooks.onChromeSync();
+        } else {
+          SFX.tap();
+        }
+      } else {
+        SFX.tap();
+      }
+      renderStageComic(container);
+    });
+  }
 
   const skipScholarBtn = container.querySelector('#quizSkipScholarBtn');
   if (skipScholarBtn) {
@@ -892,6 +1103,19 @@ function renderStageVictory(container) {
   const burstKey = (state.equipped && state.equipped.burst) || 'gold';
   const burstClass = `victory-burst-ring victory-burst-${burstKey}`;
 
+  // Collectible Persona Card comeback reward (toned down on Navigator, hidden on Scholar)
+  const worldPersona = getPersonaForWorld(mod.id, lv.world);
+  const personaUnlock = worldPersona ? unlockPersonaCard(worldPersona.id, 15) : { newlyUnlocked: false, stardustGain: 0 };
+  const showVictoryCharacter =
+    Boolean(worldPersona) &&
+    (state.gradeLevel === 'explorer' || state.gradeLevel === 'voyager' || (state.gradeLevel === 'navigator' && personaUnlock.newlyUnlocked));
+  if (personaUnlock.newlyUnlocked) {
+    setTimeout(() => {
+      SFX.unlock();
+      showToast(`Collectible Persona Card: ${worldPersona.name} (+${personaUnlock.stardustGain} ✦)!`, 'unlock');
+    }, 550);
+  }
+
   container.innerHTML = `
     <div class="flex-1 flex flex-col justify-between p-6 text-center animate-slide-up">
       <div class="my-auto space-y-5">
@@ -925,6 +1149,20 @@ function renderStageVictory(container) {
             </p>
           ` : ''}
         </div>
+
+        ${showVictoryCharacter ? `
+          <div class="text-left space-y-2 animate-spring">
+            <div class="flex items-center justify-between gap-2 px-1">
+              <span class="font-mono text-[10px] font-bold uppercase tracking-wider" style="color:${worldPersona.accent};">
+                ${personaUnlock.newlyUnlocked ? `New Persona Card Collected! (+${personaUnlock.stardustGain} ✦)` : `${escapeHtml(worldPersona.name)} Salutes You!`}
+              </span>
+            </div>
+            <div class="p-3 rounded-2xl bg-night/80 border border-white/10 text-xs text-slate-200 italic">
+              &ldquo;${escapeHtml(worldPersona.victoryLine)}&rdquo;
+            </div>
+            ${renderCollectiblePersonaCard(worldPersona, true)}
+          </div>
+        ` : ''}
 
         ${Array.isArray(result.newSecrets) && result.newSecrets.length > 0 ? `
           <div class="space-y-2">
@@ -994,6 +1232,36 @@ function renderStageVictory(container) {
   `;
 
   refreshIcons(container);
+
+  const replayIntroBtn = container.querySelector('#replayGuideIntroBtn');
+  if (replayIntroBtn) {
+    replayIntroBtn.addEventListener('click', () => {
+      SFX.tap();
+      run.introIdx = 0;
+      run.stage = 0;
+      renderLevelStage();
+    });
+  }
+
+  const deepBtn = container.querySelector('#diveDeeperToggleBtn');
+  if (deepBtn) {
+    deepBtn.addEventListener('click', () => {
+      run.deepDiveOpen = !run.deepDiveOpen;
+      if (run.deepDiveOpen) {
+        const res = claimDeepDiveBonus(deepKey);
+        if (res.claimedNow) {
+          SFX.star(1);
+          showToast(`Dive Deeper Bonus! +${res.stardustGain} ✦ Stardust`, 'success');
+          if (typeof playerHooks.onChromeSync === 'function') playerHooks.onChromeSync();
+        } else {
+          SFX.tap();
+        }
+      } else {
+        SFX.tap();
+      }
+      renderStageComic(container);
+    });
+  }
   if (typeof playerHooks.onChromeSync === 'function') playerHooks.onChromeSync();
 
   const contBtn = container.querySelector('#victoryContinueBtn');
@@ -1035,7 +1303,11 @@ function renderLevelStage() {
   if (!body) return;
   body.scrollTop = 0;
 
-  if (run.stage === 1) {
+  if (run.stage === 0) {
+    if (stageEl) stageEl.textContent = 'World Briefing';
+    if (barEl) barEl.style.width = '12%';
+    renderStageIntro(body);
+  } else if (run.stage === 1) {
     if (stageEl) stageEl.textContent = '1 / 3 · See It';
     if (barEl) barEl.style.width = '33%';
     renderStageComic(body);
@@ -1065,11 +1337,18 @@ export function startLevel(levelId, hooks = {}) {
   closeNovaHintDrawer();
   disposeActiveSim();
 
+  const worldPersona = getPersonaForWorld(mod.id, lv.world);
+  const introBeats = getDialogueBeatsForGrade(worldPersona, state.gradeLevel);
+  const introKey = `${mod.id}-w${lv.world}`;
+  const shouldPlayIntro = introBeats.length > 0 && !hasSeenWorldIntro(introKey);
+
   run = {
     mod,
     lv,
-    stage: 1,
+    stage: shouldPlayIntro ? 0 : 1,
+    introIdx: 0,
     comicIdx: 0,
+    deepDiveOpen: false,
     labComplete: false,
     quizIdx: 0,
     hadMistake: false,
