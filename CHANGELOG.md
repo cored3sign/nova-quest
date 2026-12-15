@@ -1,5 +1,13 @@
 # Changelog
 
+## 4.4.0 — 2026-12-14
+- **Integrated `HKUDS/Game-Anything` (`game-anything`, MIT):** Added `game-anything` as a project devDependency, authored [`ga.json`](ga.json), and added `npm run ga:doctor`, `npm run ga:verify`, and `npm run ga:serve` scripts.
+- **Game-Anything Playability & Game-Feel Refinements:**
+  - **Activity-First Quick Play:** Added a one-tap **3D Lab** quick-play button on Stage 1 so eager or replaying learners can jump straight into hands-on 3D experimentation.
+  - **Start / Pause / Resume / Restart Flow in 3D Labs:** Added a crisp Pause (`II`), Resume, and Restart Lab overlay inside Stage 2 (`renderStage3DLab`).
+  - **Tactile Game Feel & Combo Juice (`src/engine/gameFeel.js`):** Added floating reward popups (`+5 ✦ DIVE DEEPER`, `★ 3D MISSION COMPLETE!`, `COMBO ×2!`, `COMBO ×3!`) with rising musical chimes and automatic `prefers-reduced-motion` accessibility compliance.
+  - **Last-5-Runs Settlement History:** Persisted the last 5 Moon runs per Star System and displayed them on the Victory settlement card so learners can track their star progression across replays.
+
 ## 4.3.0 — 2026-12-14
 - **20 Collectible Persona Cards (`src/engine/personaCards.js`):** Added 4 distinct vector-illustrated guides per playable Star System (1 per World/Era/Realm/Domain/Studio across `KINETIC`, `CHRONOS`, `EQUINOX`, `SYNAPSE`, and `ATELIER`), complete with rarities (*Common* → *Mythic*), unique SVG portraits, and Earth connection lore (`+15 ✦` bonus Stardust on first collect).
 - **Game-Style World Intro Dialogues (Speech Bubble + Tap to Continue):** Entering a new World now opens a snappy tap-to-continue character transmission with speech bubbles and Skip control—full 3-beat dialogue for *Explorer (5–6)*, 2 beats for *Voyager (7–8)*, 1 quick beat for *Navigator (9–10)*, and **zero characters** for *Scholar (11–12)*.

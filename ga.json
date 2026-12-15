@@ -1,0 +1,35 @@
+{
+  "id": "nova-quest",
+  "title": "Nova Quest — Your Out-of-this-World Learning Tutor",
+  "genre": "sandbox",
+  "engine": "threejs",
+  "knowledgeGoal": "Build foundational conceptual intuition across Physics, World History, Algebra & Functions, Psychology, and Visual Art through hands-on 3D experimentation and visual storytelling.",
+  "version": "4.4.0",
+  "license": "MIT",
+  "entry": "dist/index.html",
+  "source": "index.html",
+  "build": "npm run build",
+  "i18n": {
+    "defaultLocale": "en",
+    "locales": ["en"]
+  },
+  "platforms": ["desktop", "phone", "tablet"],
+  "audio": {
+    "mode": "on-start",
+    "music": true,
+    "ambient": true,
+    "sfx": true
+  },
+  "claims": {
+    "knowledge": true,
+    "agents": false
+  },
+  "domains": [
+    "physics",
+    "world-history",
+    "algebra-functions",
+    "psychology-mind",
+    "visual-art-design"
+  ],
+  "notes": "Offline-first 3D gamified learning galaxy built with Three.js + Canvas 2D Safe 3D fallback, 5 playable Star Systems (50 interactive 3D labs), 20 collectible Persona Cards, and 4-band grade adaptation."
+}

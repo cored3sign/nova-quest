@@ -32,6 +32,7 @@ function createDefaultModuleState(moduleId = 'physics') {
     dailySparkCount: 0,
     missedQuestions: [],
     completedHistory: [],
+    recentRuns: [],
     justUnlockedLevel: null,
     warpedLevels: [],
     baselineResult: null,
@@ -180,6 +181,7 @@ function sanitizeModuleState(raw, moduleId) {
       : 0,
     missedQuestions: Array.isArray(raw.missedQuestions) ? raw.missedQuestions.slice(0, 40) : [],
     completedHistory: Array.isArray(raw.completedHistory) ? raw.completedHistory.slice(0, 50) : [],
+    recentRuns: Array.isArray(raw.recentRuns) ? raw.recentRuns.slice(0, 5) : [],
     justUnlockedLevel: raw.justUnlockedLevel || null,
     warpedLevels: Array.isArray(raw.warpedLevels)
       ? Array.from(new Set(raw.warpedLevels.map((n) => Number(n)).filter((n) => Number.isFinite(n) && n >= 1)))
@@ -1325,5 +1327,31 @@ export function claimDeepDiveBonus(key) {
   const stardustGain = 5;
   state.stardust = (Number(state.stardust) || 0) + stardustGain;
   saveState();
-  return { claimedNow: true, stardustGain };
+  return {
+    claimedNow: true,
+    stardustGain
+  };
+}
+
+export function recordRecentRun(moduleId, entry) {
+  const mState = getModuleState(moduleId);
+  if (!Array.isArray(mState.recentRuns)) {
+    mState.recentRuns = [];
+  }
+  mState.recentRuns.unshift({
+    levelId: Number(entry.levelId) || 1,
+    title: String(entry.title || ''),
+    stars: Math.min(3, Math.max(0, Number(entry.stars) || 0)),
+    stardust: Math.max(0, Number(entry.stardust) || 0),
+    xp: Math.max(0, Number(entry.xp) || 0),
+    ts: Date.now()
+  });
+  mState.recentRuns = mState.recentRuns.slice(0, 5);
+  saveState();
+  return mState.recentRuns;
+}
+
+export function getRecentRuns(moduleId = state.activeModuleId) {
+  const mState = getModuleState(moduleId);
+  return Array.isArray(mState.recentRuns) ? mState.recentRuns : [];
 }

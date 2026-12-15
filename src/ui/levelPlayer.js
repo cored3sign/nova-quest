@@ -22,7 +22,8 @@ import {
   hasSeenWorldIntro,
   markWorldIntroSeen,
   isDeepDiveClaimed,
-  claimDeepDiveBonus
+  claimDeepDiveBonus,
+  recordRecentRun
 } from '../engine/state.js';
 
 function getScholarExtensionSafe(moduleId, levelId) {
@@ -39,6 +40,7 @@ function getExplorerScaffoldSafe(moduleId, levelId) {
 import { isWebGLAvailable } from '../engine/renderer3d.js';
 import { PlatformBridge } from '../engine/platformBridge.js';
 import { SFX } from '../engine/sfx.js';
+import { spawnFloatingReward } from '../engine/gameFeel.js';
 import { openNovaHintDrawer, closeNovaHintDrawer } from './novaChat.js';
 import { refreshIcons } from './icons.js';
 import { showToast } from './toast.js';
@@ -137,6 +139,10 @@ function markLabMissionComplete(badgeText) {
   run.labComplete = true;
   SFX.star(0);
   showToast(badgeText || 'Star 1 Earned! 3D Mission Complete!', 'success');
+  spawnFloatingReward('★ 3D MISSION COMPLETE!', {
+    anchorEl: document.getElementById('labMissionCard'),
+    color: '#34D399'
+  });
 
   const card = document.getElementById('labMissionCard');
   const iconWrap = document.getElementById('labMissionIcon');
@@ -411,17 +417,21 @@ function renderStageComic(container) {
 
       <div class="flex gap-2.5 pt-2">
         ${run.comicIdx > 0 ? `
-          <button id="comicPrevBtn" type="button" aria-label="Previous Panel" class="btn-game btn-slate px-4 py-3.5 rounded-2xl font-display font-bold text-sm flex items-center justify-center">
+          <button id="comicPrevBtn" type="button" aria-label="Previous Panel" class="btn-game btn-slate px-4 py-3.5 rounded-2xl font-display font-bold text-sm flex items-center justify-center min-h-[48px]">
             <i data-lucide="arrow-left" class="w-4 h-4"></i>
           </button>
         ` : ''}
         ${!isLast ? `
-          <button id="comicNextBtn" type="button" class="btn-game btn-cyan flex-1 py-3.5 rounded-2xl font-display font-bold text-base flex items-center justify-center gap-2">
+          <button id="comicNextBtn" type="button" class="btn-game btn-cyan flex-1 py-3.5 rounded-2xl font-display font-bold text-base flex items-center justify-center gap-2 min-h-[48px]">
             <span>Next Panel</span>
             <i data-lucide="arrow-right" class="w-4 h-4"></i>
           </button>
+          <button id="comicQuickPlayBtn" type="button" title="Jump straight into the 3D Lab" class="btn-game btn-mint px-3.5 py-3.5 rounded-2xl font-display font-bold text-xs flex items-center justify-center gap-1.5 shrink-0 min-h-[48px]">
+            <i data-lucide="box" class="w-4 h-4"></i>
+            <span>3D Lab</span>
+          </button>
         ` : `
-          <button id="comicLaunchLabBtn" type="button" class="btn-game btn-mint flex-1 py-3.5 rounded-2xl font-display font-bold text-base flex items-center justify-center gap-2">
+          <button id="comicLaunchLabBtn" type="button" class="btn-game btn-mint flex-1 py-3.5 rounded-2xl font-display font-bold text-base flex items-center justify-center gap-2 min-h-[48px]">
             <span>Launch ${escapeHtml(mod.stage2Title)}</span>
             <i data-lucide="box" class="w-4 h-4"></i>
           </button>
@@ -450,6 +460,7 @@ function renderStageComic(container) {
         const res = claimDeepDiveBonus(deepKey);
         if (res.claimedNow) {
           SFX.star(1);
+          spawnFloatingReward('+5 ✦ DIVE DEEPER', { anchorEl: deepBtn, color: '#FDE68A' });
           showToast(`Dive Deeper Bonus! +${res.stardustGain} ✦ Stardust`, 'success');
           if (typeof playerHooks.onChromeSync === 'function') playerHooks.onChromeSync();
         } else {
@@ -495,6 +506,15 @@ function renderStageComic(container) {
   if (launchBtn) {
     launchBtn.addEventListener('click', () => {
       SFX.tap();
+      run.stage = 2;
+      renderLevelStage();
+    });
+  }
+
+  const quickPlayBtn = container.querySelector('#comicQuickPlayBtn');
+  if (quickPlayBtn) {
+    quickPlayBtn.addEventListener('click', () => {
+      SFX.launch();
       run.stage = 2;
       renderLevelStage();
     });
@@ -562,9 +582,26 @@ function renderStage3DLab(container) {
             <i data-lucide="${initialSafeMode ? 'layers' : 'box'}" class="w-3 h-3"></i>
             <span>${initialSafeMode ? 'Safe 3D' : '3D'}</span>
           </span>
+          <button id="labPauseBtn" type="button" aria-label="Pause 3D Lab" title="Pause / Resume" class="w-7 h-7 rounded-lg bg-night/80 hover:bg-card border border-white/10 text-slate-200 flex items-center justify-center transition">
+            <i data-lucide="pause" class="w-3.5 h-3.5"></i>
+          </button>
           <button id="labCamResetBtn" type="button" aria-label="Reset 3D Camera" title="Reset Camera" class="w-7 h-7 rounded-lg bg-night/80 hover:bg-card border border-white/10 text-slate-200 flex items-center justify-center transition">
             <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
           </button>
+        </div>
+
+        <div id="labPauseOverlay" class="hidden absolute inset-0 bg-night/85 backdrop-blur-sm z-10 flex flex-col items-center justify-center gap-3 p-4 text-center">
+          <p class="font-display text-lg font-bold text-white">3D Lab Paused</p>
+          <div class="flex items-center gap-2">
+            <button id="labResumeBtn" type="button" class="btn-game btn-cyan px-4 py-2.5 rounded-xl font-display font-bold text-xs flex items-center gap-1.5">
+              <i data-lucide="play" class="w-3.5 h-3.5"></i>
+              <span>Resume</span>
+            </button>
+            <button id="labRestartBtn" type="button" class="btn-game btn-slate px-4 py-2.5 rounded-xl font-display font-bold text-xs flex items-center gap-1.5">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+              <span>Restart Lab</span>
+            </button>
+          </div>
         </div>
 
         <div class="absolute bottom-2 left-2.5 px-2 py-0.5 rounded-md bg-night/75 text-[10px] font-mono text-slate-300 pointer-events-none">
@@ -642,6 +679,7 @@ function renderStage3DLab(container) {
         const res = claimDeepDiveBonus(deepKey);
         if (res.claimedNow) {
           SFX.star(1);
+          spawnFloatingReward('+5 ✦ DIVE DEEPER', { anchorEl: deepBtn, color: '#FDE68A' });
           showToast(`Dive Deeper Bonus! +${res.stardustGain} ✦ Stardust`, 'success');
           if (typeof playerHooks.onChromeSync === 'function') playerHooks.onChromeSync();
         } else {
@@ -706,6 +744,29 @@ function renderStage3DLab(container) {
       if (activeSim && typeof activeSim.resetCamera === 'function') {
         activeSim.resetCamera();
       }
+    });
+  }
+
+  const pauseBtn = container.querySelector('#labPauseBtn');
+  const pauseOverlay = container.querySelector('#labPauseOverlay');
+  const resumeBtn = container.querySelector('#labResumeBtn');
+  const restartLabBtn = container.querySelector('#labRestartBtn');
+  if (pauseBtn && pauseOverlay) {
+    pauseBtn.addEventListener('click', () => {
+      SFX.tap();
+      pauseOverlay.classList.remove('hidden');
+    });
+  }
+  if (resumeBtn && pauseOverlay) {
+    resumeBtn.addEventListener('click', () => {
+      SFX.tap();
+      pauseOverlay.classList.add('hidden');
+    });
+  }
+  if (restartLabBtn) {
+    restartLabBtn.addEventListener('click', () => {
+      SFX.launch();
+      renderLevelStage();
     });
   }
 
@@ -847,36 +908,6 @@ function renderStageQuiz(container) {
 
   refreshIcons(container);
 
-  const replayIntroBtn = container.querySelector('#replayGuideIntroBtn');
-  if (replayIntroBtn) {
-    replayIntroBtn.addEventListener('click', () => {
-      SFX.tap();
-      run.introIdx = 0;
-      run.stage = 0;
-      renderLevelStage();
-    });
-  }
-
-  const deepBtn = container.querySelector('#diveDeeperToggleBtn');
-  if (deepBtn) {
-    deepBtn.addEventListener('click', () => {
-      run.deepDiveOpen = !run.deepDiveOpen;
-      if (run.deepDiveOpen) {
-        const res = claimDeepDiveBonus(deepKey);
-        if (res.claimedNow) {
-          SFX.star(1);
-          showToast(`Dive Deeper Bonus! +${res.stardustGain} ✦ Stardust`, 'success');
-          if (typeof playerHooks.onChromeSync === 'function') playerHooks.onChromeSync();
-        } else {
-          SFX.tap();
-        }
-      } else {
-        SFX.tap();
-      }
-      renderStageComic(container);
-    });
-  }
-
   const skipScholarBtn = container.querySelector('#quizSkipScholarBtn');
   if (skipScholarBtn) {
     skipScholarBtn.addEventListener('click', () => {
@@ -923,10 +954,17 @@ function renderStageQuiz(container) {
 
       if (idx === q.ans) {
         run.answeredCurrent = true;
+        run.quizCombo = (run.quizCombo || 0) + 1;
         if (isScholarQ && !run.scholarMistake) {
           run.scholarAced = true;
         }
         SFX.correct();
+        if (run.quizCombo >= 2) {
+          SFX.star(run.quizCombo - 1);
+          spawnFloatingReward(`COMBO ×${run.quizCombo}!`, { anchorEl: btn, color: '#38BDF8' });
+        } else {
+          spawnFloatingReward('NICE!', { anchorEl: btn, color: '#34D399' });
+        }
         if (isScholarQ && run.scholarAced) {
           setTimeout(() => SFX.star(2), 140);
         }
@@ -1099,6 +1137,13 @@ function renderStageVictory(container) {
   }
 
   const earned = result.earned;
+  const recentRuns = recordRecentRun(mod.id, {
+    levelId: lv.id,
+    title: lv.title,
+    stars: earned,
+    stardust: totalStardustGain,
+    xp: totalXpGain
+  });
   const hasNextLevel = result.wasFirstClear && lv.id < mod.levels.length;
   const burstKey = (state.equipped && state.equipped.burst) || 'gold';
   const burstClass = `victory-burst-ring victory-burst-${burstKey}`;
@@ -1213,6 +1258,21 @@ function renderStageVictory(container) {
               </span>
             </div>
           ` : ''}
+          ${recentRuns.length > 1 ? `
+            <div class="pt-2.5 border-t border-white/10 space-y-1.5">
+              <div class="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-slate-400">
+                <span>Recent Runs (Last ${recentRuns.length})</span>
+                <span>Stars</span>
+              </div>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                ${recentRuns.map((r, i) => `
+                  <span class="px-2 py-1 rounded-lg bg-night border ${i === 0 ? 'border-skyPop/45 text-white' : 'border-white/10 text-slate-300'} font-mono text-[10px] tabular-nums">
+                    M${r.levelId} · ${'★'.repeat(r.stars)}${'☆'.repeat(3 - r.stars)}
+                  </span>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
         </div>
       </div>
 
@@ -1251,6 +1311,7 @@ function renderStageVictory(container) {
         const res = claimDeepDiveBonus(deepKey);
         if (res.claimedNow) {
           SFX.star(1);
+          spawnFloatingReward('+5 ✦ DIVE DEEPER', { anchorEl: deepBtn, color: '#FDE68A' });
           showToast(`Dive Deeper Bonus! +${res.stardustGain} ✦ Stardust`, 'success');
           if (typeof playerHooks.onChromeSync === 'function') playerHooks.onChromeSync();
         } else {
