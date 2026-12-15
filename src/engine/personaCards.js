@@ -406,6 +406,84 @@ export const PERSONA_CARDS = [
     ],
     victoryLine: 'Master of space and form! What you leave empty is just as powerful as what you build.',
     earthFact: 'Japanese designers on Earth call breathing negative space "Ma"—the pause that gives shape its meaning.'
+  },
+
+  // ===================== COMPUTER SCIENCE · CIPHER (4) =====================
+  {
+    id: 'cs-w1',
+    moduleId: 'computer-science',
+    world: 1,
+    name: 'BIT',
+    title: 'Silicon Spark',
+    civilization: 'Cyber-Lattice',
+    rarity: 'Common',
+    accent: '#38BDF8',
+    secondary: '#818CF8',
+    motif: 'hex-bot',
+    introLines: [
+      '01001000 01101001! Just kidding—I am BIT, keeper of Silicon Foundations.',
+      'Every video game, rocket computer, and music app on your home world, Earth, boils down to billions of tiny ON/OFF switches.',
+      'Flip the 3D logic gates and watch binary come alive!'
+    ],
+    victoryLine: 'Clean signal! You just spoke directly to the silicon hardware.',
+    earthFact: 'On Earth, Claude Shannon showed in 1937 that Boolean algebra could build any digital computer circuit.'
+  },
+  {
+    id: 'cs-w2',
+    moduleId: 'computer-science',
+    world: 2,
+    name: 'SYNTAX',
+    title: 'Polyglot Coder',
+    civilization: 'Cyber-Lattice',
+    rarity: 'Rare',
+    accent: '#2DD4BF',
+    secondary: '#38BDF8',
+    motif: 'grid-visor',
+    introLines: [
+      'Welcome to the Code Foundry! I am SYNTAX.',
+      'From crisp Python scripts to fast C# game engines and smart sorting algorithms, abstraction lets humans build huge ideas cleanly.',
+      'Let us climb the 3D language tower and race two sorting algorithms!'
+    ],
+    victoryLine: 'Zero bugs, pure elegance! Smart algorithms beat brute force every single time.',
+    earthFact: 'On your home world, Earth, Grace Hopper pioneered the first compiler so programmers could write readable code instead of raw numbers.'
+  },
+  {
+    id: 'cs-w3',
+    moduleId: 'computer-science',
+    world: 3,
+    name: 'LEDGER-X',
+    title: 'Cipher Auditor',
+    civilization: 'Cyber-Lattice',
+    rarity: 'Epic',
+    accent: '#F59E0B',
+    secondary: '#818CF8',
+    motif: 'prism-core',
+    introLines: [
+      'Checksums verified! LEDGER-X here—guardian of Cryptography & Digital Ledgers.',
+      'Public-key math keeps private messages safe across public airwaves, and tamper-evident hash chains power blockchains and digital receipts.',
+      'Try tampering with a 3D block and watch the avalanche effect!'
+    ],
+    victoryLine: 'Hash verified! Now you understand both the math and real-world trade-offs behind crypto and NFTs.',
+    earthFact: 'On Earth, public-key cryptography (Diffie-Hellman & RSA) made secure online shopping and banking possible.'
+  },
+  {
+    id: 'cs-w4',
+    moduleId: 'computer-science',
+    world: 4,
+    name: 'TENSOR',
+    title: 'Neural Pathfinder',
+    civilization: 'Cyber-Lattice',
+    rarity: 'Mythic',
+    accent: '#A78BFA',
+    secondary: '#38BDF8',
+    motif: 'aurora-crown',
+    introLines: [
+      'Weights initialized! I am TENSOR, guide to Machine Learning & Modern AI.',
+      'AI models do not think like humans—they learn statistical patterns by rolling down loss valleys and shining Self-Attention across tokens.',
+      'Step inside our 3D neural network and see how AI really works under the hood!'
+    ],
+    victoryLine: 'Model converged! Understanding how AI predicts tokens makes you a sharper thinker in the AI era.',
+    earthFact: 'Modern Large Language Models on Earth use the 2017 Transformer "Self-Attention" architecture to weigh relationships across words.'
   }
 ];
 

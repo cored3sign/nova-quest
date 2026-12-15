@@ -19,7 +19,9 @@ function createDefaultModuleState(moduleId = 'physics') {
     'psychology-mind':
       "Welcome to SYNAPSE! I'm Coach Nova. Ask me how optical illusions trick our eyes, how spaced repetition locks in memory, or for a hint on any 3D mind lab.",
     'visual-art-design':
-      "Welcome to ATELIER! I'm Coach Nova. Ask me about light and shadow, color harmony, perspective vanishing points, or for a tip inside any 3D studio."
+      "Welcome to ATELIER! I'm Coach Nova. Ask me about light and shadow, color harmony, perspective vanishing points, or for a tip inside any 3D studio.",
+    'computer-science':
+      "System ready on CIPHER! I'm Coach Nova. Ask me how binary becomes Python or C#, how blockchains verify hashes, how neural networks and LLMs learn, or for a clue on any 3D tech lab."
   };
   const welcome =
     welcomes[moduleId] ||

@@ -5,7 +5,7 @@
      1. Authentic Product Data (exact mirror of src/modules/registry.js & briefs)
      ========================================================================== */
   const UNCHARTED_SYSTEMS = [
-    // Math & Logic (4)
+    // Math & Logic (3)
     {
       id: 'geometry-trig',
       name: 'Geometry & Trigonometry',
@@ -41,18 +41,6 @@
       signal: 'Probability and statistics help us hear real patterns inside noisy data\u2014whether forecasting storm paths, designing safer medicines, or separating wild coincidences from true causes.',
       icon: 'chart-column',
       accent: '#FBBF24'
-    },
-    {
-      id: 'computer-science',
-      name: 'Computer Science & Logic',
-      codename: 'CIPHER',
-      sector: 'Math & Logic',
-      focusTag: 'Algorithms, Circuits & Computation',
-      tagline: 'Wire 3D Boolean logic gates, trace algorithms, recursion, and how intelligent systems work.',
-      signalTitle: 'Binary Logic Stream',
-      signal: 'Every video game, Mars rover, and music app runs on billions of tiny ON/OFF switches following clever step-by-step recipes called algorithms.',
-      icon: 'binary',
-      accent: '#818CF8'
     },
 
     // Sciences (4)
@@ -1135,7 +1123,7 @@
   }
 
   /* ==========================================================================
-     4. Uncharted Deep Space (25 Star Systems) Explorer + Probe Dispatch
+     4. Uncharted Deep Space (24 Star Systems) Explorer + Probe Dispatch
      ========================================================================== */
   function initUnchartedExplorer() {
     const grid = document.getElementById('unchartedGrid');

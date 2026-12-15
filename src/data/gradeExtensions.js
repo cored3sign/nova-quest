@@ -18,6 +18,10 @@ import {
   ART_SCHOLAR_EXTENSIONS,
   ART_EXPLORER_TIPS
 } from '../modules/visual-art-design/gradeExtensions.js';
+import {
+  CS_SCHOLAR_EXTENSIONS,
+  CS_EXPLORER_TIPS
+} from '../modules/computer-science/gradeExtensions.js';
 
 export const SCHOLAR_EXTENSIONS = {
   physics: {
@@ -287,7 +291,8 @@ export const SCHOLAR_EXTENSIONS = {
   },
   'algebra-functions': ALGEBRA_SCHOLAR_EXTENSIONS,
   'psychology-mind': PSYCHOLOGY_SCHOLAR_EXTENSIONS,
-  'visual-art-design': ART_SCHOLAR_EXTENSIONS
+  'visual-art-design': ART_SCHOLAR_EXTENSIONS,
+  'computer-science': CS_SCHOLAR_EXTENSIONS
 };
 
 export const EXPLORER_SCAFFOLD_TIPS = {
@@ -317,7 +322,8 @@ export const EXPLORER_SCAFFOLD_TIPS = {
   },
   'algebra-functions': ALGEBRA_EXPLORER_TIPS,
   'psychology-mind': PSYCHOLOGY_EXPLORER_TIPS,
-  'visual-art-design': ART_EXPLORER_TIPS
+  'visual-art-design': ART_EXPLORER_TIPS,
+  'computer-science': CS_EXPLORER_TIPS
 };
 
 export function getScholarExtension(moduleId, levelId) {

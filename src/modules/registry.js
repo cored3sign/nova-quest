@@ -63,11 +63,24 @@ export const MODULE_CATALOG = [
     secondaryAccent: '#FBBF24',
     levelCount: 10,
     worldCount: 4
+  },
+  {
+    id: 'computer-science',
+    name: 'Computer Science & Logic',
+    codename: 'CIPHER',
+    status: 'available',
+    focusTag: 'Code, Algorithms, Crypto & AI',
+    tagline: 'Wire 3D logic gates, step through Assembly & Python, inspect blockchains, and train neural networks.',
+    icon: 'binary',
+    accent: '#818CF8',
+    secondaryAccent: '#38BDF8',
+    levelCount: 10,
+    worldCount: 4
   }
 ];
 
 export const UNCHARTED_SYSTEMS = [
-  // ---- MATH & LOGIC (4) ----
+  // ---- MATH & LOGIC (3) ----
   {
     id: 'geometry-trig',
     name: 'Geometry & Trigonometry',
@@ -100,17 +113,6 @@ export const UNCHARTED_SYSTEMS = [
     tagline: 'Build crisp intuition for uncertainty, distributions, Bayes’ rule, and correlation vs. causation.',
     icon: 'chart-column',
     accent: '#FBBF24'
-  },
-  {
-    id: 'computer-science',
-    name: 'Computer Science & Logic',
-    codename: 'CIPHER',
-    status: 'undiscovered',
-    sector: 'Math & Logic',
-    focusTag: 'Algorithms, Circuits & Computation',
-    tagline: 'Wire 3D Boolean logic gates, trace algorithms, recursion, and how intelligent systems work.',
-    icon: 'binary',
-    accent: '#818CF8'
   },
 
   // ---- SCIENCES (4) ----
@@ -358,7 +360,8 @@ const LOADERS = {
   'world-history': () => import('./world-history/index.js'),
   'algebra-functions': () => import('./algebra-functions/index.js'),
   'psychology-mind': () => import('./psychology-mind/index.js'),
-  'visual-art-design': () => import('./visual-art-design/index.js')
+  'visual-art-design': () => import('./visual-art-design/index.js'),
+  'computer-science': () => import('./computer-science/index.js')
 };
 
 const loadedCache = {};

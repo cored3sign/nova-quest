@@ -141,10 +141,10 @@ export function mountGalaxy3DBrowser(containerEl, hooks = {}) {
   const planetNodes = [];
   const pickableMeshes = [];
 
-  // 5 Playable Worlds on spacious inner orbits
-  const innerRadii = [3.4, 5.0, 6.6, 8.2, 9.8];
-  const innerSpeeds = [0.22, -0.17, 0.14, -0.11, 0.09];
-  const innerPhases = [0.3, 1.7, 3.0, 4.4, 5.5];
+  // 6 Playable Worlds on spacious inner orbits
+  const innerRadii = [3.2, 4.6, 6.0, 7.4, 8.8, 10.1];
+  const innerSpeeds = [0.22, -0.17, 0.14, -0.11, 0.09, -0.075];
+  const innerPhases = [0.2, 1.3, 2.4, 3.5, 4.6, 5.6];
 
   MODULE_CATALOG.forEach((mod, idx) => {
     const arch = getSystemArchetype(mod);

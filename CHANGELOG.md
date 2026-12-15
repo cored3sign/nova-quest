@@ -1,5 +1,13 @@
 # Changelog
 
+## 4.6.0 — 2026-12-14
+- **Launched 6th Playable 3D Star System — Computer Science & Logic (`CIPHER`):** Expanding Nova Quest to **6 Playable Star Systems (60 Interactive 3D Labs & Scenes, 180 Vector SVG Comics, 240 Check-In Questions + 60 Scholar Extensions, 24 Collectible Persona Cards)** alongside **24 Uncharted Deep Space Frontiers**:
+  - **Layer 1 · Silicon & Low-Level Foundations:** Binary & Logic Gates (4-bit circuit board + XOR gate) and Assembly & The CPU Cycle (3D registers `R0`/`R1`/`ACC` + Fetch-Decode-Execute).
+  - **Layer 2 · Programming Languages & Algorithms:** Python, C# & High-Level Languages (4-tier abstraction tower), Algorithms & Sorting Showdown (`O(n²)` vs. `O(n log n)` 3D bar race), and Graphs, Networks & Pathfinding.
+  - **Layer 3 · Cryptography & Digital Ledgers:** Encryption & Public-Key Secrets (Diffie-Hellman key exchange) and Cryptocurrencies, Blockchains & NFTs (tamper-evident 3D hash chain, PoW vs. PoS, and objective NFT ledger receipt trade-offs).
+  - **Layer 4 · Artificial Intelligence & Machine Learning:** How Machine Learning Learns (3D gradient descent loss valley), Inside a Neural Network (2→3→1 synaptic lattice), and How Modern AI & LLMs Work (3D Token Constellation, Self-Attention beams, temperature, and critical AI literacy).
+- Added 4 new Collectible Persona Cards (`BIT`, `SYNTAX`, `LEDGER-X`, `TENSOR`) bringing the album to **24 Persona Cards**, and updated the 3D Planetary System Explorer to orbit all 6 playable worlds smoothly.
+
 ## 4.5.0 — 2026-12-14
 - **Illustrated Nano Banana Character Portraits (`public/img/personas/`):** Upgraded 14 Collectible Persona Cards across all 5 playable Star Systems (*LYRA*, *VOLT*, *ECHO*, *ORION*, *THALIA*, *KAZIM*, *VEX-9*, *VECTOR*, *PARABOLA*, *MIRAGE*, *MNEMO*, *PRISM*, *SERA*, and *CHROMA*) with rich painterly `384×384` offline character artwork (~708 KB total), framed inside luminous holographic Persona Cards across World Intros, Stage 1 guide chips, Victory drops, and the Hero Profile Collectible Album (remaining 6 cards retain custom SVG portraits until the next artwork batch).
 

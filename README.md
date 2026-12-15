@@ -20,7 +20,7 @@ Most educational apps turn learning into rote memorization, noisy feeds, or subs
 
 ## The Nova Quest Galaxy (30 Star Systems)
 
-### Available to Visit (5 — 50 Interactive 3D Labs & Scenes)
+### Available to Visit (6 — 60 Interactive 3D Labs & Scenes)
 
 - **Physics (`KINETIC`)** — *4 Worlds, 10 Moons, 30 Stars, 10 3D Physics Labs:*
   Metric Scale Chamber, Tug-of-War Sled & Friction, 1:1 Parabolic Projectile Cannon, Newton's 25° Inclined Glass Ramp, RK2 Energy Pendulum, Elastic/Inelastic Collision Track, 57-Node Standing Wave Field, Ohm's Law Circuit Loop, Snell's Law Total Internal Reflection Bench, and 3D Planetary Gravity Well & Orbits.
@@ -32,12 +32,14 @@ Most educational apps turn learning into rote memorization, noisy feeds, or subs
   Optical Illusion Ames/Ponzo Chamber, Spotlight of Attention, Working Memory Chunking Vault, Forgetting Curve & Spacing, Fast vs. Slow Thinking Switchboard, Confirmation Bias Prism, Habit Loop Flywheel, Yerkes-Dodson Stress & Flow Curve, Growth Mindset & Neuroplasticity, and Empathy Multi-Viewpoint Lighthouse.
 - **Visual Art & Spatial Design (`ATELIER`)** — *4 Studios, 10 Studies, 30 Stars, 10 3D Art Studios:*
   Chiaroscuro Light & Form, Value Contrast & Focal Point, 3D HSV Color Sphere, Atmospheric Perspective Vista, One-Point Perspective Corridor, Two-Point Perspective City, Foreshortening & Camera Lens, Rule of Thirds & Visual Balance, Negative Space & Figure-Ground, and Architectural Spatial Harmony Pavilion.
+- **Computer Science & Logic (`CIPHER`)** — *4 Layers, 10 Modules, 30 Stars, 10 3D Tech Labs:*
+  Binary & Logic Gates, Assembly & CPU Pipeline, Python/C# & High-Level Languages, Algorithms & Sorting Showdown, Graphs & Pathfinding, Encryption & Public-Key Secrets, Cryptocurrencies, Blockchains & NFTs, Machine Learning & Gradient Descent, Inside a Neural Network, and How Modern AI & LLMs Work.
 
-### Uncharted Deep Space (25 Upcoming Frontiers)
+### Uncharted Deep Space (24 Upcoming Frontiers)
 
-Inside the Galaxy Switcher, learners can preview 25 upcoming Star Systems across five sectors—and dispatch deep-space probes to intercept live curiosity transmissions (including grade-band learning lenses), decode 1-question riddles for `+10 ✦`, and track their **Next Horizons** inside Hero Profile:
+Inside the Galaxy Switcher, learners can preview 24 upcoming Star Systems across five sectors—and dispatch deep-space probes to intercept live curiosity transmissions (including grade-band learning lenses), decode 1-question riddles for `+10 ✦`, and track their **Next Horizons** inside Hero Profile:
 
-- **Math & Logic (4):** Geometry & Trigonometry (`PRISM`), Pre-Calc & Calculus (`APEX`), Probability & Statistics (`NEBULA`), Computer Science & Logic (`CIPHER`).
+- **Math & Logic (3):** Geometry & Trigonometry (`PRISM`), Pre-Calc & Calculus (`APEX`), Probability & Statistics (`NEBULA`).
 - **Sciences (4):** Chemistry (`VALENCE`), Biology & Genetics (`HELIX`), Astronomy & Planetary Science (`SOLARIS`), Earth & Climate Systems (`GAIA`).
 - **Languages (6):** Conversational **Spanish** (`SOL`), **French** (`LUMIÈRE`), **German** (`BRÜCKE`), and **Japanese** (`KIZUNA`), **Latin** (`RADIX` — bridging modern Romance/English linguistic roots with contemporary science, medicine, and law), plus World Languages & Linguistics (`ROSETTA`).
 - **Culture & Ideas (7):** Cultural Anthropology (`ETHNOS`), strictly secular **Comparative World Religions** (`PANTHEON`), **History of Spiritual Thought & Theism** (`MYTHOS`), and **Contemplative Traditions & Meaning** (`LOTUS`)—each adapting objectively across all four grade bands—plus Reading, Rhetoric & Logic (`LEXICON`), Philosophy & Ethics (`SOPHIA`), and Government & Civic Systems (`CAPITOL`).
@@ -46,9 +48,9 @@ Inside the Galaxy Switcher, learners can preview 25 upcoming Star Systems across
 ## Features at a Glance
 
 - **3D Animated Splash Screen (`< 5s`):** Choreographed starfield warp arrival, orbiting miniature worlds, and a swooping 3D explorer rocket leading cleanly into **Get Started**.
-- **Coach Nova Tutor:** Works 100% offline with **4-band grade-scaled Socratic coaching across all 5 playable Star Systems** plus live-3D-lab awareness (and optional Bring-Your-Own-Key Gemini API support in Settings / macOS Preferences `⌘,`).
+- **Coach Nova Tutor:** Works 100% offline with **4-band grade-scaled Socratic coaching across all 6 playable Star Systems** plus live-3D-lab awareness (and optional Bring-Your-Own-Key Gemini API support in Settings / macOS Preferences `⌘,`).
 - **Daily Spark:** 60-second adaptive micro-review prioritizing unlocked questions the learner previously missed.
-- **Interactive Probe Transmissions & Next Horizons:** Dispatch probes to any of the 25 uncharted worlds to reveal incoming curiosity signals (with grade-level maturity lenses on comparative history & spirituality frontiers) and decode 1-question intuition riddles (`+10 ✦` & `+15 XP` on first decode), tracked in your Hero Profile's **Next Horizons** shelf.
+- **Interactive Probe Transmissions & Next Horizons:** Dispatch probes to any of the 24 uncharted worlds to reveal incoming curiosity signals (with grade-level maturity lenses on comparative history & spirituality frontiers) and decode 1-question intuition riddles (`+10 ✦` & `+15 XP` on first decode), tracked in your Hero Profile's **Next Horizons** shelf.
 - **Cosmic Outpost Store & 8 Hidden Secret Badges:** Spend earned **Stardust (`✦`)** on *Nova Hint Beacons* (protects your 3-Star streak), *Orbital Streak Shields*, *Time Warp Passes*, 6 Starship Emblems, 4 live Cosmos Themes (*Obsidian Nebula*, *Emerald Aurora*, *Solar Observatory*, *Violet Supernova*), and 3 Victory Burst FX—while unlocking 8 hidden secret badges including *Deep-Space Scout*.
 - **Cross-Device Progress Sync:** Copy/paste a compact `NOVA3:` sync code in Settings to move stars, streaks, Stardust, probed frontiers, and decoded signals between macOS and Android—no cloud account needed.
 
@@ -99,7 +101,7 @@ Open `http://127.0.0.1:5173`.
 
 ## Adding a New Star System
 
-Nova Quest uses a clean `"One Engine, Many Star Systems"` architecture in [`src/modules/`](src/modules/registry.js). To chart any of the 25 uncharted worlds:
+Nova Quest uses a clean `"One Engine, Many Star Systems"` architecture in [`src/modules/`](src/modules/registry.js). To chart any of the 24 uncharted worlds:
 
 1. Create `src/modules/<topic-id>/` with `index.js`, `levels.js`, `comics.js`, `baseline.js`, `novaOffline.js`, and `sims/level1.js`..`level10.js`.
 2. Promote its entry from `UNCHARTED_SYSTEMS` to `MODULE_CATALOG` and register its lazy `import()` loader in [`src/modules/registry.js`](src/modules/registry.js).
