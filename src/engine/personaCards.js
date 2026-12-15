@@ -517,11 +517,12 @@ export function getDialogueBeatsForGrade(card, gradeLevel) {
 }
 
 export const NANO_ART_IDS = new Set([
-  'phy-w1', 'phy-w2', 'phy-w3',
-  'his-w1', 'his-w2', 'his-w3',
-  'alg-w1', 'alg-w2', 'alg-w3',
-  'psy-w1', 'psy-w2', 'psy-w3',
-  'art-w1', 'art-w2'
+  'phy-w1', 'phy-w2', 'phy-w3', 'phy-w4',
+  'his-w1', 'his-w2', 'his-w3', 'his-w4',
+  'alg-w1', 'alg-w2', 'alg-w3', 'alg-w4',
+  'psy-w1', 'psy-w2', 'psy-w3', 'psy-w4',
+  'art-w1', 'art-w2', 'art-w3', 'art-w4',
+  'cs-w1', 'cs-w2', 'cs-w3', 'cs-w4'
 ]);
 
 /**

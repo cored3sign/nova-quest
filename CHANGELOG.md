@@ -1,5 +1,8 @@
 # Changelog
 
+## 4.8.0 — 2026-12-15
+- **Complete 24 / 24 Full-Bleed Nano Banana Artwork Roster:** Completed the final 10 painterly 3:4 RPG character illustrations (*ASTRID*, *NOVA-VII*, *QUANTA*, *AURA*, *PERSPECTA*, *HARMONY*, *BIT*, *SYNTAX*, *LEDGER-X*, and *TENSOR*). Every single World Briefing and Collectible Persona Card across all **6 Playable Star Systems** (`KINETIC`, `CHRONOS`, `EQUINOX`, `SYNAPSE`, `ATELIER`, `CIPHER`) now showcases full-bleed Nano Banana character art (~1.3 MB total, 100% offline).
+
 ## 4.7.0 — 2026-12-14
 - **Full-Bleed Illustrated RPG World Briefings & Full-Art Trading Cards (`src/engine/personaCards.js`):** Replaced the empty dark World Briefing backdrop with dramatic full-bleed Nano Banana character art (and ornate celestial arch vistas for the remaining guides until the next Nano Banana quota batch), plus tall full-art collectible Persona Cards in Hero Profile.
 - **Interactive Earth History Relics (`src/engine/earthRelics.js`):** Real-world Earth historical figures and milestones inside lesson panels and Real-World Connections now appear as glowing clickable links & discovery chips across all 60 Moons—tapping opens an ornate **Earth Relic Popup Reward** awarding `+8 ✦ Stardust` & `+10 XP` on first discovery, tracked in **Hero Profile → Badges → Earth History Relics (`X / 60`)**.
