@@ -438,8 +438,17 @@ export function getDialogueBeatsForGrade(card, gradeLevel) {
   return card.introLines.slice(0, 3); // explorer
 }
 
+export const NANO_ART_IDS = new Set([
+  'phy-w1', 'phy-w2', 'phy-w3',
+  'his-w1', 'his-w2', 'his-w3',
+  'alg-w1', 'alg-w2', 'alg-w3',
+  'psy-w1', 'psy-w2', 'psy-w3',
+  'art-w1', 'art-w2'
+]);
+
 /**
- * Renders a distinct, hand-crafted SVG portrait for any of the 20 Persona Cards.
+ * Renders a lush Nano Banana illustrated character portrait (when available)
+ * with a clean glowing frame, falling back seamlessly to our vector SVG portrait.
  */
 export function renderPersonaPortraitSvg(card, size = 56, locked = false) {
   const accent = (card && card.accent) || '#38BDF8';
@@ -456,6 +465,23 @@ export function renderPersonaPortraitSvg(card, size = 56, locked = false) {
         <path d="M16 52 C17 40, 23 37, 32 37 C41 37, 47 40, 48 52" fill="#1E293B" />
         <text x="32" y="30" text-anchor="middle" fill="#64748B" font-family="monospace" font-size="14" font-weight="bold">?</text>
       </svg>
+    `;
+  }
+
+  if (NANO_ART_IDS.has(id)) {
+    const radius = Math.max(10, Math.round(size * 0.24));
+    return `
+      <div class="shrink-0 overflow-hidden relative select-none" style="width:${size}px; height:${size}px; border-radius:${radius}px; border:1.5px solid ${accent}88; box-shadow:0 6px 20px ${accent}30; background:#0F172A;">
+        <img
+          src="./img/personas/${id}.jpg"
+          alt="${escapeHtml(card.name || 'Guide')}"
+          width="${size}"
+          height="${size}"
+          loading="eager"
+          decoding="async"
+          class="w-full h-full object-cover block"
+        />
+      </div>
     `;
   }
 
@@ -542,9 +568,9 @@ export function renderCollectiblePersonaCard(card, unlocked = false) {
   }
 
   return `
-    <div class="p-3.5 rounded-2xl bg-surface border space-y-2.5 shadow-lg" style="border-color:${card.accent}55; background:linear-gradient(145deg, ${card.accent}14, rgba(15,23,42,0.92));">
-      <div class="flex items-start gap-3">
-        ${renderPersonaPortraitSvg(card, 54, false)}
+    <div class="p-3.5 rounded-2xl bg-surface border space-y-2.5 shadow-lg" style="border-color:${card.accent}66; background:linear-gradient(145deg, ${card.accent}18, rgba(15,23,42,0.94)); box-shadow:0 8px 24px rgba(0,0,0,0.32), inset 0 1px 0 rgba(255,255,255,0.08);">
+      <div class="flex items-start gap-3.5">
+        ${renderPersonaPortraitSvg(card, 68, false)}
         <div class="min-w-0 flex-1">
           <div class="flex items-center justify-between gap-1.5 flex-wrap">
             <span class="font-display font-bold text-base text-white leading-tight">${escapeHtml(card.name)}</span>

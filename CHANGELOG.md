@@ -1,5 +1,8 @@
 # Changelog
 
+## 4.5.0 — 2026-12-14
+- **Illustrated Nano Banana Character Portraits (`public/img/personas/`):** Upgraded 14 Collectible Persona Cards across all 5 playable Star Systems (*LYRA*, *VOLT*, *ECHO*, *ORION*, *THALIA*, *KAZIM*, *VEX-9*, *VECTOR*, *PARABOLA*, *MIRAGE*, *MNEMO*, *PRISM*, *SERA*, and *CHROMA*) with rich painterly `384×384` offline character artwork (~708 KB total), framed inside luminous holographic Persona Cards across World Intros, Stage 1 guide chips, Victory drops, and the Hero Profile Collectible Album (remaining 6 cards retain custom SVG portraits until the next artwork batch).
+
 ## 4.4.0 — 2026-12-14
 - **Integrated `HKUDS/Game-Anything` (`game-anything`, MIT):** Added `game-anything` as a project devDependency, authored [`ga.json`](ga.json), and added `npm run ga:doctor`, `npm run ga:verify`, and `npm run ga:serve` scripts.
 - **Game-Anything Playability & Game-Feel Refinements:**
