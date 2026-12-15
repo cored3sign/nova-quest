@@ -5,9 +5,16 @@ import {
   getPersonaForWorld,
   getDialogueBeatsForGrade,
   renderPersonaPortraitSvg,
+  renderWorldStageBackdrop,
   renderCollectiblePersonaCard,
+  NANO_ART_IDS,
   RARITY_STYLES
 } from '../engine/personaCards.js';
+import {
+  linkifyEarthRelicInText,
+  renderEarthRelicChip,
+  openEarthRelicModal
+} from '../engine/earthRelics.js';
 import * as gradeExtensions from '../data/gradeExtensions.js';
 import {
   state,
@@ -200,38 +207,44 @@ function renderStageIntro(container) {
     renderLevelStage();
   }
 
+  const hasFullArt = NANO_ART_IDS.has(persona.id);
+
   container.innerHTML = `
-    <div class="flex-1 flex flex-col justify-between p-5 gap-4 animate-slide-up">
-      <div class="flex items-center justify-between">
-        <span class="px-2.5 py-1 rounded-full font-mono text-[10px] font-bold uppercase tracking-wider border" style="background:${rStyle.bg}; border-color:${rStyle.border}; color:${rStyle.text};">
+    <div class="relative flex-1 flex flex-col justify-between p-5 gap-4 overflow-hidden animate-fade-in">
+      ${renderWorldStageBackdrop(persona)}
+
+      <div class="relative z-10 flex items-center justify-between">
+        <span class="px-2.5 py-1 rounded-full font-mono text-[10px] font-bold uppercase tracking-wider border backdrop-blur-md" style="background:${rStyle.bg}; border-color:${rStyle.border}; color:${rStyle.text};">
           ${escapeHtml(persona.civilization)} · ${escapeHtml(persona.rarity)} Guide
         </span>
-        <button id="introSkipBtn" type="button" class="px-3 py-1 rounded-xl bg-surface border border-white/10 text-xs font-mono text-slate-300 hover:text-white transition">
+        <button id="introSkipBtn" type="button" class="px-3 py-1 rounded-xl bg-night/75 backdrop-blur-md border border-white/15 text-xs font-mono text-slate-200 hover:text-white transition">
           Skip
         </button>
       </div>
 
-      <div class="my-auto flex flex-col items-center text-center space-y-5">
-        <div class="relative p-1.5 rounded-3xl animate-spring" style="background:linear-gradient(135deg, ${persona.accent}55, ${persona.secondary}33); box-shadow: 0 12px 36px ${persona.accent}28;">
-          ${renderPersonaPortraitSvg(persona, 108, false)}
-        </div>
+      <div class="relative z-10 mt-auto flex flex-col items-center text-center space-y-4 pt-12">
+        ${!hasFullArt ? `
+          <div class="relative p-1.5 rounded-3xl animate-spring" style="background:linear-gradient(135deg, ${persona.accent}55, ${persona.secondary}33); box-shadow: 0 12px 36px ${persona.accent}35;">
+            ${renderPersonaPortraitSvg(persona, 118, false)}
+          </div>
+        ` : '<div class="h-24 sm:h-32"></div>'}
 
-        <div class="space-y-1">
-          <h3 class="font-display text-2xl font-bold text-white leading-tight">${escapeHtml(persona.name)}</h3>
-          <p class="font-mono text-xs font-bold" style="color:${persona.accent};">
+        <div class="space-y-0.5">
+          <h3 class="font-display text-3xl font-bold text-white leading-tight drop-shadow">${escapeHtml(persona.name)}</h3>
+          <p class="font-mono text-xs font-bold drop-shadow" style="color:${persona.accent};">
             ${escapeHtml(persona.title)} · ${escapeHtml(lv.worldName || `World ${lv.world}`)}
           </p>
         </div>
 
-        <!-- Game-Style Speech Bubble -->
-        <div id="introSpeechTap" class="relative w-full p-5 rounded-3xl bg-surface border text-left space-y-3 shadow-xl cursor-pointer transition hover:border-skyPop/50" style="border-color:${persona.accent}55;">
+        <!-- Game-Style Speech Bubble Floating Over Full-Bleed Art -->
+        <div id="introSpeechTap" class="relative w-full p-5 rounded-3xl bg-night/85 backdrop-blur-md border text-left space-y-3 shadow-2xl cursor-pointer transition hover:border-skyPop/60" style="border-color:${persona.accent}66;">
           <div class="flex items-center justify-between gap-2">
             <span class="font-mono text-[10px] font-bold uppercase tracking-wider" style="color:${persona.accent};">
               Incoming Transmission
             </span>
             <div class="flex items-center gap-1.5">
               ${beats.map((_, i) => `
-                <span class="h-1.5 rounded-full transition-all ${i === beatIdx ? 'w-5 bg-skyPop' : 'w-1.5 bg-white/20'}"></span>
+                <span class="h-1.5 rounded-full transition-all ${i === beatIdx ? 'w-5 bg-skyPop' : 'w-1.5 bg-white/25'}"></span>
               `).join('')}
             </div>
           </div>
@@ -241,7 +254,7 @@ function renderStageIntro(container) {
         </div>
       </div>
 
-      <button id="introContinueBtn" type="button" class="btn-game btn-cyan w-full py-4 rounded-2xl font-display font-bold text-base flex items-center justify-center gap-2">
+      <button id="introContinueBtn" type="button" class="relative z-10 btn-game btn-cyan w-full py-4 rounded-2xl font-display font-bold text-base flex items-center justify-center gap-2 min-h-[52px]">
         <span>${isLastBeat ? `Start ${escapeHtml(lv.title)}` : 'Tap to Continue'}</span>
         <i data-lucide="arrow-right" class="w-4 h-4"></i>
       </button>
@@ -346,7 +359,12 @@ function renderStageComic(container) {
               ${p.caption ? `<span class="text-slate-300 truncate">${escapeHtml(p.caption)}</span>` : ''}
             </div>
             <h3 class="font-display text-2xl font-bold text-white leading-tight">${escapeHtml(p.title)}</h3>
-            <p class="text-sm text-slate-200 leading-relaxed">${escapeHtml(p.text)}</p>
+            <p class="text-sm text-slate-200 leading-relaxed">${linkifyEarthRelicInText(p.text, mod.id, lv)}</p>
+            ${lv.history && lv.history.who ? `
+              <div class="pt-2">
+                ${renderEarthRelicChip(mod.id, lv)}
+              </div>
+            ` : ''}
           </div>
         </div>
 
@@ -386,7 +404,7 @@ function renderStageComic(container) {
               ${lv.realWorld ? `
                 <div class="p-3 rounded-xl bg-skyPop/10 border border-skyPop/25 text-xs text-sky-100 leading-relaxed">
                   <span class="font-display font-bold text-white block mb-0.5">Real-World Connection</span>
-                  <span>${escapeHtml(lv.realWorld)}</span>
+                  <span>${linkifyEarthRelicInText(lv.realWorld, mod.id, lv)}</span>
                 </div>
               ` : ''}
 
@@ -451,6 +469,16 @@ function renderStageComic(container) {
       renderLevelStage();
     });
   }
+
+  container.querySelectorAll('[data-open-relic]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openEarthRelicModal(mod.id, lv, btn, () => {
+        if (typeof playerHooks.onChromeSync === 'function') playerHooks.onChromeSync();
+        renderStageComic(container);
+      });
+    });
+  });
 
   const deepBtn = container.querySelector('#diveDeeperToggleBtn');
   if (deepBtn) {
@@ -670,6 +698,16 @@ function renderStage3DLab(container) {
       renderLevelStage();
     });
   }
+
+  container.querySelectorAll('[data-open-relic]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openEarthRelicModal(mod.id, lv, btn, () => {
+        if (typeof playerHooks.onChromeSync === 'function') playerHooks.onChromeSync();
+        renderStageComic(container);
+      });
+    });
+  });
 
   const deepBtn = container.querySelector('#diveDeeperToggleBtn');
   if (deepBtn) {
@@ -1302,6 +1340,16 @@ function renderStageVictory(container) {
       renderLevelStage();
     });
   }
+
+  container.querySelectorAll('[data-open-relic]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openEarthRelicModal(mod.id, lv, btn, () => {
+        if (typeof playerHooks.onChromeSync === 'function') playerHooks.onChromeSync();
+        renderStageComic(container);
+      });
+    });
+  });
 
   const deepBtn = container.querySelector('#diveDeeperToggleBtn');
   if (deepBtn) {

@@ -626,6 +626,68 @@ function escapeHtml(str) {
 }
 
 /**
+ * Renders a dramatic full-bleed RPG/Tarot illustrated backdrop underneath the World Briefing UI.
+ * Uses full-bleed Nano Banana character art when available, or a rich ornate cosmic-architecture
+ * SVG scene tailored to the civilization archetype so no screen ever feels empty.
+ */
+export function renderWorldStageBackdrop(card) {
+  const accent = (card && card.accent) || '#38BDF8';
+  const sec = (card && card.secondary) || '#A78BFA';
+  const id = (card && card.id) || 'card';
+
+  if (NANO_ART_IDS.has(id)) {
+    return `
+      <div class="pointer-events-none absolute inset-0 overflow-hidden select-none" aria-hidden="true">
+        <img
+          src="./img/personas/${id}.jpg"
+          alt=""
+          class="w-full h-full object-cover object-top scale-105 opacity-90"
+        />
+        <div class="absolute inset-0" style="background:linear-gradient(180deg, rgba(6,9,19,0.45) 0%, rgba(6,9,19,0.18) 28%, rgba(6,9,19,0.68) 60%, rgba(6,9,19,0.97) 88%);"></div>
+        <div class="absolute inset-0" style="box-shadow: inset 0 0 80px ${accent}33;"></div>
+      </div>
+    `;
+  }
+
+  // Rich full-bleed ornate cosmic stained-glass / civilization vista for remaining guides
+  const uid = `bg_${id.replace(/[^a-zA-Z0-9]/g, '')}`;
+  return `
+    <div class="pointer-events-none absolute inset-0 overflow-hidden select-none" aria-hidden="true">
+      <svg viewBox="0 0 400 680" preserveAspectRatio="xMidYMid slice" class="w-full h-full block">
+        <defs>
+          <radialGradient id="${uid}_sky" cx="50%" cy="30%" r="72%">
+            <stop offset="0%" stop-color="${accent}" stop-opacity="0.38" />
+            <stop offset="48%" stop-color="${sec}" stop-opacity="0.18" />
+            <stop offset="100%" stop-color="#060913" stop-opacity="1" />
+          </radialGradient>
+          <radialGradient id="${uid}_sun" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#FEF3C7" stop-opacity="0.85" />
+            <stop offset="45%" stop-color="${accent}" stop-opacity="0.35" />
+            <stop offset="100%" stop-color="${accent}" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        <rect width="400" height="680" fill="url(#${uid}_sky)" />
+        <!-- Ornate celestial arch & compass halo -->
+        <circle cx="200" cy="215" r="145" fill="url(#${uid}_sun)" />
+        <circle cx="200" cy="215" r="118" fill="none" stroke="${accent}" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="6 4" />
+        <circle cx="200" cy="215" r="148" fill="none" stroke="${sec}" stroke-opacity="0.25" stroke-width="1.2" />
+        <path d="M40 680 L40 220 C40 110, 110 50, 200 50 C290 50, 360 110, 360 220 L360 680" fill="none" stroke="${accent}" stroke-opacity="0.28" stroke-width="2" />
+        <path d="M62 680 L62 225 C62 128, 122 76, 200 76 C278 76, 338 128, 338 225 L338 680" fill="none" stroke="${sec}" stroke-opacity="0.18" stroke-width="1.2" />
+        <!-- Perspective cosmic grid / constellation rays -->
+        <line x1="200" y1="60" x2="200" y2="370" stroke="${accent}" stroke-opacity="0.16" stroke-width="1" />
+        <line x1="60" y1="215" x2="340" y2="215" stroke="${accent}" stroke-opacity="0.16" stroke-width="1" />
+        <circle cx="92" cy="118" r="2.2" fill="#FEF3C7" opacity="0.8" />
+        <circle cx="310" cy="132" r="2.5" fill="#7DD3FC" opacity="0.75" />
+        <circle cx="135" cy="92" r="1.8" fill="#E9D5FF" opacity="0.7" />
+        <circle cx="278" cy="96" r="1.8" fill="#FDE68A" opacity="0.7" />
+        <path d="M0 440 Q100 390, 200 420 T400 400 L400 680 L0 680 Z" fill="#060913" fill-opacity="0.88" />
+      </svg>
+      <div class="absolute inset-0" style="background:linear-gradient(180deg, rgba(6,9,19,0.22) 0%, rgba(6,9,19,0.12) 35%, rgba(6,9,19,0.88) 76%, rgba(6,9,19,0.98) 100%);"></div>
+    </div>
+  `;
+}
+
+/**
  * Renders a collectible Persona trading card (either unlocked or mysterious silhouette).
  */
 export function renderCollectiblePersonaCard(card, unlocked = false) {
@@ -640,6 +702,34 @@ export function renderCollectiblePersonaCard(card, unlocked = false) {
             <span class="px-1.5 py-0.5 rounded font-mono text-[9px] font-bold bg-surface text-slate-400">${escapeHtml(card.rarity)}</span>
           </div>
           <p class="text-[11px] text-slate-400 mt-0.5">Visit World ${card.world} to collect this character card.</p>
+        </div>
+      </div>
+    `;
+  }
+
+  const hasArt = NANO_ART_IDS.has(card.id);
+  if (hasArt) {
+    return `
+      <div class="rounded-2xl bg-surface border overflow-hidden shadow-xl" style="border-color:${card.accent}66; box-shadow:0 10px 28px rgba(0,0,0,0.42), inset 0 1px 0 rgba(255,255,255,0.12);">
+        <div class="relative h-32 w-full overflow-hidden">
+          <img
+            src="./img/personas/${card.id}.jpg"
+            alt="${escapeHtml(card.name)}"
+            loading="lazy"
+            decoding="async"
+            class="w-full h-full object-cover object-top"
+          />
+          <div class="absolute inset-0" style="background:linear-gradient(180deg, rgba(6,9,19,0.15) 0%, rgba(15,23,42,0.92) 100%);"></div>
+          <span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full font-mono text-[9px] font-bold uppercase tracking-wider border backdrop-blur-sm" style="background:${rStyle.bg}; border-color:${rStyle.border}; color:${rStyle.text};">
+            ${escapeHtml(card.rarity)}
+          </span>
+          <div class="absolute bottom-2 left-3 right-3">
+            <span class="font-display font-bold text-lg text-white leading-tight block">${escapeHtml(card.name)}</span>
+            <span class="font-mono text-[10px] font-bold block" style="color:${card.accent};">${escapeHtml(card.title)} · ${escapeHtml(card.civilization)}</span>
+          </div>
+        </div>
+        <div class="px-3.5 py-2.5 bg-night/75 border-t border-white/10">
+          <p class="text-[11px] text-slate-200 leading-snug">${escapeHtml(card.earthFact)}</p>
         </div>
       </div>
     `;

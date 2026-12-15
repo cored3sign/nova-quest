@@ -89,6 +89,7 @@ function createDefaultState() {
     unlockedPersonas: [],
     seenWorldIntros: [],
     deepDivesClaimed: [],
+    discoveredRelics: [],
     stats: {
       timeMachineReads: 0,
       perfectStreak: 0,
@@ -319,6 +320,9 @@ export function loadState() {
           : [];
         state.deepDivesClaimed = Array.isArray(parsed.deepDivesClaimed)
           ? Array.from(new Set(parsed.deepDivesClaimed.map((s) => String(s)).filter(Boolean))).slice(0, 120)
+          : [];
+        state.discoveredRelics = Array.isArray(parsed.discoveredRelics)
+          ? Array.from(new Set(parsed.discoveredRelics.map((s) => String(s)).filter(Boolean))).slice(0, 120)
           : [];
         state.stats = {
           ...defaults.stats,
@@ -1356,4 +1360,26 @@ export function recordRecentRun(moduleId, entry) {
 export function getRecentRuns(moduleId = state.activeModuleId) {
   const mState = getModuleState(moduleId);
   return Array.isArray(mState.recentRuns) ? mState.recentRuns : [];
+}
+
+export function isRelicDiscovered(relicId) {
+  return Array.isArray(state.discoveredRelics) && state.discoveredRelics.includes(String(relicId));
+}
+
+export function claimEarthRelic(relicId) {
+  const id = String(relicId || '');
+  if (!id) return { newlyFound: false, stardustGain: 0, xpGain: 0 };
+  if (!Array.isArray(state.discoveredRelics)) {
+    state.discoveredRelics = [];
+  }
+  if (state.discoveredRelics.includes(id)) {
+    return { newlyFound: false, stardustGain: 0, xpGain: 0 };
+  }
+  state.discoveredRelics.push(id);
+  const stardustGain = 8;
+  const xpGain = 10;
+  state.stardust = (Number(state.stardust) || 0) + stardustGain;
+  state.xp = (Number(state.xp) || 0) + xpGain;
+  saveState();
+  return { newlyFound: true, stardustGain, xpGain };
 }

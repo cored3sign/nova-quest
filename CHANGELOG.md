@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.7.0 — 2026-12-14
+- **Full-Bleed Illustrated RPG World Briefings & Full-Art Trading Cards (`src/engine/personaCards.js`):** Replaced the empty dark World Briefing backdrop with dramatic full-bleed Nano Banana character art (and ornate celestial arch vistas for the remaining guides until the next Nano Banana quota batch), plus tall full-art collectible Persona Cards in Hero Profile.
+- **Interactive Earth History Relics (`src/engine/earthRelics.js`):** Real-world Earth historical figures and milestones inside lesson panels and Real-World Connections now appear as glowing clickable links & discovery chips across all 60 Moons—tapping opens an ornate **Earth Relic Popup Reward** awarding `+8 ✦ Stardust` & `+10 XP` on first discovery, tracked in **Hero Profile → Badges → Earth History Relics (`X / 60`)**.
+
 ## 4.6.0 — 2026-12-14
 - **Launched 6th Playable 3D Star System — Computer Science & Logic (`CIPHER`):** Expanding Nova Quest to **6 Playable Star Systems (60 Interactive 3D Labs & Scenes, 180 Vector SVG Comics, 240 Check-In Questions + 60 Scholar Extensions, 24 Collectible Persona Cards)** alongside **24 Uncharted Deep Space Frontiers**:
   - **Layer 1 · Silicon & Low-Level Foundations:** Binary & Logic Gates (4-bit circuit board + XOR gate) and Assembly & The CPU Cycle (3D registers `R0`/`R1`/`ACC` + Fetch-Decode-Execute).

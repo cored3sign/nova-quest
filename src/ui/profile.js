@@ -16,9 +16,11 @@ import {
   isLevelUnlocked,
   isProbeDecoded,
   isPersonaUnlocked,
+  isRelicDiscovered,
   getUnlockedBadges,
   getWorldProgress
 } from '../engine/state.js';
+import { getRelicId } from '../engine/earthRelics.js';
 import { SFX } from '../engine/sfx.js';
 import { renderOutpostStore } from './outpostStore.js';
 import { refreshIcons } from './icons.js';
@@ -133,6 +135,9 @@ export function renderProfileTab(container, actions = {}) {
     const unlockedSecretIds = Array.isArray(state.secretsUnlocked) ? state.secretsUnlocked : [];
     const totalUnlockedPersonas = PERSONA_CARDS.filter((c) => isPersonaUnlocked(c.id)).length;
     const modPersonas = getPersonasByModule(mod.id);
+    const totalRelicsFound = Array.isArray(state.discoveredRelics) ? state.discoveredRelics.length : 0;
+    const totalRelicsPossible = MODULE_CATALOG.length * 10;
+    const modRelics = (mod.levels || []).filter((lv) => lv && lv.history && lv.history.who);
 
     subBody.innerHTML = `
       <div class="space-y-5">
@@ -142,10 +147,37 @@ export function renderProfileTab(container, actions = {}) {
             <span class="font-mono text-xs text-skyPop font-bold tabular-nums">${totalUnlockedPersonas} / ${PERSONA_CARDS.length}</span>
           </div>
           <p class="text-xs text-slate-300 leading-relaxed">
-            Meet guides across all 5 Star Systems to collect their character cards—each new card awards <strong class="text-goldStar">+15 ✦ Stardust</strong>! Showing <strong>${escapeHtml(mod.name)}</strong>:
+            Meet guides across all ${MODULE_CATALOG.length} Star Systems to collect their character cards—each new card awards <strong class="text-goldStar">+15 ✦ Stardust</strong>! Showing <strong>${escapeHtml(mod.name)}</strong>:
           </p>
           <div class="space-y-2.5">
             ${modPersonas.map((card) => renderCollectiblePersonaCard(card, isPersonaUnlocked(card.id))).join('')}
+          </div>
+        </section>
+
+        <section class="space-y-2.5 pt-2 border-t border-white/10">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display font-bold text-base text-white">Earth History Relics</h3>
+            <span class="font-mono text-xs text-goldStar font-bold tabular-nums">${totalRelicsFound} / ${totalRelicsPossible}</span>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Tap glowing golden historical links while reading lessons to uncover real Earth breakthroughs (<strong class="text-goldStar">+8 ✦</strong> each)!
+          </p>
+          <div class="grid grid-cols-2 gap-2">
+            ${modRelics.map((lv) => {
+              const found = isRelicDiscovered(getRelicId(mod.id, lv.id));
+              return `
+                <div class="p-2.5 rounded-xl border text-left ${
+                  found ? 'bg-surface border-goldStar/40' : 'bg-night/60 border-dashed border-white/10 opacity-70'
+                }">
+                  <p class="font-mono text-[9px] font-bold ${found ? 'text-goldStar' : 'text-slate-500'} truncate">
+                    ${found ? escapeHtml(lv.history.era) : `Moon ${lv.id} · Unfound`}
+                  </p>
+                  <p class="font-display font-bold text-xs ${found ? 'text-white' : 'text-slate-400'} truncate mt-0.5">
+                    ${found ? escapeHtml(lv.history.who) : 'Hidden Earth Relic'}
+                  </p>
+                </div>
+              `;
+            }).join('')}
           </div>
         </section>
 
