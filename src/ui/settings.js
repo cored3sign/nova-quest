@@ -11,6 +11,7 @@ import {
 } from '../engine/state.js';
 import { PlatformBridge } from '../engine/platformBridge.js';
 import { resetRendererProbe } from '../engine/renderer3d.js';
+import { applyMotionPreference } from '../engine/gameFeel.js';
 import { SFX } from '../engine/sfx.js';
 import { refreshIcons } from './icons.js';
 import { showToast } from './toast.js';
@@ -206,6 +207,19 @@ function renderSettingsCard() {
         <span class="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold shrink-0 ${
           state.forceSafe3D ? 'bg-amber-400/20 text-amber-300' : 'bg-slate-700 text-slate-300'
         }">${state.forceSafe3D ? 'ON' : 'OFF'}</span>
+      </button>
+
+      <button id="setReduceMotionBtn" type="button" aria-pressed="${state.reduceMotion ? 'true' : 'false'}" class="w-full p-3.5 rounded-2xl bg-night border border-white/10 flex items-center justify-between gap-3 text-left hover:border-white/20 transition">
+        <div class="flex items-center gap-3 min-w-0">
+          <i data-lucide="eye" class="w-4 h-4 ${state.reduceMotion ? 'text-skyPop' : 'text-slate-400'} shrink-0"></i>
+          <div class="min-w-0">
+            <span class="font-medium text-white block">Reduce Motion</span>
+            <span class="text-[11px] text-slate-300 block">Calm bursts, drift, and warp transitions</span>
+          </div>
+        </div>
+        <span class="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold shrink-0 ${
+          state.reduceMotion ? 'bg-skyPop/20 text-skyPop' : 'bg-slate-700 text-slate-300'
+        }">${state.reduceMotion ? 'ON' : 'OFF'}</span>
       </button>
 
       <button id="setSandboxBtn" type="button" aria-pressed="${state.sandboxAll ? 'true' : 'false'}" class="w-full p-3.5 rounded-2xl bg-night border border-white/10 flex items-center justify-between gap-3 text-left hover:border-white/20 transition">
@@ -425,6 +439,19 @@ function renderSettingsCard() {
       } else {
         showToast('Hardware WebGL 3D restored', 'info');
       }
+      renderSettingsCard();
+      if (typeof settingsHooks.onStateChange === 'function') settingsHooks.onStateChange();
+    });
+  }
+
+  const reduceMotionBtn = card.querySelector('#setReduceMotionBtn');
+  if (reduceMotionBtn) {
+    reduceMotionBtn.addEventListener('click', () => {
+      SFX.tap();
+      state.reduceMotion = !state.reduceMotion;
+      applyMotionPreference();
+      saveState();
+      showToast(state.reduceMotion ? 'Reduce Motion enabled' : 'Full motion restored', 'info');
       renderSettingsCard();
       if (typeof settingsHooks.onStateChange === 'function') settingsHooks.onStateChange();
     });

@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "game": "nova-quest",
+  "gameVersion": "4.8.0",
+  "at": "2026-12-16T00:19:13.405Z",
+  "scope": "subset",
+  "status": "NOT_RUN",
+  "suites": {
+    "feel": {
+      "status": "NOT_RUN",
+      "summary": "Browser failed to start (chromium). Install with `npx playwright install chromium` and rerun. browserType.launch: Executable doesn't exist at /Users/x/Library/Caches/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-mac-x64/chrome-headless-shell",
+      "details": {
+        "engine": "chromium",
+        "reason": "not_installed"
+      }
+    },
+    "anim": {
+      "status": "NOT_RUN",
+      "summary": "Browser failed to start (chromium). Install with `npx playwright install chromium` and rerun. browserType.launch: Executable doesn't exist at /Users/x/Library/Caches/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-mac-x64/chrome-headless-shell",
+      "details": {
+        "engine": "chromium",
+        "reason": "not_installed"
+      }
+    }
+  },
+  "profile": "default",
+  "buildDigest": "sha256:2069fdf2d97614cb439b770bd6104e26de91399a4c25e2331a6d8a8b98aaecdd",
+  "runtimeDigest": "016534a472e420f3bb1d34c93e58b306d817035ee362d1b5bc04a0539f2cc826",
+  "evidenceSet": {
+    "id": "browser",
+    "version": 3,
+    "buildDigest": "sha256:2069fdf2d97614cb439b770bd6104e26de91399a4c25e2331a6d8a8b98aaecdd"
+  },
+  "reportFile": "qa/subsets/feel-anim/verification.json",
+  "savedFullReport": null
+}

@@ -9,6 +9,7 @@ import {
 } from '../engine/state.js';
 import { PlatformBridge } from '../engine/platformBridge.js';
 import { SFX } from '../engine/sfx.js';
+import { spawnFloatingReward, burstAt } from '../engine/gameFeel.js';
 import { refreshIcons } from './icons.js';
 import { showToast } from './toast.js';
 
@@ -198,7 +199,7 @@ function renderSparkView() {
             </div>
             <div class="p-3.5 rounded-2xl bg-surface border border-white/10">
               <p class="text-[11px] text-slate-300">Stardust</p>
-              <p class="font-mono text-lg font-bold text-violetPop tabular-nums mt-0.5 inline-flex items-center gap-1">
+              <p class="font-mono text-lg font-bold text-violetPop tabular-nums mt-0.5 inline-flex items-center gap-1" id="sparkDustSummary">
                 <i data-lucide="gem" class="w-3.5 h-3.5"></i>
                 <span>+${result.stardustGain}</span>
               </p>
@@ -229,6 +230,11 @@ function renderSparkView() {
     `;
 
     refreshIcons(overlay);
+    const dustEl = overlay.querySelector('#sparkDustSummary');
+    if (result.stardustGain > 0 && dustEl) {
+      burstAt(dustEl, { count: 16, distance: 66, colors: ['#FDE68A', '#34D399', '#A78BFA'] });
+      spawnFloatingReward(`+${result.stardustGain} ✦ SPARK`, { anchorEl: dustEl, color: '#FDE68A' });
+    }
     const done = () => {
       SFX.tap();
       closeDailySpark();

@@ -1,5 +1,17 @@
 # Changelog
 
+## 4.9.0 — 2026-12-15
+- **Complete 9-Point Game-Feel & Motion Overhaul (guided by `HKUDS/Game-Anything`):**
+  1. **Shared 3D Lab-Complete Celebration (`celebrateLabComplete`):** Expanding emerald ring, radial sparkle burst, and subtle canvas push across all **60 interactive 3D labs** while keeping HUD controls rock-steady.
+  2. **Rolling Counters & Delta Chips (`tweenNumber`, `spawnFloatingReward`):** Header Stardust and Victory XP/Stardust roll smoothly over 480–580 ms with immediate signed delta chips (`+8 ✦`, `-40 ✦`), plus floating bursts in Outpost Store, Daily Spark, Baseline Calibration, and Probe Decodes.
+  3. **Holographic Persona Card Reveal (`openPersonaRevealModal`):** Full-art trading-card reveal modal with rarity-tiered sparkle bursts and shimmering holo sweeps (continuous shimmer on Mythic cards).
+  4. **Living World Briefings:** Slow Ken Burns drift on full-bleed Nano Banana character art, gentle breathing title bob, and interactive tap-to-finish typewriter speech bubbles.
+  5. **Stage Crossfades & Staggered Entrances:** Smooth ease-in stage transitions (`stage-out`) plus staggered entrances for Quest Map nodes, Outpost Store items, and Quiz options.
+  6. **Starfield Warp Transition (`playWarpTransition`):** Full-screen hyperspace starfield streak synchronized with `SFX.warp()` when warping between Star Systems.
+  7. **Quest Map Rocket Marker:** Bobbing `"HERE"` Explorer Rocket marker orbiting the active playable Moon node plus a celebratory burst on newly unlocked Moons.
+  8. **Quiz Answer Polish:** Instant pointer-down press state, popping `.check-pop` checkmark on correct answers, and dimmed unselected wrong options.
+  9. **In-App Reduce Motion Setting:** Independent **Reduce Motion** toggle in Settings (persisted locally alongside OS `prefers-reduced-motion`) that calms all bursts, drift, and warp streaks while keeping every cue clear.
+
 ## 4.8.0 — 2026-12-15
 - **Complete 24 / 24 Full-Bleed Nano Banana Artwork Roster:** Completed the final 10 painterly 3:4 RPG character illustrations (*ASTRID*, *NOVA-VII*, *QUANTA*, *AURA*, *PERSPECTA*, *HARMONY*, *BIT*, *SYNTAX*, *LEDGER-X*, and *TENSOR*). Every single World Briefing and Collectible Persona Card across all **6 Playable Star Systems** (`KINETIC`, `CHRONOS`, `EQUINOX`, `SYNAPSE`, `ATELIER`, `CIPHER`) now showcases full-bleed Nano Banana character art (~1.3 MB total, 100% offline).
 

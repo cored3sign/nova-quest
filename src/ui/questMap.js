@@ -12,6 +12,7 @@ import {
   useTimeWarpOnLevel
 } from '../engine/state.js';
 import { SFX } from '../engine/sfx.js';
+import { staggerIn, burstAt } from '../engine/gameFeel.js';
 import { refreshIcons } from './icons.js';
 import { showToast } from './toast.js';
 
@@ -457,7 +458,13 @@ export function renderQuestMap(container, actions = {}) {
     }
 
     nodesHtml += `
-      <div class="relative z-10 flex flex-col items-center" style="transform: translateX(${offsetX}px);">
+      <div class="relative z-10 flex flex-col items-center" data-map-node-wrap style="transform: translateX(${offsetX}px);">
+        ${isCurrent ? `
+          <div class="mb-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-skyPop/20 border border-skyPop/50 text-skyPop text-[10px] font-mono font-bold quest-marker-bob" aria-hidden="true">
+            <i data-lucide="rocket" class="w-3 h-3"></i>
+            <span>HERE</span>
+          </div>
+        ` : ''}
         <div class="flex items-center gap-1 mb-1.5 ${unlocked ? '' : 'opacity-30'}">
           ${[1, 2, 3].map((s) => `
             <i data-lucide="star" class="w-4 h-4 ${s === 2 ? '-translate-y-1' : ''} ${stars >= s ? 'text-goldStar fill-goldStar' : 'text-slate-600'}"></i>
@@ -504,8 +511,16 @@ export function renderQuestMap(container, actions = {}) {
     </div>
   `;
 
+  const justUnlockedId = modState.justUnlockedLevel;
   modState.justUnlockedLevel = null;
   refreshIcons(container);
+  staggerIn(container, '[data-map-node-wrap]', { step: 38, max: 10, distance: 12 });
+  if (justUnlockedId) {
+    const newNode = container.querySelector(`#map-node-${justUnlockedId}`);
+    if (newNode) {
+      burstAt(newNode, { count: 18, distance: 72, colors: ['#38BDF8', '#34D399', '#FDE68A'] });
+    }
+  }
 
   const switchBtn = container.querySelector('#mapSwitchSystemBtn');
   if (switchBtn) {

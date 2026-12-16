@@ -1,6 +1,6 @@
 {
   "name": "nova-quest",
-  "version": "4.8.0",
+  "version": "4.9.0",
   "private": true,
   "type": "module",
   "description": "Nova Quest — Your Out-of-this-World Learning Tutor. A free, offline-first 3D gamified learning galaxy for macOS and Android.",

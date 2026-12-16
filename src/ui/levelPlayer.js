@@ -7,6 +7,7 @@ import {
   renderPersonaPortraitSvg,
   renderWorldStageBackdrop,
   renderCollectiblePersonaCard,
+  openPersonaRevealModal,
   NANO_ART_IDS,
   RARITY_STYLES
 } from '../engine/personaCards.js';
@@ -47,7 +48,15 @@ function getExplorerScaffoldSafe(moduleId, levelId) {
 import { isWebGLAvailable } from '../engine/renderer3d.js';
 import { PlatformBridge } from '../engine/platformBridge.js';
 import { SFX } from '../engine/sfx.js';
-import { spawnFloatingReward } from '../engine/gameFeel.js';
+import {
+  spawnFloatingReward,
+  celebrateLabComplete,
+  tweenNumber,
+  burstAt,
+  staggerIn,
+  typewriter,
+  prefersReducedMotion
+} from '../engine/gameFeel.js';
 import { openNovaHintDrawer, closeNovaHintDrawer } from './novaChat.js';
 import { refreshIcons } from './icons.js';
 import { showToast } from './toast.js';
@@ -146,6 +155,8 @@ function markLabMissionComplete(badgeText) {
   run.labComplete = true;
   SFX.star(0);
   showToast(badgeText || 'Star 1 Earned! 3D Mission Complete!', 'success');
+  const stageBox = document.getElementById('stage3DCanvas') && document.getElementById('stage3DCanvas').parentElement;
+  celebrateLabComplete(stageBox, document.getElementById('stage3DCanvas'));
   spawnFloatingReward('★ 3D MISSION COMPLETE!', {
     anchorEl: document.getElementById('labMissionCard'),
     color: '#34D399'
@@ -193,16 +204,22 @@ function renderStageIntro(container) {
   const rStyle = RARITY_STYLES[persona.rarity] || RARITY_STYLES.Common;
   const introKey = `${mod.id}-w${lv.world}`;
 
+  let activeTw = null;
+
   function finishIntro() {
+    if (activeTw) activeTw.cancel();
     markWorldIntroSeen(introKey);
     const unlockRes = unlockPersonaCard(persona.id, 15);
     if (unlockRes.newlyUnlocked) {
       SFX.unlock();
-      showToast(`Persona Card Collected: ${persona.name} (+${unlockRes.stardustGain} ✦)!`, 'unlock');
       if (typeof playerHooks.onChromeSync === 'function') playerHooks.onChromeSync();
-    } else {
-      SFX.tap();
+      openPersonaRevealModal(persona, unlockRes.stardustGain, () => {
+        run.stage = 1;
+        renderLevelStage();
+      });
+      return;
     }
+    SFX.tap();
     run.stage = 1;
     renderLevelStage();
   }
@@ -229,7 +246,7 @@ function renderStageIntro(container) {
           </div>
         ` : '<div class="h-24 sm:h-32"></div>'}
 
-        <div class="space-y-0.5">
+        <div class="space-y-0.5 anim-breathe">
           <h3 class="font-display text-3xl font-bold text-white leading-tight drop-shadow">${escapeHtml(persona.name)}</h3>
           <p class="font-mono text-xs font-bold drop-shadow" style="color:${persona.accent};">
             ${escapeHtml(persona.title)} · ${escapeHtml(lv.worldName || `World ${lv.world}`)}
@@ -237,7 +254,7 @@ function renderStageIntro(container) {
         </div>
 
         <!-- Game-Style Speech Bubble Floating Over Full-Bleed Art -->
-        <div id="introSpeechTap" class="relative w-full p-5 rounded-3xl bg-night/85 backdrop-blur-md border text-left space-y-3 shadow-2xl cursor-pointer transition hover:border-skyPop/60" style="border-color:${persona.accent}66;">
+        <div id="introSpeechTap" class="relative w-full p-5 rounded-3xl bg-night/85 backdrop-blur-md border text-left space-y-3 shadow-2xl cursor-pointer transition hover:border-skyPop/60 animate-slide-up" style="border-color:${persona.accent}66;">
           <div class="flex items-center justify-between gap-2">
             <span class="font-mono text-[10px] font-bold uppercase tracking-wider" style="color:${persona.accent};">
               Incoming Transmission
@@ -248,8 +265,8 @@ function renderStageIntro(container) {
               `).join('')}
             </div>
           </div>
-          <p class="font-display text-lg font-semibold text-white leading-snug">
-            &ldquo;${escapeHtml(beats[beatIdx])}&rdquo;
+          <p class="font-display text-lg font-semibold text-white leading-snug min-h-[3.2rem]">
+            &ldquo;<span id="introSpeechText"></span>&rdquo;
           </p>
         </div>
       </div>
@@ -263,7 +280,14 @@ function renderStageIntro(container) {
 
   refreshIcons(container);
 
+  const speechTextEl = container.querySelector('#introSpeechText');
+  activeTw = typewriter(speechTextEl, beats[beatIdx], { cps: 58 });
+
   const advance = () => {
+    if (activeTw && !activeTw.isDone()) {
+      activeTw.finish();
+      return;
+    }
     if (!isLastBeat) {
       SFX.panelFlip();
       run.introIdx = beatIdx + 1;
@@ -945,6 +969,7 @@ function renderStageQuiz(container) {
   `;
 
   refreshIcons(container);
+  staggerIn(container, '[data-quiz-opt]', { step: 50, distance: 12 });
 
   const skipScholarBtn = container.querySelector('#quizSkipScholarBtn');
   if (skipScholarBtn) {
@@ -1009,7 +1034,16 @@ function renderStageQuiz(container) {
         if (beaconBtn) beaconBtn.classList.add('hidden');
         const skipWrap = container.querySelector('#quizSkipScholarWrap');
         if (skipWrap) skipWrap.classList.add('hidden');
-        btn.className = 'btn-game btn-mint w-full text-left px-4 py-3.5 rounded-2xl text-sm font-bold';
+        container.querySelectorAll('[data-quiz-opt]').forEach((other) => {
+          if (other !== btn) {
+            other.disabled = true;
+            other.classList.add('opacity-45');
+          }
+        });
+        btn.className = 'btn-game btn-mint w-full text-left px-4 py-3.5 rounded-2xl text-sm font-bold flex items-center justify-between gap-2';
+        btn.innerHTML = `<span>${escapeHtml(q.opts[idx])}</span><i data-lucide="check-circle-2" class="w-5 h-5 shrink-0 check-pop"></i>`;
+        refreshIcons(btn);
+        burstAt(btn, { count: 12, distance: 56, colors: ['#34D399', '#FDE68A', '#38BDF8'] });
         fb.className =
           'p-3.5 rounded-2xl text-xs leading-relaxed bg-mintPop/15 border border-mintPop/40 text-emerald-100 flex items-start gap-2 animate-spring';
         const leadIn = isScholarQ && run.scholarAced
@@ -1215,11 +1249,11 @@ function renderStageVictory(container) {
         <div class="space-y-2">
           <div class="flex items-center justify-center gap-2 flex-wrap">
             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-mintPop/15 border border-mintPop/35 font-mono text-xs font-bold text-mintPop tabular-nums">
-              <span>+${totalXpGain} XP</span>
+              <span id="victoryXpNum">+${totalXpGain} XP</span>
             </span>
             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-violetPop/20 border border-violetPop/40 font-mono text-xs font-bold text-violet-200 tabular-nums">
               <i data-lucide="gem" class="w-3.5 h-3.5 text-violetPop"></i>
-              <span>+${totalStardustGain} Stardust</span>
+              <span id="victoryDustNum">+${totalStardustGain} Stardust</span>
             </span>
           </div>
           <h2 class="font-display text-3xl font-bold text-white">
@@ -1373,6 +1407,18 @@ function renderStageVictory(container) {
   }
   if (typeof playerHooks.onChromeSync === 'function') playerHooks.onChromeSync();
 
+  const vXpEl = container.querySelector('#victoryXpNum');
+  const vDustEl = container.querySelector('#victoryDustNum');
+  if (vXpEl) tweenNumber(vXpEl, totalXpGain, { from: 0, duration: 540, format: (n) => `+${n} XP` });
+  if (vDustEl) tweenNumber(vDustEl, totalStardustGain, { from: 0, duration: 580, format: (n) => `+${n} Stardust` });
+  if (earned >= 2) {
+    burstAt(container.querySelector('.victory-burst-ring'), {
+      count: earned === 3 ? 28 : 16,
+      distance: 100,
+      colors: ['#FDE68A', '#38BDF8', '#34D399', '#F472B6']
+    });
+  }
+
   const contBtn = container.querySelector('#victoryContinueBtn');
   if (contBtn) {
     contBtn.addEventListener('click', () => {
@@ -1410,28 +1456,43 @@ function renderLevelStage() {
   syncNovaHeaderButton();
 
   if (!body) return;
-  body.scrollTop = 0;
 
-  if (run.stage === 0) {
-    if (stageEl) stageEl.textContent = 'World Briefing';
-    if (barEl) barEl.style.width = '12%';
-    renderStageIntro(body);
-  } else if (run.stage === 1) {
-    if (stageEl) stageEl.textContent = '1 / 3 · See It';
-    if (barEl) barEl.style.width = '33%';
-    renderStageComic(body);
-  } else if (run.stage === 2) {
-    if (stageEl) stageEl.textContent = `2 / 3 · ${mod.stage2Title}`;
-    if (barEl) barEl.style.width = '66%';
-    renderStage3DLab(body);
-  } else if (run.stage === 3) {
-    if (stageEl) stageEl.textContent = '3 / 3 · Nail It';
-    if (barEl) barEl.style.width = '90%';
-    renderStageQuiz(body);
+  const swapNow = () => {
+    if (!run) return;
+    body.scrollTop = 0;
+    if (run.stage === 0) {
+      if (stageEl) stageEl.textContent = 'World Briefing';
+      if (barEl) barEl.style.width = '12%';
+      renderStageIntro(body);
+    } else if (run.stage === 1) {
+      if (stageEl) stageEl.textContent = '1 / 3 · See It';
+      if (barEl) barEl.style.width = '33%';
+      renderStageComic(body);
+    } else if (run.stage === 2) {
+      if (stageEl) stageEl.textContent = `2 / 3 · ${mod.stage2Title}`;
+      if (barEl) barEl.style.width = '66%';
+      renderStage3DLab(body);
+    } else if (run.stage === 3) {
+      if (stageEl) stageEl.textContent = '3 / 3 · Nail It';
+      if (barEl) barEl.style.width = '90%';
+      renderStageQuiz(body);
+    } else {
+      if (stageEl) stageEl.textContent = 'Complete';
+      if (barEl) barEl.style.width = '100%';
+      renderStageVictory(body);
+    }
+  };
+
+  const hasContent = body.childElementCount > 0;
+  if (hasContent && !prefersReducedMotion()) {
+    body.classList.add('stage-out');
+    window.setTimeout(() => {
+      swapNow();
+      window.requestAnimationFrame(() => body.classList.remove('stage-out'));
+    }, 115);
   } else {
-    if (stageEl) stageEl.textContent = 'Complete';
-    if (barEl) barEl.style.width = '100%';
-    renderStageVictory(body);
+    body.classList.remove('stage-out');
+    swapNow();
   }
 }
 

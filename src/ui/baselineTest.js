@@ -1,6 +1,7 @@
 import { getActiveModule } from '../modules/registry.js';
 import { recordBaselineResult } from '../engine/state.js';
 import { SFX } from '../engine/sfx.js';
+import { spawnFloatingReward, burstAt } from '../engine/gameFeel.js';
 import { refreshIcons } from './icons.js';
 import { showToast } from './toast.js';
 
@@ -91,7 +92,7 @@ function renderBaselineSummary(overlay) {
             You answered <strong class="text-white tabular-nums">${result.score} / ${result.total}</strong> diagnostic checks. Every world is mapped to your exact starting edge.
           </p>
           ${stardustGain > 0 ? `
-            <div class="flex items-center justify-center gap-2 flex-wrap">
+            <div class="flex items-center justify-center gap-2 flex-wrap" id="baselineRewardChip">
               <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-violetPop/20 border border-violetPop/35 text-violet-200 font-mono text-xs font-bold tabular-nums">
                 <i data-lucide="gem" class="w-3.5 h-3.5 text-violetPop"></i>
                 <span>+${stardustGain} Stardust Awarded</span>
@@ -160,6 +161,11 @@ function renderBaselineSummary(overlay) {
   `;
 
   refreshIcons(overlay);
+  const rewardEl = overlay.querySelector('#baselineRewardChip');
+  if (stardustGain > 0 && rewardEl) {
+    burstAt(rewardEl, { count: 18, distance: 72, colors: ['#A78BFA', '#38BDF8', '#FDE68A'] });
+    spawnFloatingReward(`+${stardustGain} ✦ CHARTED`, { anchorEl: rewardEl, color: '#FDE68A' });
+  }
 
   const finish = () => {
     SFX.tap();

@@ -1,6 +1,7 @@
 import { STORE_ITEMS } from '../engine/storeCatalog.js';
 import { state, purchaseStoreItem, equipStoreItem } from '../engine/state.js';
 import { SFX } from '../engine/sfx.js';
+import { spawnFloatingReward, burstAt, staggerIn } from '../engine/gameFeel.js';
 import { refreshIcons } from './icons.js';
 import { showToast } from './toast.js';
 
@@ -174,6 +175,7 @@ export function renderOutpostStore(container, actions = {}) {
   `;
 
   refreshIcons(container);
+  staggerIn(container, '[data-store-buy], [data-store-equip]', { step: 32, max: 12, distance: 10 });
 
   container.querySelectorAll('[data-store-buy]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -185,6 +187,8 @@ export function renderOutpostStore(container, actions = {}) {
         return;
       }
       SFX.unlock();
+      burstAt(btn, { count: 16, distance: 66, colors: ['#FDE68A', '#38BDF8', '#A78BFA'] });
+      spawnFloatingReward(`-${res.item.cost} ✦`, { anchorEl: btn, color: '#F472B6' });
       showToast(`Acquired ${res.item.name}!`, 'success');
       if (res.item.category === 'themes' && typeof document !== 'undefined') {
         document.documentElement.dataset.theme = res.item.id;

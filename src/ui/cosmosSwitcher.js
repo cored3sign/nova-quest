@@ -16,6 +16,7 @@ import {
   recordProbeDecoded
 } from '../engine/state.js';
 import { SFX } from '../engine/sfx.js';
+import { spawnFloatingReward, burstAt } from '../engine/gameFeel.js';
 import { refreshIcons } from './icons.js';
 import { showToast } from './toast.js';
 
@@ -654,6 +655,8 @@ function renderCosmosSwitcherCard(preserveScroll = false) {
         syncHeaderAndChrome();
         renderCosmosSwitcherCard(true);
         if (res.firstDecode) {
+          burstAt(btn, { count: 16, distance: 66, colors: ['#34D399', '#FDE68A', '#38BDF8'] });
+          spawnFloatingReward(`+${res.stardustGain} ✦ DECODED`, { anchorEl: btn, color: '#34D399' });
           showToast(
             `Signal Decoded: ${sys.name}! +${res.stardustGain} Stardust · +${res.xpGain} XP`,
             'success'

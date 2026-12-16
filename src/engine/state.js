@@ -58,6 +58,7 @@ function createDefaultState() {
     sound: true,
     music: true,
     ambient: true,
+    reduceMotion: false,
     sandboxAll: false,
     ecoMode: false,
     forceSafe3D: false,
@@ -270,6 +271,7 @@ export function loadState() {
         state.sound = parsed.sound !== undefined ? Boolean(parsed.sound) : true;
         state.music = parsed.music !== undefined ? Boolean(parsed.music) : true;
         state.ambient = parsed.ambient !== undefined ? Boolean(parsed.ambient) : true;
+        state.reduceMotion = Boolean(parsed.reduceMotion);
         state.sandboxAll = Boolean(parsed.sandboxAll);
         state.ecoMode = Boolean(parsed.ecoMode);
         state.forceSafe3D = Boolean(parsed.forceSafe3D);

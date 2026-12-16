@@ -10,6 +10,9 @@
  *  - scholar   (Grades 11–12): ZERO characters / ZERO speech bubbles (pure planetary theme)
  */
 
+import { burstAt } from './gameFeel.js';
+import { SFX } from './sfx.js';
+
 export const RARITY_STYLES = {
   Common: { bg: 'rgba(56, 189, 248, 0.16)', border: 'rgba(56, 189, 248, 0.4)', text: '#7DD3FC' },
   Rare: { bg: 'rgba(52, 211, 153, 0.16)', border: 'rgba(52, 211, 153, 0.45)', text: '#6EE7B7' },
@@ -642,7 +645,7 @@ export function renderWorldStageBackdrop(card) {
         <img
           src="./img/personas/${id}.jpg"
           alt=""
-          class="w-full h-full object-cover object-top scale-105 opacity-90"
+          class="w-full h-full object-cover object-top opacity-90 kb-drift"
         />
         <div class="absolute inset-0" style="background:linear-gradient(180deg, rgba(6,9,19,0.45) 0%, rgba(6,9,19,0.18) 28%, rgba(6,9,19,0.68) 60%, rgba(6,9,19,0.97) 88%);"></div>
         <div class="absolute inset-0" style="box-shadow: inset 0 0 80px ${accent}33;"></div>
@@ -711,7 +714,7 @@ export function renderCollectiblePersonaCard(card, unlocked = false) {
   const hasArt = NANO_ART_IDS.has(card.id);
   if (hasArt) {
     return `
-      <div class="rounded-2xl bg-surface border overflow-hidden shadow-xl" style="border-color:${card.accent}66; box-shadow:0 10px 28px rgba(0,0,0,0.42), inset 0 1px 0 rgba(255,255,255,0.12);">
+      <div class="holo-card ${card.rarity === 'Mythic' ? 'holo-mythic' : ''} rounded-2xl bg-surface border overflow-hidden shadow-xl" style="border-color:${card.accent}66; box-shadow:0 10px 28px rgba(0,0,0,0.42), inset 0 1px 0 rgba(255,255,255,0.12);">
         <div class="relative h-32 w-full overflow-hidden">
           <img
             src="./img/personas/${card.id}.jpg"
@@ -737,7 +740,7 @@ export function renderCollectiblePersonaCard(card, unlocked = false) {
   }
 
   return `
-    <div class="p-3.5 rounded-2xl bg-surface border space-y-2.5 shadow-lg" style="border-color:${card.accent}66; background:linear-gradient(145deg, ${card.accent}18, rgba(15,23,42,0.94)); box-shadow:0 8px 24px rgba(0,0,0,0.32), inset 0 1px 0 rgba(255,255,255,0.08);">
+    <div class="holo-card ${card.rarity === 'Mythic' ? 'holo-mythic' : ''} p-3.5 rounded-2xl bg-surface border space-y-2.5 shadow-lg" style="border-color:${card.accent}66; background:linear-gradient(145deg, ${card.accent}18, rgba(15,23,42,0.94)); box-shadow:0 8px 24px rgba(0,0,0,0.32), inset 0 1px 0 rgba(255,255,255,0.08);">
       <div class="flex items-start gap-3.5">
         ${renderPersonaPortraitSvg(card, 68, false)}
         <div class="min-w-0 flex-1">
@@ -753,4 +756,71 @@ export function renderCollectiblePersonaCard(card, unlocked = false) {
       </div>
     </div>
   `;
+}
+
+/**
+ * Full-card trading-card reveal modal when a brand-new Persona Card is collected.
+ * Plays a holo shine sweep + rarity-colored sparkle burst; honors Reduce Motion.
+ */
+export function openPersonaRevealModal(card, stardustGain = 15, onClose = null) {
+  if (!card || typeof document === 'undefined') {
+    if (typeof onClose === 'function') onClose();
+    return;
+  }
+  const prev = document.getElementById('personaRevealOverlay');
+  if (prev && prev.parentNode) prev.parentNode.removeChild(prev);
+
+  const rStyle = RARITY_STYLES[card.rarity] || RARITY_STYLES.Common;
+  const overlay = document.createElement('div');
+  overlay.id = 'personaRevealOverlay';
+  overlay.className =
+    'fixed inset-0 z-[95] bg-night/85 backdrop-blur-md flex items-center justify-center p-5 animate-fade-in';
+  overlay.innerHTML = `
+    <div id="personaRevealCard" class="w-full max-w-xs rounded-3xl bg-surface border-2 overflow-hidden shadow-2xl animate-spring holo-card holo-on" style="border-color:${card.accent}; box-shadow:0 24px 60px rgba(0,0,0,0.65), 0 0 40px ${card.accent}44;">
+      <div class="relative h-64 w-full overflow-hidden">
+        <img src="./img/personas/${card.id}.jpg" alt="${escapeHtml(card.name)}" class="w-full h-full object-cover object-top kb-drift" />
+        <div class="absolute inset-0" style="background:linear-gradient(180deg, rgba(6,9,19,0.22) 0%, rgba(6,9,19,0.12) 45%, rgba(15,23,42,0.96) 100%);"></div>
+        <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-night/80 border border-goldStar/50 font-mono text-[10px] font-bold text-goldStar uppercase tracking-wider backdrop-blur-sm">
+          New Card Collected!
+        </span>
+        <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full font-mono text-[10px] font-bold uppercase tracking-wider border backdrop-blur-sm" style="background:${rStyle.bg}; border-color:${rStyle.border}; color:${rStyle.text};">
+          ${escapeHtml(card.rarity)}
+        </span>
+        <div class="absolute bottom-3 left-4 right-4">
+          <h3 class="font-display text-2xl font-bold text-white leading-tight drop-shadow">${escapeHtml(card.name)}</h3>
+          <p class="font-mono text-xs font-bold" style="color:${card.accent};">${escapeHtml(card.title)} · ${escapeHtml(card.civilization)}</p>
+        </div>
+      </div>
+      <div class="p-4 space-y-3 bg-night/90 border-t border-white/10">
+        <p class="text-xs text-slate-200 leading-relaxed">${escapeHtml(card.earthFact)}</p>
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-goldStar/15 border border-goldStar/40 font-mono text-xs font-bold text-goldStar tabular-nums">
+            +${Number(stardustGain) || 15} ✦ Stardust
+          </span>
+          <button id="personaRevealCloseBtn" type="button" class="btn-game btn-cyan px-4 py-2 rounded-xl font-display font-bold text-xs">
+            Add to Album
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.body.appendChild(overlay);
+  const cardEl = overlay.querySelector('#personaRevealCard');
+  burstAt(cardEl, {
+    count: card.rarity === 'Mythic' ? 30 : card.rarity === 'Epic' ? 22 : 16,
+    distance: 105,
+    colors: [card.accent, card.secondary, '#FDE68A', '#FFFFFF']
+  });
+
+  const close = () => {
+    SFX.tap();
+    if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
+    if (typeof onClose === 'function') onClose();
+  };
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) close();
+  });
+  const btn = overlay.querySelector('#personaRevealCloseBtn');
+  if (btn) btn.addEventListener('click', close);
 }

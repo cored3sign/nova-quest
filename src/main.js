@@ -37,6 +37,13 @@ import {
   recordEcoOrSafe3DUse
 } from './engine/state.js';
 import { resetRendererProbe } from './engine/renderer3d.js';
+import {
+  applyMotionPreference,
+  tweenNumber,
+  spawnFloatingReward,
+  playWarpTransition
+} from './engine/gameFeel.js';
+import { getCatalogEntry } from './modules/registry.js';
 import { SFX } from './engine/sfx.js';
 import { refreshIcons } from './ui/icons.js';
 import { showToast } from './ui/toast.js';
@@ -68,10 +75,13 @@ import { renderVaultTab } from './ui/vault.js';
 import { renderProfileTab, setProfileSubTab } from './ui/profile.js';
 import { openSettings, closeSettings, isSettingsOpen } from './ui/settings.js';
 
+let lastDisplayedStardust = null;
+
 function applyEquippedTheme() {
   if (typeof document === 'undefined' || !document.documentElement) return;
   const theme = (state.equipped && state.equipped.theme) || 'nebula';
   document.documentElement.dataset.theme = theme;
+  applyMotionPreference();
 }
 
 function renderAppChrome() {
@@ -95,7 +105,20 @@ function renderAppChrome() {
 
   const stardustEl = document.getElementById('hdrStardust');
   if (stardustEl) {
-    stardustEl.textContent = String(Number(state.stardust) || 0);
+    const nextDust = Number(state.stardust) || 0;
+    if (lastDisplayedStardust === null) {
+      stardustEl.textContent = String(nextDust);
+      stardustEl._tweenValue = nextDust;
+    } else if (nextDust !== lastDisplayedStardust) {
+      const delta = nextDust - lastDisplayedStardust;
+      tweenNumber(stardustEl, nextDust, { from: lastDisplayedStardust, duration: 480 });
+      const dustBtn = document.getElementById('hdrStardustBtn') || stardustEl;
+      spawnFloatingReward(`${delta > 0 ? '+' : ''}${delta} ✦`, {
+        anchorEl: dustBtn,
+        color: delta > 0 ? '#FDE68A' : '#F472B6'
+      });
+    }
+    lastDisplayedStardust = nextDust;
   }
 
   const starsEl = document.getElementById('hdrStars');
@@ -194,14 +217,19 @@ async function switchStarSystem(moduleId) {
   closeSettings();
   cancelPendingNova();
 
-  setActiveModuleId(moduleId);
-  await loadModule(state.activeModuleId);
-  const mod = getActiveModule();
-  renderAppChrome();
-  renderActiveNav();
-  if (mod) {
-    showToast(`Arrived in ${mod.name} (${mod.codename})`, 'info');
-  }
+  const cat = getCatalogEntry(moduleId);
+  const accent = (cat && cat.accent) || '#38BDF8';
+
+  playWarpTransition(async () => {
+    setActiveModuleId(moduleId);
+    await loadModule(state.activeModuleId);
+    const mod = getActiveModule();
+    renderAppChrome();
+    renderActiveNav();
+    if (mod) {
+      showToast(`Arrived in ${mod.name} (${mod.codename})`, 'info');
+    }
+  }, accent);
 }
 
 function launchBaseline() {
