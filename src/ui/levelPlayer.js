@@ -19,6 +19,7 @@ import {
 import * as gradeExtensions from '../data/gradeExtensions.js';
 import {
   state,
+  setEasyMode,
   isFeatureUnlocked,
   recordQuizMistake,
   recordLevelCompletion,
@@ -58,11 +59,13 @@ import {
   prefersReducedMotion
 } from '../engine/gameFeel.js';
 import { openNovaHintDrawer, closeNovaHintDrawer } from './novaChat.js';
+import { mountConceptExplainer } from './explainer3d.js';
 import { refreshIcons } from './icons.js';
 import { showToast } from './toast.js';
 
 let run = null;
 let activeSim = null;
+let activeExplainer = null;
 let unsubRenderBadge = null;
 let activeContextLostCleanup = null;
 let playerHooks = {};
@@ -88,6 +91,12 @@ function disposeActiveSim() {
   if (typeof activeContextLostCleanup === 'function') {
     activeContextLostCleanup();
     activeContextLostCleanup = null;
+  }
+  if (activeExplainer) {
+    try {
+      if (typeof activeExplainer.dispose === 'function') activeExplainer.dispose();
+    } catch (_) {}
+    activeExplainer = null;
   }
   if (activeSim) {
     try {
@@ -254,7 +263,7 @@ function renderStageIntro(container) {
         </div>
 
         <!-- Game-Style Speech Bubble Floating Over Full-Bleed Art -->
-        <div id="introSpeechTap" class="relative w-full p-5 rounded-3xl bg-night/85 backdrop-blur-md border text-left space-y-3 shadow-2xl cursor-pointer transition hover:border-skyPop/60 animate-slide-up" style="border-color:${persona.accent}66;">
+        <div id="introSpeechTap" role="button" tabindex="0" aria-label="Advance dialogue" class="relative w-full p-5 rounded-3xl bg-night/85 backdrop-blur-md border text-left space-y-3 shadow-2xl cursor-pointer transition hover:border-skyPop/60 animate-slide-up" style="border-color:${persona.accent}66;">
           <div class="flex items-center justify-between gap-2">
             <span class="font-mono text-[10px] font-bold uppercase tracking-wider" style="color:${persona.accent};">
               Incoming Transmission
@@ -301,13 +310,25 @@ function renderStageIntro(container) {
   if (contBtn) contBtn.addEventListener('click', advance);
 
   const bubble = container.querySelector('#introSpeechTap');
-  if (bubble) bubble.addEventListener('click', advance);
+  if (bubble) {
+    bubble.addEventListener('click', advance);
+    bubble.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        advance();
+      }
+    });
+  }
 
   const skipBtn = container.querySelector('#introSkipBtn');
   if (skipBtn) skipBtn.addEventListener('click', finishIntro);
 }
 
 function renderStageComic(container) {
+  if (activeExplainer) {
+    try { activeExplainer.dispose(); } catch (_) {}
+    activeExplainer = null;
+  }
   const lv = run.lv;
   const mod = run.mod;
   const grade = getGradeBand(state.gradeLevel);
@@ -322,6 +343,12 @@ function renderStageComic(container) {
   const deepKey = `${mod.id}-${lv.id}`;
   const deepClaimed = isDeepDiveClaimed(deepKey);
   const deepOpen = Boolean(run.deepDiveOpen);
+  const viewMode = run.stage1View || (state.easyMode ? '3d' : 'story');
+  const easySource = viewMode === '3d' ? (panels[0] ? panels[0].text : lv.subtitle) : p.text;
+  const rawTakeaway = String(easySource || lv.subtitle || '').trim();
+  const sentenceMatch = rawTakeaway.match(/^[^.!?]+[.!?]/);
+  const shortTakeaway = sentenceMatch ? sentenceMatch[0] : rawTakeaway;
+  const easyLine = shortTakeaway.length > 140 ? `${shortTakeaway.slice(0, 137)}...` : shortTakeaway;
 
   if (showHistory && deepOpen && !run.countedTimeMachine) {
     run.countedTimeMachine = true;
@@ -360,37 +387,92 @@ function renderStageComic(container) {
   container.innerHTML = `
     <div class="flex-1 flex flex-col justify-between p-5 gap-4 animate-slide-up">
       <div class="space-y-3.5">
-        <div class="flex items-center justify-center gap-2" role="tablist" aria-label="Story Panels">
-          ${panels.map((_, i) => `
-            <button
-              type="button"
-              role="tab"
-              aria-selected="${i === run.comicIdx ? 'true' : 'false'}"
-              data-panel-dot="${i}"
-              aria-label="Panel ${i + 1} of ${panels.length}"
-              class="h-2 rounded-full transition-all ${i === run.comicIdx ? 'w-8 bg-skyPop' : 'w-2.5 bg-white/20 hover:bg-white/35'}"
-            ></button>
-          `).join('')}
+        <div class="flex items-center justify-between gap-2">
+          <div class="inline-flex p-1 rounded-xl bg-night border border-white/10" role="tablist" aria-label="Concept View Mode">
+            <button id="view3DBtn" type="button" role="tab" aria-selected="${viewMode === '3d' ? 'true' : 'false'}" class="px-3 py-2 min-h-[38px] rounded-lg text-[11px] font-display font-bold flex items-center gap-1.5 transition ${
+              viewMode === '3d' ? 'bg-skyPop/20 text-skyPop border border-skyPop/40' : 'text-slate-300 hover:text-white border border-transparent'
+            }">
+              <i data-lucide="box" class="w-3.5 h-3.5"></i>
+              <span>3D Explainer</span>
+            </button>
+            <button id="viewStoryBtn" type="button" role="tab" aria-selected="${viewMode === 'story' ? 'true' : 'false'}" class="px-3 py-2 min-h-[38px] rounded-lg text-[11px] font-display font-bold flex items-center gap-1.5 transition ${
+              viewMode === 'story' ? 'bg-skyPop/20 text-skyPop border border-skyPop/40' : 'text-slate-300 hover:text-white border border-transparent'
+            }">
+              <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+              <span>Story Card</span>
+            </button>
+          </div>
+          <button id="stageEasyToggleBtn" type="button" aria-pressed="${state.easyMode ? 'true' : 'false'}" class="inline-flex items-center gap-1 px-3 py-2 min-h-[38px] rounded-full font-mono text-[10px] font-bold border transition ${
+            state.easyMode
+              ? 'easy-pill-on bg-mintPop/20 border-mintPop/50 text-mintPop'
+              : 'bg-night border-white/15 text-slate-300 hover:border-mintPop/40 hover:text-white'
+          }">
+            <i data-lucide="sparkles" class="w-3 h-3"></i>
+            <span>${state.easyMode ? 'Play Mode ON' : 'Easy Mode'}</span>
+          </button>
         </div>
+
+        ${viewMode === 'story' ? `
+          <div class="flex items-center justify-center gap-2" role="tablist" aria-label="Story Panels">
+            ${panels.map((_, i) => `
+              <button
+                type="button"
+                role="tab"
+                aria-selected="${i === run.comicIdx ? 'true' : 'false'}"
+                data-panel-dot="${i}"
+                aria-label="Panel ${i + 1} of ${panels.length}"
+                class="h-2 rounded-full transition-all ${i === run.comicIdx ? 'w-8 bg-skyPop' : 'w-2.5 bg-white/20 hover:bg-white/35'}"
+              ></button>
+            `).join('')}
+          </div>
+        ` : ''}
 
         ${compactGuideChip}
 
-        <div id="comicSwipeCard" class="p-4 rounded-3xl bg-surface border space-y-3.5 shadow-xl" style="border-color:${arch.accent}33;">
-          <div class="overflow-hidden rounded-2xl">${p.svg || ''}</div>
-          <div class="space-y-1 px-1">
-            <div class="flex items-center justify-between gap-2 text-[11px] font-mono text-skyPop">
-              <span>Panel ${run.comicIdx + 1} of ${panels.length}</span>
-              ${p.caption ? `<span class="text-slate-300 truncate">${escapeHtml(p.caption)}</span>` : ''}
-            </div>
-            <h3 class="font-display text-2xl font-bold text-white leading-tight">${escapeHtml(p.title)}</h3>
-            <p class="text-sm text-slate-200 leading-relaxed">${linkifyEarthRelicInText(p.text, mod.id, lv)}</p>
-            ${lv.history && lv.history.who ? `
-              <div class="pt-2">
-                ${renderEarthRelicChip(mod.id, lv)}
+        ${viewMode === '3d' ? `
+          <div class="p-4 rounded-3xl bg-surface card-dimensional border space-y-3" style="border-color:${arch.accent}44;">
+            <div class="stage-3d-frame relative w-full h-[220px] sm:h-[250px] rounded-2xl overflow-hidden border border-white/10">
+              <canvas id="explainer3DCanvas" class="w-full h-full touch-canvas cursor-grab active:cursor-grabbing"></canvas>
+              <button id="explainerPulseBtn" type="button" aria-label="Pulse 3D Model" class="absolute top-2.5 right-2.5 px-3 py-2 min-h-[38px] rounded-xl bg-night/85 border border-white/15 text-[10px] font-mono font-bold text-skyPop flex items-center gap-1.5 hover:border-skyPop/50 transition">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                <span>Tap Model</span>
+              </button>
+              <div class="absolute bottom-2 left-2.5 px-2 py-0.5 rounded-md bg-night/75 text-[10px] font-mono text-slate-300 pointer-events-none">
+                Drag to spin · Tap to pulse
               </div>
-            ` : ''}
+            </div>
+            <div class="space-y-1 px-1">
+              <div class="flex items-center justify-between gap-2 text-[11px] font-mono text-mintPop">
+                <span>${state.easyMode ? 'QUICK VISUAL TAKEAWAY' : '3D CONCEPT MODEL'}</span>
+                <span class="text-slate-300 truncate">${escapeHtml(lv.worldName || '')}</span>
+              </div>
+              <h3 class="font-display text-2xl font-bold text-white leading-tight">${escapeHtml(lv.title)}</h3>
+              <p class="text-sm text-slate-200 leading-relaxed">${linkifyEarthRelicInText(easyLine, mod.id, lv)}</p>
+              ${lv.history && lv.history.who ? `
+                <div class="pt-2">
+                  ${renderEarthRelicChip(mod.id, lv)}
+                </div>
+              ` : ''}
+            </div>
           </div>
-        </div>
+        ` : `
+          <div id="comicSwipeCard" class="p-4 rounded-3xl bg-surface card-dimensional border space-y-3.5" style="border-color:${arch.accent}33;">
+            <div class="overflow-hidden rounded-2xl">${p.svg || ''}</div>
+            <div class="space-y-1 px-1">
+              <div class="flex items-center justify-between gap-2 text-[11px] font-mono text-skyPop">
+                <span>Panel ${run.comicIdx + 1} of ${panels.length}</span>
+                ${p.caption ? `<span class="text-slate-300 truncate">${escapeHtml(p.caption)}</span>` : ''}
+              </div>
+              <h3 class="font-display text-2xl font-bold text-white leading-tight">${escapeHtml(p.title)}</h3>
+              <p class="text-sm text-slate-200 leading-relaxed">${linkifyEarthRelicInText(state.easyMode ? easyLine : p.text, mod.id, lv)}</p>
+              ${lv.history && lv.history.who ? `
+                <div class="pt-2">
+                  ${renderEarthRelicChip(mod.id, lv)}
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `}
 
         <!-- Optional Dive Deeper Drawer (+5 Stardust reward for curious explorers!) -->
         <div class="rounded-2xl bg-surface/85 border ${deepOpen ? 'border-skyPop/40' : 'border-white/10'} overflow-hidden transition">
@@ -458,31 +540,89 @@ function renderStageComic(container) {
       </div>
 
       <div class="flex gap-2.5 pt-2">
-        ${run.comicIdx > 0 ? `
-          <button id="comicPrevBtn" type="button" aria-label="Previous Panel" class="btn-game btn-slate px-4 py-3.5 rounded-2xl font-display font-bold text-sm flex items-center justify-center min-h-[48px]">
-            <i data-lucide="arrow-left" class="w-4 h-4"></i>
-          </button>
-        ` : ''}
-        ${!isLast ? `
-          <button id="comicNextBtn" type="button" class="btn-game btn-cyan flex-1 py-3.5 rounded-2xl font-display font-bold text-base flex items-center justify-center gap-2 min-h-[48px]">
-            <span>Next Panel</span>
+        ${viewMode === '3d' ? `
+          <button id="comicLaunchLabBtn" type="button" class="btn-game btn-mint flex-1 py-3.5 rounded-2xl font-display font-bold text-base flex items-center justify-center gap-2 min-h-[48px]">
+            <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+            <span>Play ${escapeHtml(mod.stage2Title)}</span>
             <i data-lucide="arrow-right" class="w-4 h-4"></i>
           </button>
-          <button id="comicQuickPlayBtn" type="button" title="Jump straight into the 3D Lab" class="btn-game btn-mint px-3.5 py-3.5 rounded-2xl font-display font-bold text-xs flex items-center justify-center gap-1.5 shrink-0 min-h-[48px]">
-            <i data-lucide="box" class="w-4 h-4"></i>
-            <span>3D Lab</span>
-          </button>
         ` : `
-          <button id="comicLaunchLabBtn" type="button" class="btn-game btn-mint flex-1 py-3.5 rounded-2xl font-display font-bold text-base flex items-center justify-center gap-2 min-h-[48px]">
-            <span>Launch ${escapeHtml(mod.stage2Title)}</span>
-            <i data-lucide="box" class="w-4 h-4"></i>
-          </button>
+          ${run.comicIdx > 0 ? `
+            <button id="comicPrevBtn" type="button" aria-label="Previous Panel" class="btn-game btn-slate px-4 py-3.5 rounded-2xl font-display font-bold text-sm flex items-center justify-center min-h-[48px]">
+              <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            </button>
+          ` : ''}
+          ${!isLast ? `
+            <button id="comicNextBtn" type="button" class="btn-game btn-cyan flex-1 py-3.5 rounded-2xl font-display font-bold text-base flex items-center justify-center gap-2 min-h-[48px]">
+              <span>Next Panel</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+            <button id="comicQuickPlayBtn" type="button" title="Jump straight into the 3D Lab" class="btn-game btn-mint px-3.5 py-3.5 rounded-2xl font-display font-bold text-xs flex items-center justify-center gap-1.5 shrink-0 min-h-[48px]">
+              <i data-lucide="box" class="w-4 h-4"></i>
+              <span>3D Lab</span>
+            </button>
+          ` : `
+            <button id="comicLaunchLabBtn" type="button" class="btn-game btn-mint flex-1 py-3.5 rounded-2xl font-display font-bold text-base flex items-center justify-center gap-2 min-h-[48px]">
+              <span>Launch ${escapeHtml(mod.stage2Title)}</span>
+              <i data-lucide="box" class="w-4 h-4"></i>
+            </button>
+          `}
         `}
       </div>
     </div>
   `;
 
   refreshIcons(container);
+
+  const view3DBtn = container.querySelector('#view3DBtn');
+  if (view3DBtn) {
+    view3DBtn.addEventListener('click', () => {
+      if (viewMode === '3d') return;
+      SFX.tap();
+      run.stage1View = '3d';
+      renderStageComic(container);
+    });
+  }
+
+  const viewStoryBtn = container.querySelector('#viewStoryBtn');
+  if (viewStoryBtn) {
+    viewStoryBtn.addEventListener('click', () => {
+      if (viewMode === 'story') return;
+      SFX.tap();
+      run.stage1View = 'story';
+      renderStageComic(container);
+    });
+  }
+
+  const stageEasyBtn = container.querySelector('#stageEasyToggleBtn');
+  if (stageEasyBtn) {
+    stageEasyBtn.addEventListener('click', () => {
+      SFX.tap();
+      setEasyMode(!state.easyMode);
+      run.stage1View = state.easyMode ? '3d' : 'story';
+      showToast(
+        state.easyMode ? 'Play Mode ON — 3D first, less reading!' : 'Standard Mode restored',
+        state.easyMode ? 'success' : 'info'
+      );
+      renderStageComic(container);
+    });
+  }
+
+  if (viewMode === '3d') {
+    const exCanvas = container.querySelector('#explainer3DCanvas');
+    if (exCanvas) {
+      activeExplainer = mountConceptExplainer(exCanvas, {
+        moduleId: mod.id,
+        levelId: lv.id,
+        accent: mod.accent || arch.accent,
+        secondaryAccent: mod.secondaryAccent || arch.secondaryAccent || '#A78BFA'
+      });
+    }
+    const pulseBtn = container.querySelector('#explainerPulseBtn');
+    if (pulseBtn && activeExplainer) {
+      pulseBtn.addEventListener('click', () => activeExplainer.pulse());
+    }
+  }
 
   const replayIntroBtn = container.querySelector('#replayGuideIntroBtn');
   if (replayIntroBtn) {
@@ -623,7 +763,7 @@ function renderStage3DLab(container) {
         </span>
       </div>
 
-      <div class="relative w-full h-[270px] sm:h-[310px] rounded-3xl bg-surface border border-white/10 overflow-hidden shrink-0">
+      <div class="stage-3d-frame relative w-full h-[270px] sm:h-[310px] rounded-3xl border border-white/15 overflow-hidden shrink-0">
         <canvas id="stage3DCanvas" class="w-full h-full touch-canvas cursor-grab active:cursor-grabbing"></canvas>
         <div id="stage3DHud" class="absolute top-2.5 left-2.5 right-[126px] flex flex-wrap gap-1.5 pointer-events-none"></div>
 
@@ -634,11 +774,11 @@ function renderStage3DLab(container) {
             <i data-lucide="${initialSafeMode ? 'layers' : 'box'}" class="w-3 h-3"></i>
             <span>${initialSafeMode ? 'Safe 3D' : '3D'}</span>
           </span>
-          <button id="labPauseBtn" type="button" aria-label="Pause 3D Lab" title="Pause / Resume" class="w-7 h-7 rounded-lg bg-night/80 hover:bg-card border border-white/10 text-slate-200 flex items-center justify-center transition">
-            <i data-lucide="pause" class="w-3.5 h-3.5"></i>
+          <button id="labPauseBtn" type="button" aria-label="Pause 3D Lab" title="Pause / Resume" class="w-10 h-10 rounded-xl bg-night/85 hover:bg-card border border-white/15 text-slate-200 flex items-center justify-center transition">
+            <i data-lucide="pause" class="w-4 h-4"></i>
           </button>
-          <button id="labCamResetBtn" type="button" aria-label="Reset 3D Camera" title="Reset Camera" class="w-7 h-7 rounded-lg bg-night/80 hover:bg-card border border-white/10 text-slate-200 flex items-center justify-center transition">
-            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          <button id="labCamResetBtn" type="button" aria-label="Reset 3D Camera" title="Reset Camera" class="w-10 h-10 rounded-xl bg-night/85 hover:bg-card border border-white/15 text-slate-200 flex items-center justify-center transition">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
           </button>
         </div>
 
@@ -712,47 +852,6 @@ function renderStage3DLab(container) {
   `;
 
   refreshIcons(container);
-
-  const replayIntroBtn = container.querySelector('#replayGuideIntroBtn');
-  if (replayIntroBtn) {
-    replayIntroBtn.addEventListener('click', () => {
-      SFX.tap();
-      run.introIdx = 0;
-      run.stage = 0;
-      renderLevelStage();
-    });
-  }
-
-  container.querySelectorAll('[data-open-relic]').forEach((btn) => {
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      openEarthRelicModal(mod.id, lv, btn, () => {
-        if (typeof playerHooks.onChromeSync === 'function') playerHooks.onChromeSync();
-        renderStageComic(container);
-      });
-    });
-  });
-
-  const deepBtn = container.querySelector('#diveDeeperToggleBtn');
-  if (deepBtn) {
-    deepBtn.addEventListener('click', () => {
-      run.deepDiveOpen = !run.deepDiveOpen;
-      if (run.deepDiveOpen) {
-        const res = claimDeepDiveBonus(deepKey);
-        if (res.claimedNow) {
-          SFX.star(1);
-          spawnFloatingReward('+5 ✦ DIVE DEEPER', { anchorEl: deepBtn, color: '#FDE68A' });
-          showToast(`Dive Deeper Bonus! +${res.stardustGain} ✦ Stardust`, 'success');
-          if (typeof playerHooks.onChromeSync === 'function') playerHooks.onChromeSync();
-        } else {
-          SFX.tap();
-        }
-      } else {
-        SFX.tap();
-      }
-      renderStageComic(container);
-    });
-  }
 
   const canvas = container.querySelector('#stage3DCanvas');
   const hudEl = container.querySelector('#stage3DHud');
@@ -930,7 +1029,12 @@ function renderStageQuiz(container) {
             `).join('')}
           </div>
 
-          ${beacons > 0 ? `
+          ${state.easyMode && q.hint ? `
+            <button id="easyVisualClueBtn" type="button" class="w-full py-2.5 px-3.5 rounded-xl bg-mintPop/15 hover:bg-mintPop/25 border border-mintPop/40 text-mintPop text-xs font-display font-bold flex items-center justify-center gap-2 transition">
+              <i data-lucide="lightbulb" class="w-4 h-4"></i>
+              <span>Free Visual Clue (Easy Mode)</span>
+            </button>
+          ` : beacons > 0 ? `
             <button id="useHintBeaconBtn" type="button" class="w-full py-2.5 px-3.5 rounded-xl bg-violetPop/15 hover:bg-violetPop/25 border border-violetPop/35 text-violet-200 text-xs font-display font-bold flex items-center justify-center gap-2 transition">
               <i data-lucide="radar" class="w-4 h-4 text-violetPop"></i>
               <span>${
@@ -978,6 +1082,26 @@ function renderStageQuiz(container) {
       if (!run) return;
       run.stage = 4;
       renderLevelStage();
+    });
+  }
+
+  const easyClueBtn = container.querySelector('#easyVisualClueBtn');
+  if (easyClueBtn) {
+    easyClueBtn.addEventListener('click', () => {
+      if (!run || run.answeredCurrent) return;
+      SFX.tap();
+      easyClueBtn.classList.add('hidden');
+      const box = container.querySelector('#quizBeaconBox');
+      if (box) {
+        box.classList.remove('hidden');
+        box.classList.add('flex', 'items-start', 'gap-2', 'animate-spring');
+        box.className = 'p-3.5 rounded-2xl text-xs leading-relaxed bg-mintPop/15 border border-mintPop/45 text-emerald-100 flex items-start gap-2 animate-spring';
+        box.innerHTML = `
+          <i data-lucide="lightbulb" class="w-4 h-4 text-mintPop shrink-0 mt-0.5"></i>
+          <span><strong class="text-white">Visual Clue:</strong> ${escapeHtml(q.hint)}</span>
+        `;
+        refreshIcons(box);
+      }
     });
   }
 
@@ -1364,47 +1488,6 @@ function renderStageVictory(container) {
   `;
 
   refreshIcons(container);
-
-  const replayIntroBtn = container.querySelector('#replayGuideIntroBtn');
-  if (replayIntroBtn) {
-    replayIntroBtn.addEventListener('click', () => {
-      SFX.tap();
-      run.introIdx = 0;
-      run.stage = 0;
-      renderLevelStage();
-    });
-  }
-
-  container.querySelectorAll('[data-open-relic]').forEach((btn) => {
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      openEarthRelicModal(mod.id, lv, btn, () => {
-        if (typeof playerHooks.onChromeSync === 'function') playerHooks.onChromeSync();
-        renderStageComic(container);
-      });
-    });
-  });
-
-  const deepBtn = container.querySelector('#diveDeeperToggleBtn');
-  if (deepBtn) {
-    deepBtn.addEventListener('click', () => {
-      run.deepDiveOpen = !run.deepDiveOpen;
-      if (run.deepDiveOpen) {
-        const res = claimDeepDiveBonus(deepKey);
-        if (res.claimedNow) {
-          SFX.star(1);
-          spawnFloatingReward('+5 ✦ DIVE DEEPER', { anchorEl: deepBtn, color: '#FDE68A' });
-          showToast(`Dive Deeper Bonus! +${res.stardustGain} ✦ Stardust`, 'success');
-          if (typeof playerHooks.onChromeSync === 'function') playerHooks.onChromeSync();
-        } else {
-          SFX.tap();
-        }
-      } else {
-        SFX.tap();
-      }
-      renderStageComic(container);
-    });
-  }
   if (typeof playerHooks.onChromeSync === 'function') playerHooks.onChromeSync();
 
   const vXpEl = container.querySelector('#victoryXpNum');
@@ -1518,6 +1601,7 @@ export function startLevel(levelId, hooks = {}) {
     stage: shouldPlayIntro ? 0 : 1,
     introIdx: 0,
     comicIdx: 0,
+    stage1View: state.easyMode ? '3d' : 'story',
     deepDiveOpen: false,
     labComplete: false,
     quizIdx: 0,
@@ -1571,6 +1655,14 @@ export function exitLevel(options = {}) {
 
 export function isLevelActive() {
   return Boolean(run);
+}
+
+export function syncEasyModeInPlayer() {
+  if (!run) return;
+  run.stage1View = state.easyMode ? '3d' : 'story';
+  if (run.stage === 1 || run.stage === 3) {
+    renderLevelStage();
+  }
 }
 
 export function handleLevelBack() {

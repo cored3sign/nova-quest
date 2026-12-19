@@ -56,7 +56,8 @@ import {
   isLevelActive,
   handleLevelBack,
   isUnlockModalOpen,
-  closeUnlockModal
+  closeUnlockModal,
+  syncEasyModeInPlayer
 } from './ui/levelPlayer.js';
 import { startDailySpark, isDailySparkActive, closeDailySpark } from './ui/dailySpark.js';
 import { startBaselineTest, isBaselineActive, closeBaselineTest } from './ui/baselineTest.js';
@@ -363,6 +364,9 @@ function openSettingsModal() {
       await loadModule(state.activeModuleId);
       renderAppChrome();
       renderActiveNav();
+    },
+    onEasyModeChange: () => {
+      syncEasyModeInPlayer();
     },
     onStartBaseline: launchBaseline,
     onReset: async () => {

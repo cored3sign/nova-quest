@@ -3,8 +3,8 @@
   "title": "Nova Quest — Your Out-of-this-World Learning Tutor",
   "genre": "sandbox",
   "engine": "threejs",
-  "knowledgeGoal": "Build foundational conceptual intuition across Physics, World History, Algebra & Functions, Psychology, and Visual Art through hands-on 3D experimentation and visual storytelling.",
-  "version": "4.9.0",
+  "knowledgeGoal": "Build foundational conceptual intuition across Physics, World History, Algebra & Functions, Psychology, Visual Art, Computer Science, Chemistry, and Engineering & Architecture through hands-on 3D experimentation and visual storytelling.",
+  "version": "5.0.0",
   "license": "MIT",
   "entry": "dist/index.html",
   "source": "index.html",
@@ -30,7 +30,9 @@
     "algebra-functions",
     "psychology-mind",
     "visual-art-design",
-    "computer-science"
+    "computer-science",
+    "chemistry",
+    "engineering-architecture"
   ],
-  "notes": "Offline-first 3D gamified learning galaxy built with Three.js + Canvas 2D Safe 3D fallback, 5 playable Star Systems (50 interactive 3D labs), 20 collectible Persona Cards, and 4-band grade adaptation."
+  "notes": "Offline-first 3D gamified learning galaxy built with Three.js + Canvas 2D Safe 3D fallback, 8 playable Star Systems (80 interactive 3D labs), 32 full-bleed Nano Banana Persona Cards, Easy / Play Mode, interactive Stage-1 3D concept explainers, and 4-band grade adaptation."
 }

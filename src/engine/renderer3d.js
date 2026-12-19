@@ -1,6 +1,18 @@
 import * as THREE from 'three';
 import { PlatformBridge } from './platformBridge.js';
 
+function isMotionReduced() {
+  if (typeof document !== 'undefined' && document.documentElement && document.documentElement.classList.contains('reduce-motion')) {
+    return true;
+  }
+  if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+    try {
+      return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    } catch (_) {}
+  }
+  return false;
+}
+
 let _webglSupported = null;
 
 /**
@@ -88,14 +100,15 @@ function createCanvas2DRenderer(canvas) {
     return Math.round(n);
   }
 
-  function rgba(col, shade, em, emI, alpha, spec) {
+  function rgba(col, shade, em, emI, alpha, spec, rimAmt) {
     const er = em ? em.r * (emI || 0) : 0;
     const eg = em ? em.g * (emI || 0) : 0;
     const eb = em ? em.b * (emI || 0) : 0;
     const sp = spec || 0;
-    const r = clampByte((col.r * shade + er + sp * 0.85) * 255);
-    const g = clampByte((col.g * shade + eg + sp * 0.95) * 255);
-    const b = clampByte((col.b * shade + eb + sp) * 255);
+    const rm = rimAmt || 0;
+    const r = clampByte((col.r * shade + er + sp * 0.85 + rm * 0.14) * 255);
+    const g = clampByte((col.g * shade + eg + sp * 0.95 + rm * 0.12) * 255);
+    const b = clampByte((col.b * shade + eb + sp + rm * 0.24) * 255);
     return `rgba(${r},${g},${b},${alpha})`;
   }
 
@@ -326,11 +339,14 @@ function createCanvas2DRenderer(canvas) {
           } else if (g.type === 'TorusGeometry' && !isWire) {
             const R = (g.parameters && g.parameters.radius) || 1;
             const tube = (g.parameters && g.parameters.tube) || 0.06;
+            const arc = (g.parameters && g.parameters.arc) || Math.PI * 2;
+            const isClosed = Math.abs(arc - Math.PI * 2) < 1e-3;
             const segs = 36;
+            const steps = isClosed ? segs : segs + 1;
             const pts = [];
             let ds = 0;
-            for (let i = 0; i < segs; i++) {
-              const ang = (i / segs) * Math.PI * 2;
+            for (let i = 0; i < steps; i++) {
+              const ang = (i / segs) * arc;
               tmpV.set(Math.cos(ang) * R, Math.sin(ang) * R, 0).applyMatrix4(o.matrixWorld);
               const pt = projWorld(tmpV, cam);
               if (pt) {
@@ -338,7 +354,7 @@ function createCanvas2DRenderer(canvas) {
                 ds += pt.d;
               }
             }
-            if (pts.length > 3) {
+            if (pts.length > 2) {
               o.matrixWorld.decompose(dPos, dQuat, dScl);
               const avgS = (Math.abs(dScl.x) + Math.abs(dScl.y) + Math.abs(dScl.z)) / 3;
               const ad = ds / pts.length;
@@ -349,7 +365,7 @@ function createCanvas2DRenderer(canvas) {
                 pts,
                 stroke: rgba(col, 1, em, emI, alpha, 0.12),
                 lw,
-                close: true,
+                close: isClosed,
                 glow: emI > 0.25 ? rgba(em || col, 1, null, 0, Math.min(0.35, alpha * 0.4), 0) : null
               });
             }
@@ -374,8 +390,8 @@ function createCanvas2DRenderer(canvas) {
         const edgeStroke = isWire
           ? rgba(col, 1, em, emI, alpha, 0)
           : alpha < 0.7
-            ? 'rgba(226,232,240,0.14)'
-            : 'rgba(255,255,255,0.09)';
+            ? 'rgba(226,232,240,0.12)'
+            : null;
 
         for (let k = 0; k < tc; k++) {
           const ia = idx ? idx.getX(k * 3) : k * 3;
@@ -405,10 +421,12 @@ function createCanvas2DRenderer(canvas) {
 
           let shade = 1;
           let spec = 0;
+          let rimAmt = 0;
           if (!isBasic) {
             const diffKey = Math.max(0, fN.dot(keyLight));
             const diffRim = Math.max(0, fN.dot(rimLight));
-            shade = 0.34 + diffKey * 0.62 + diffRim * 0.22;
+            rimAmt = diffRim;
+            shade = 0.34 + diffKey * 0.62 + diffRim * 0.2;
             if (specScale > 0.05) {
               vDir.normalize();
               halfVec.addVectors(keyLight, vDir).normalize();
@@ -423,7 +441,7 @@ function createCanvas2DRenderer(canvas) {
             pA,
             pB,
             pC,
-            fill: isWire ? null : rgba(col, shade, em, emI, alpha, spec),
+            fill: isWire ? null : rgba(col, shade, em, emI, alpha, spec, rimAmt),
             stroke: edgeStroke
           });
         }
@@ -587,33 +605,105 @@ export function createLabContext(canvas, options = {}) {
     options.far || 180
   );
 
-  // Clean 3-point lighting tailored for dark neon lab aesthetics
+  // Dimensional studio lighting: hemisphere bounce + warm/crisp key + cyan fill + violet rim
   if (options.withLights !== false && options.lights !== false) {
     const ambient = new THREE.AmbientLight(
       0xe2e8f0,
-      options.ambientIntensity !== undefined ? options.ambientIntensity : 0.6
+      options.ambientIntensity !== undefined ? options.ambientIntensity : 0.42
     );
     scene.add(ambient);
 
-    const keyLight = new THREE.DirectionalLight(0x38bdf8, 1.15);
-    keyLight.position.set(8, 14, 10);
+    const hemi = new THREE.HemisphereLight(0x93c5fd, 0x0b1026, 0.55);
+    scene.add(hemi);
+
+    const keyLight = new THREE.DirectionalLight(0xf0f9ff, 1.25);
+    keyLight.position.set(9, 15, 11);
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0xa78bfa, 0.72);
-    rimLight.position.set(-8, 6, -8);
+    const fillLight = new THREE.DirectionalLight(0x38bdf8, 0.55);
+    fillLight.position.set(-6, 5, 10);
+    scene.add(fillLight);
+
+    const rimLight = new THREE.DirectionalLight(0xa78bfa, 0.85);
+    rimLight.position.set(-9, 7, -9);
     scene.add(rimLight);
   }
 
+  // Subtle atmospheric depth fog for richer spatial layering (WebGL only)
+  if (options.fog !== false && !isFallback) {
+    scene.fog = new THREE.FogExp2(0x0b1026, options.fogDensity !== undefined ? options.fogDensity : 0.014);
+  }
+
   if (options.grid !== false && options.withGrid !== false) {
+    const gSize = options.gridSize || 20;
     const grid = new THREE.GridHelper(
-      options.gridSize || 20,
+      gSize,
       options.gridDivisions || 20,
       0x38bdf8,
       0x1e2949
     );
-    grid.material.opacity = 0.25;
+    grid.material.opacity = 0.24;
     grid.material.transparent = true;
     scene.add(grid);
+
+    // Subtle studio floor horizon ring to ground 3D objects spatially
+    const haloRing = new THREE.Mesh(
+      new THREE.TorusGeometry(gSize * 0.44, 0.035, 6, 48),
+      new THREE.MeshBasicMaterial({
+        color: 0x38bdf8,
+        transparent: true,
+        opacity: 0.18,
+        depthWrite: false
+      })
+    );
+    haloRing.rotation.x = Math.PI / 2;
+    haloRing.position.y = 0.01;
+    scene.add(haloRing);
+  }
+
+  // Lightweight ambient depth motes (32 normal / 14 Eco / off in Reduce Motion)
+  let motePoints = null;
+  let moteBaseY = null;
+  if (options.motes !== false && !isMotionReduced()) {
+    const ecoInit =
+      PlatformBridge && typeof PlatformBridge.isEcoMode === 'function'
+        ? PlatformBridge.isEcoMode()
+        : false;
+    const moteCount = ecoInit ? 14 : 32;
+    const motePos = new Float32Array(moteCount * 3);
+    const moteCol = new Float32Array(moteCount * 3);
+    moteBaseY = new Float32Array(moteCount);
+    const spread = options.moteSpread || 16;
+    const cSky = new THREE.Color(0x7dd3fc);
+    const cViolet = new THREE.Color(0xc4b5fd);
+    const cGold = new THREE.Color(0xfde68a);
+    for (let i = 0; i < moteCount; i++) {
+      // Deterministic pseudo-random distribution for calm, even cosmic framing
+      const a = i * 2.3999632;
+      const rad = spread * (0.28 + 0.72 * Math.sqrt((i + 0.5) / moteCount));
+      const y = 0.8 + ((i * 7) % 13) * 0.48;
+      motePos[i * 3] = Math.cos(a) * rad;
+      motePos[i * 3 + 1] = y;
+      motePos[i * 3 + 2] = Math.sin(a) * rad;
+      moteBaseY[i] = y;
+      const pick = i % 3 === 0 ? cSky : i % 3 === 1 ? cViolet : cGold;
+      moteCol[i * 3] = pick.r;
+      moteCol[i * 3 + 1] = pick.g;
+      moteCol[i * 3 + 2] = pick.b;
+    }
+    const moteGeo = new THREE.BufferGeometry();
+    moteGeo.setAttribute('position', new THREE.BufferAttribute(motePos, 3));
+    moteGeo.setAttribute('color', new THREE.BufferAttribute(moteCol, 3));
+    const moteMat = new THREE.PointsMaterial({
+      size: 0.14,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.48,
+      depthWrite: false
+    });
+    motePoints = new THREE.Points(moteGeo, moteMat);
+    motePoints.renderOrder = -1;
+    scene.add(motePoints);
   }
 
   function applySize() {
@@ -745,6 +835,16 @@ export function createLabContext(canvas, options = {}) {
       lastFrameTime = now;
       const dt = Math.min(Math.max(rawDt, 0.001), 0.05);
 
+      if (motePoints && moteBaseY) {
+        const t = now * 0.00055;
+        motePoints.rotation.y = t * 0.16;
+        const posAttr = motePoints.geometry.attributes.position;
+        for (let i = 0; i < moteBaseY.length; i++) {
+          posAttr.setY(i, moteBaseY[i] + Math.sin(t * 2.1 + i * 0.9) * 0.22);
+        }
+        posAttr.needsUpdate = true;
+      }
+
       if (typeof tickFn === 'function') {
         tickFn(dt, now * 0.001);
       }
@@ -835,9 +935,13 @@ export function attachTouchOrbit(camera, canvas, opts = {}) {
   const minRadius = opts.minRadius !== undefined ? opts.minRadius : 4;
   const maxRadius = opts.maxRadius !== undefined ? opts.maxRadius : 26;
 
-  let radius = initRadius;
+  const reduced = isMotionReduced();
+  let radius = reduced || opts.noIntro ? initRadius : clamp(initRadius * 1.18, minRadius, maxRadius);
   let theta = initTheta;
   let phi = initPhi;
+  let targetRadius = initRadius;
+  let targetTheta = initTheta;
+  let targetPhi = initPhi;
   const target = initTarget.clone();
 
   const pointers = new Map();
@@ -845,6 +949,9 @@ export function attachTouchOrbit(camera, canvas, opts = {}) {
   let lastTapTime = 0;
   let downStart = null;
   let movedDist = 0;
+  let dampRafId = 0;
+  let lastDampTime = 0;
+  let disposed = false;
 
   const prevTouchAction = canvas.style.touchAction;
   canvas.style.touchAction = 'none';
@@ -862,12 +969,55 @@ export function attachTouchOrbit(camera, canvas, opts = {}) {
     camera.lookAt(target);
   }
 
+  function scheduleDamp() {
+    if (disposed || dampRafId) return;
+    if (isMotionReduced()) {
+      radius = targetRadius;
+      theta = targetTheta;
+      phi = targetPhi;
+      update();
+      return;
+    }
+    lastDampTime = 0;
+    const step = (now) => {
+      dampRafId = 0;
+      if (disposed) return;
+      const dt = lastDampTime > 0 ? Math.min(Math.max((now - lastDampTime) / 1000, 0.001), 0.05) : 1 / 60;
+      lastDampTime = now;
+      const lerp = 1 - Math.exp(-12 * dt);
+      theta += (targetTheta - theta) * lerp;
+      phi += (targetPhi - phi) * lerp;
+      radius += (targetRadius - radius) * lerp;
+      const done =
+        Math.abs(targetTheta - theta) < 0.0012 &&
+        Math.abs(targetPhi - phi) < 0.0012 &&
+        Math.abs(targetRadius - radius) < 0.008;
+      if (done) {
+        theta = targetTheta;
+        phi = targetPhi;
+        radius = targetRadius;
+      }
+      update();
+      if (!done) {
+        dampRafId = requestAnimationFrame(step);
+      }
+    };
+    dampRafId = requestAnimationFrame(step);
+  }
+
   function reset() {
-    radius = initRadius;
-    theta = initTheta;
-    phi = initPhi;
+    targetRadius = initRadius;
+    targetTheta = initTheta;
+    targetPhi = initPhi;
     target.copy(initTarget);
-    update();
+    if (isMotionReduced()) {
+      radius = initRadius;
+      theta = initTheta;
+      phi = initPhi;
+      update();
+    } else {
+      scheduleDamp();
+    }
   }
 
   function getPinchDistance() {
@@ -904,14 +1054,14 @@ export function attachTouchOrbit(camera, canvas, opts = {}) {
 
     if (pointers.size === 1) {
       movedDist += Math.abs(dx) + Math.abs(dy);
-      theta -= dx * 0.009;
-      phi = clamp(phi - dy * 0.009, minPhi, maxPhi);
-      update();
+      targetTheta -= dx * 0.009;
+      targetPhi = clamp(targetPhi - dy * 0.009, minPhi, maxPhi);
+      scheduleDamp();
     } else if (pointers.size === 2) {
       const dist = getPinchDistance();
       if (lastPinchDist > 4 && dist > 4) {
-        radius = clamp(radius * (lastPinchDist / dist), minRadius, maxRadius);
-        update();
+        targetRadius = clamp(targetRadius * (lastPinchDist / dist), minRadius, maxRadius);
+        scheduleDamp();
       }
       lastPinchDist = dist;
     }
@@ -952,8 +1102,8 @@ export function attachTouchOrbit(camera, canvas, opts = {}) {
   function onWheel(e) {
     e.preventDefault();
     const factor = e.deltaY > 0 ? 1.09 : 0.92;
-    radius = clamp(radius * factor, minRadius, maxRadius);
-    update();
+    targetRadius = clamp(targetRadius * factor, minRadius, maxRadius);
+    scheduleDamp();
   }
 
   canvas.addEventListener('pointerdown', onPointerDown);
@@ -963,8 +1113,16 @@ export function attachTouchOrbit(camera, canvas, opts = {}) {
   canvas.addEventListener('wheel', onWheel, { passive: false });
 
   update();
+  if (!reduced && !opts.noIntro) {
+    scheduleDamp();
+  }
 
   function dispose() {
+    disposed = true;
+    if (dampRafId) {
+      cancelAnimationFrame(dampRafId);
+      dampRafId = 0;
+    }
     canvas.removeEventListener('pointerdown', onPointerDown);
     canvas.removeEventListener('pointermove', onPointerMove);
     canvas.removeEventListener('pointerup', onPointerUp);

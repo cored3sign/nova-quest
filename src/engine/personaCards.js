@@ -487,6 +487,162 @@ export const PERSONA_CARDS = [
     ],
     victoryLine: 'Model converged! Understanding how AI predicts tokens makes you a sharper thinker in the AI era.',
     earthFact: 'Modern Large Language Models on Earth use the 2017 Transformer "Self-Attention" architecture to weigh relationships across words.'
+  },
+
+  // ===================== CHEMISTRY · VALENCE (4) =====================
+  {
+    id: 'chem-w1',
+    moduleId: 'chemistry',
+    world: 1,
+    name: 'ATOMOS',
+    title: 'Nucleus Architect',
+    civilization: 'Observatory World',
+    rarity: 'Common',
+    accent: '#2DD4BF',
+    secondary: '#38BDF8',
+    motif: 'goggles',
+    introLines: [
+      'Welcome to VALENCE! I am ATOMOS, keeper of the Atomic Foundry.',
+      'Everything you can touch—stars, oceans, your own hands—is built from just protons, neutrons, and dancing electrons.',
+      'Let us assemble an atom inside our 3D chamber and read the periodic table!'
+    ],
+    victoryLine: 'Elemental mastery! You nailed atomic structure and periodic patterns—claim my card!',
+    earthFact: 'On your home world, Earth, Dmitri Mendeleev spotted repeating patterns and left blank spaces for undiscovered elements.'
+  },
+  {
+    id: 'chem-w2',
+    moduleId: 'chemistry',
+    world: 2,
+    name: 'VALENCIA',
+    title: 'Bond Weaver',
+    civilization: 'Observatory World',
+    rarity: 'Rare',
+    accent: '#38BDF8',
+    secondary: '#2DD4BF',
+    motif: 'diamond-visor',
+    introLines: [
+      'Valence shells aligned! Call me VALENCIA.',
+      'Atoms trade or share outer electrons like cosmic puzzle pieces, locking into every crystal, protein, and drop of water.',
+      'Spin our 3D molecules and watch ionic sparks and covalent bridges form!'
+    ],
+    victoryLine: 'Strong bond! You shaped molecules in 3D just like a real chemist.',
+    earthFact: 'Water’s bent 104.5° shape lets Earth ice float on oceans, insulating underwater life all winter.'
+  },
+  {
+    id: 'chem-w3',
+    moduleId: 'chemistry',
+    world: 3,
+    name: 'TITRA',
+    title: 'Phase Alchemist',
+    civilization: 'Observatory World',
+    rarity: 'Epic',
+    accent: '#F59E0B',
+    secondary: '#2DD4BF',
+    motif: 'lantern',
+    introLines: [
+      'Hear that fizz? I am TITRA, steward of Reactions & pH.',
+      'Every reaction conserves every single atom—just rearranging energy, color, and phase from solid ice to bouncing gas.',
+      'Balance the chamber and dial our glowing titration beaker to neutral!'
+    ],
+    victoryLine: 'Perfect balance! Mass stays conserved and your intuition is razor sharp.',
+    earthFact: 'Earth pioneer Antoine Lavoisier proved in the 1780s that matter is never created or destroyed in a sealed reaction.'
+  },
+  {
+    id: 'chem-w4',
+    moduleId: 'chemistry',
+    world: 4,
+    name: 'CATALYST',
+    title: 'Lattice Forger',
+    civilization: 'Observatory World',
+    rarity: 'Mythic',
+    accent: '#A78BFA',
+    secondary: '#2DD4BF',
+    motif: 'star-crown',
+    introLines: [
+      'Welcome to the Frontier Forge! I am CATALYST.',
+      'Lower the energy hill with a catalyst, balance reversible streams at equilibrium, and weave carbon into diamond or graphene.',
+      'Let us engineer the materials that shape the future!'
+    ],
+    victoryLine: 'Activation barrier cleared! You unlocked the secrets of modern materials chemistry.',
+    earthFact: 'Graphene—a single sheet of Earth carbon hexagons just one atom thick—is stronger than steel yet bends like silk.'
+  },
+
+  // ===================== ENGINEERING & ARCHITECTURE · FOUNDATION (4) =====================
+  {
+    id: 'eng-w1',
+    moduleId: 'engineering-architecture',
+    world: 1,
+    name: 'TRUSS',
+    title: 'Span Builder',
+    civilization: 'Cyber-Lattice World',
+    rarity: 'Common',
+    accent: '#38BDF8',
+    secondary: '#94A3B8',
+    motif: 'grid-visor',
+    introLines: [
+      'Hard hats ready! I am TRUSS, lead structural builder on FOUNDATION.',
+      'Every bridge and sky-deck is a tug-of-war between tension pulls and compression squeezes—and triangles win every time.',
+      'Step into our 3D canyon lab and brace the span!'
+    ],
+    victoryLine: 'Solid structure! Not a single beam buckled under load—keep my card!',
+    earthFact: 'On your home world, Earth, ancient Roman concrete domes and modern truss bridges both route heavy loads safely into the ground.'
+  },
+  {
+    id: 'eng-w2',
+    moduleId: 'engineering-architecture',
+    world: 2,
+    name: 'COG',
+    title: 'Torque Mechanic',
+    civilization: 'Cyber-Lattice World',
+    rarity: 'Rare',
+    accent: '#F59E0B',
+    secondary: '#38BDF8',
+    motif: 'goggles',
+    introLines: [
+      'Gears meshing cleanly! I am COG.',
+      'With clever levers, pulleys, and gear ratios, a tiny push can lift a whole space capsule into the sky.',
+      'Tune the drive ratio and watch mechanical advantage multiply your force!'
+    ],
+    victoryLine: 'Smooth torque! You traded speed for unstoppable lifting power.',
+    earthFact: 'Earth’s Archimedes famously declared that given a lever long enough and a place to stand, he could move the world.'
+  },
+  {
+    id: 'eng-w3',
+    moduleId: 'engineering-architecture',
+    world: 3,
+    name: 'SOLARA',
+    title: 'Grid Architect',
+    civilization: 'Cyber-Lattice World',
+    rarity: 'Epic',
+    accent: '#34D399',
+    secondary: '#38BDF8',
+    motif: 'visor-leaf',
+    introLines: [
+      'Sunlight at 100%! I am SOLARA, steward of Energy & Control Systems.',
+      'Clean microgrids, pressurized hydraulics, and smart feedback loops keep whole habitats glowing day and night.',
+      'Balance the batteries and steady our hovering drone against the wind!'
+    ],
+    victoryLine: 'Grid locked at green! You harmonized power, fluid pressure, and control loops.',
+    earthFact: 'On Earth, Blaise Pascal’s fluid pressure law powers everything from bicycle brakes to giant rescue cranes.'
+  },
+  {
+    id: 'eng-w4',
+    moduleId: 'engineering-architecture',
+    world: 4,
+    name: 'VITRUVIA',
+    title: 'Master Urbanist',
+    civilization: 'Habitat World',
+    rarity: 'Mythic',
+    accent: '#FB7185',
+    secondary: '#FDE68A',
+    motif: 'aurora-crown',
+    introLines: [
+      'Welcome to the Sky Pavilion! I am VITRUVIA.',
+      'Great architecture dances with sunlight, absorbs earthquakes with swaying dampers, and gives communities lush places to thrive.',
+      'Shape our sustainable 3D district and bring every blueprint to life!'
+    ],
+    victoryLine: 'Timeless design! Strength, utility, and beauty came together in your city.',
+    earthFact: 'Taipei 101 on Earth hangs a 660-metric-ton golden steel pendulum inside its crown to calm typhoon and earthquake sway.'
   }
 ];
 
@@ -525,7 +681,9 @@ export const NANO_ART_IDS = new Set([
   'alg-w1', 'alg-w2', 'alg-w3', 'alg-w4',
   'psy-w1', 'psy-w2', 'psy-w3', 'psy-w4',
   'art-w1', 'art-w2', 'art-w3', 'art-w4',
-  'cs-w1', 'cs-w2', 'cs-w3', 'cs-w4'
+  'cs-w1', 'cs-w2', 'cs-w3', 'cs-w4',
+  'chem-w1', 'chem-w2', 'chem-w3', 'chem-w4',
+  'eng-w1', 'eng-w2', 'eng-w3', 'eng-w4'
 ]);
 
 /**

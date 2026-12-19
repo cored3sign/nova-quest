@@ -76,6 +76,32 @@ export const MODULE_CATALOG = [
     secondaryAccent: '#38BDF8',
     levelCount: 10,
     worldCount: 4
+  },
+  {
+    id: 'chemistry',
+    name: 'Chemistry',
+    codename: 'VALENCE',
+    status: 'available',
+    focusTag: 'Atoms, Bonds & Transformations',
+    tagline: 'Assemble 3D molecules, balance reactions, explore pH, and see why matter transforms.',
+    icon: 'flask-conical',
+    accent: '#2DD4BF',
+    secondaryAccent: '#38BDF8',
+    levelCount: 10,
+    worldCount: 4
+  },
+  {
+    id: 'engineering-architecture',
+    name: 'Engineering & Architecture',
+    codename: 'FOUNDATION',
+    status: 'available',
+    focusTag: 'Structures, Machines & Human Design',
+    tagline: 'Stress-test 3D bridges, gears, solar microgrids, and human-centered inventions from blueprint up.',
+    icon: 'drafting-compass',
+    accent: '#38BDF8',
+    secondaryAccent: '#F59E0B',
+    levelCount: 10,
+    worldCount: 4
   }
 ];
 
@@ -115,18 +141,7 @@ export const UNCHARTED_SYSTEMS = [
     accent: '#FBBF24'
   },
 
-  // ---- SCIENCES (4) ----
-  {
-    id: 'chemistry',
-    name: 'Chemistry',
-    codename: 'VALENCE',
-    status: 'undiscovered',
-    sector: 'Sciences',
-    focusTag: 'Atoms, Bonds & Transformations',
-    tagline: 'Assemble 3D molecules, balance reactions, explore pH, and see why matter transforms.',
-    icon: 'flask-conical',
-    accent: '#2DD4BF'
-  },
+  // ---- SCIENCES (3) ----
   {
     id: 'biology-genetics',
     name: 'Biology & Genetics',
@@ -308,7 +323,7 @@ export const UNCHARTED_SYSTEMS = [
     accent: '#FB7185'
   },
 
-  // ---- ARTS, MIND & MAKING (4) ----
+  // ---- ARTS, MIND & MAKING (3) ----
   {
     id: 'music-theory',
     name: 'Music Theory & Acoustics',
@@ -341,17 +356,6 @@ export const UNCHARTED_SYSTEMS = [
     tagline: 'Build a venture from spark to launch—balancing curiosity, customer needs, teamwork, and ethics.',
     icon: 'briefcase',
     accent: '#34D399'
-  },
-  {
-    id: 'engineering-architecture',
-    name: 'Engineering & Architecture',
-    codename: 'FOUNDATION',
-    status: 'undiscovered',
-    sector: 'Arts, Mind & Making',
-    focusTag: 'Structures, Machines & Human Design',
-    tagline: 'Stress-test 3D bridges, gears, solar microgrids, and human-centered inventions from blueprint up.',
-    icon: 'drafting-compass',
-    accent: '#38BDF8'
   }
 ];
 
@@ -361,7 +365,9 @@ const LOADERS = {
   'algebra-functions': () => import('./algebra-functions/index.js'),
   'psychology-mind': () => import('./psychology-mind/index.js'),
   'visual-art-design': () => import('./visual-art-design/index.js'),
-  'computer-science': () => import('./computer-science/index.js')
+  'computer-science': () => import('./computer-science/index.js'),
+  chemistry: () => import('./chemistry/index.js'),
+  'engineering-architecture': () => import('./engineering-architecture/index.js')
 };
 
 const loadedCache = {};

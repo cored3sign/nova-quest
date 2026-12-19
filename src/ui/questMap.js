@@ -2,6 +2,7 @@ import { getActiveModule } from '../modules/registry.js';
 import { getGradeBand } from '../engine/gradeBands.js';
 import {
   state,
+  setEasyMode,
   getModuleState,
   totalStars,
   isLevelUnlocked,
@@ -76,7 +77,7 @@ function openLockedWarpSheet(lv, mod) {
           Normally unlocks after earning at least 1 Star in ${escapeHtml(mod.moonLabel)} ${lv.id - 1}.
         </p>
       </div>
-      <button id="sheetCloseBtn" type="button" aria-label="Close" class="w-9 h-9 rounded-xl bg-night border border-white/10 text-slate-300 hover:text-white flex items-center justify-center shrink-0">
+      <button id="sheetCloseBtn" type="button" aria-label="Close" class="w-11 h-11 rounded-xl bg-night border border-white/10 text-slate-300 hover:text-white flex items-center justify-center shrink-0">
         <i data-lucide="x" class="w-4 h-4"></i>
       </button>
     </div>
@@ -325,11 +326,19 @@ export function renderQuestMap(container, actions = {}) {
       </div>
 
       <div class="flex items-center justify-between gap-2 pt-2 border-t border-white/10 text-[11px] flex-wrap">
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 flex-wrap">
           <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-mono font-bold" style="background:${grade.accent}22; color:${grade.accent};">
             <i data-lucide="${escapeHtml(grade.icon)}" class="w-3 h-3"></i>
             <span>${escapeHtml(grade.label)}</span>
           </span>
+          <button id="mapEasyModeBtn" type="button" aria-pressed="${state.easyMode ? 'true' : 'false'}" class="inline-flex items-center gap-1 px-3 py-1.5 min-h-[34px] rounded-full font-mono font-bold border transition ${
+            state.easyMode
+              ? 'easy-pill-on bg-mintPop/20 border-mintPop/50 text-mintPop'
+              : 'bg-night border-white/15 text-slate-300 hover:border-mintPop/40 hover:text-white'
+          }">
+            <i data-lucide="sparkles" class="w-3 h-3"></i>
+            <span>${state.easyMode ? 'Play Mode ON' : 'Easy Mode'}</span>
+          </button>
           <span class="inline-flex items-center gap-1 text-amber-300 font-mono font-bold tabular-nums">
             <i data-lucide="flame" class="w-3 h-3 fill-amber-400"></i>
             <span>${Number(modState.streak) || 1}d streak</span>
@@ -520,6 +529,25 @@ export function renderQuestMap(container, actions = {}) {
     if (newNode) {
       burstAt(newNode, { count: 18, distance: 72, colors: ['#38BDF8', '#34D399', '#FDE68A'] });
     }
+  }
+
+  const easyBtn = container.querySelector('#mapEasyModeBtn');
+  if (easyBtn) {
+    easyBtn.addEventListener('click', () => {
+      SFX.tap();
+      setEasyMode(!state.easyMode);
+      showToast(
+        state.easyMode
+          ? 'Easy / Play Mode ON — jump right into 3D play!'
+          : 'Standard Mode restored',
+        state.easyMode ? 'success' : 'info'
+      );
+      if (typeof currentActions.onRefresh === 'function') {
+        currentActions.onRefresh();
+      } else {
+        renderQuestMap(container, currentActions);
+      }
+    });
   }
 
   const switchBtn = container.querySelector('#mapSwitchSystemBtn');

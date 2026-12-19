@@ -141,10 +141,10 @@ export function mountGalaxy3DBrowser(containerEl, hooks = {}) {
   const planetNodes = [];
   const pickableMeshes = [];
 
-  // 6 Playable Worlds on spacious inner orbits
-  const innerRadii = [3.2, 4.6, 6.0, 7.4, 8.8, 10.1];
-  const innerSpeeds = [0.22, -0.17, 0.14, -0.11, 0.09, -0.075];
-  const innerPhases = [0.2, 1.3, 2.4, 3.5, 4.6, 5.6];
+  // 8 Playable Worlds on spacious inner orbits
+  const innerRadii = [3.0, 4.1, 5.2, 6.3, 7.4, 8.5, 9.6, 10.7];
+  const innerSpeeds = [0.22, -0.18, 0.15, -0.125, 0.105, -0.09, 0.078, -0.068];
+  const innerPhases = [0.15, 0.95, 1.75, 2.55, 3.35, 4.15, 4.95, 5.75];
 
   MODULE_CATALOG.forEach((mod, idx) => {
     const arch = getSystemArchetype(mod);
@@ -249,9 +249,9 @@ export function mountGalaxy3DBrowser(containerEl, hooks = {}) {
     });
   });
 
-  // 25 Uncharted Frontiers on outer harmonious belt
+  // 22 Uncharted Frontiers on outer harmonious belt
   const outerRing = new THREE.Mesh(
-    new THREE.TorusGeometry(12.2, 0.02, 6, 64),
+    new THREE.TorusGeometry(12.6, 0.02, 6, 64),
     new THREE.MeshBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.22 })
   );
   outerRing.rotation.x = Math.PI / 2;
@@ -259,7 +259,7 @@ export function mountGalaxy3DBrowser(containerEl, hooks = {}) {
 
   UNCHARTED_SYSTEMS.forEach((sys, idx) => {
     const arch = getSystemArchetype(sys);
-    const radius = 11.4 + (idx % 3) * 0.9;
+    const radius = 11.8 + (idx % 3) * 0.9;
     const angle = (idx / UNCHARTED_SYSTEMS.length) * Math.PI * 2;
     const group = new THREE.Group();
     const colorHex = hexToThreeColor(arch.accent);

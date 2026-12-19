@@ -1,5 +1,15 @@
 # Changelog
 
+## 5.0.0 — 2026-12-19
+- **Launched 7th & 8th Playable 3D Star Systems — Chemistry (`VALENCE`) & Engineering & Architecture (`FOUNDATION`):** Expanding Nova Quest to **8 Playable Star Systems (80 Interactive 3D Labs & Scenes, 240 Vector SVG Comics, 400 Questions, 32 Full-Bleed Nano Banana Persona Cards, 80 Earth History Relics)** + **22 Uncharted Deep Space Frontiers**:
+  - **Chemistry (`VALENCE`):** Inside the Atom, Periodic Table Patterns, Ionic & Covalent Bonding, Molecular Shapes & VSEPR, Balancing Reactions, Acids/Bases & pH, States of Matter, Reaction Speed & Catalysts, Chemical Equilibrium, and Organic Chains & Allotropes. Guides: *ATOMOS*, *VALENCIA*, *TITRA*, *CATALYST*.
+  - **Engineering & Architecture (`FOUNDATION`):** Tension/Compression & Trusses, Arches/Domes & Cantilevers, Levers/Pulleys & Advantage, Gear Ratios & Torque, Solar Microgrids, Fluid Flow & Hydraulics, Feedback Loops & Control, Passive Solar Design, Earthquake-Resilient Towers, and Sustainable City Masterplan. Guides: *TRUSS*, *COG*, *SOLARA*, *VITRUVIA*.
+- **Easy / Play Mode Toggle (`state.easyMode`):** One-tap toggle in Quest Map, Stage 1, and Settings that reduces text density, opens lessons directly on an interactive 3D Concept Explainer, highlights the **3D Lab** quick-play CTA, and offers free 1-tap **Visual Clues** in Check-In.
+- **Dimensional 3D Rendering Upgrade & Stage-1 3D Explainers (`src/engine/renderer3d.js`, `src/ui/explainer3d.js`):**
+  - Studio hemisphere bounce + warm key + cyan fill + violet rim lighting, subtle WebGL `FogExp2` depth atmosphere, glowing floor horizon ring, ambient floating depth motes (halved in Eco mode, off in Reduce Motion), and frame-rate-independent spring-damped `attachTouchOrbit` with gentle intro dolly-in.
+  - Brand-new spin-and-tap **Interactive 3D Concept Explainers** themed to all 8 Star Systems directly inside Stage 1 ("See It").
+- **Dimensional UI Depth & Helium Critique Swarm Refinements:** Layered cosmic shadows and theme-aware `.stage-3d-frame` radial stage backdrops, inset specular highlights on `.btn-game` controls, Chrome 69 `top/right/bottom/left` replacements for `inset:`, Canvas2D `TorusGeometry` arc parity, gear `BufferGeometry` disposal, zero duplicate `GridHelper`s across all 20 new labs, and larger ≥38–44px mobile tap targets.
+
 ## 4.9.0 — 2026-12-15
 - **Complete 9-Point Game-Feel & Motion Overhaul (guided by `HKUDS/Game-Anything`):**
   1. **Shared 3D Lab-Complete Celebration (`celebrateLabComplete`):** Expanding emerald ring, radial sparkle burst, and subtle canvas push across all **60 interactive 3D labs** while keeping HUD controls rock-steady.

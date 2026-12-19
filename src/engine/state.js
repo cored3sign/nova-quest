@@ -21,7 +21,11 @@ function createDefaultModuleState(moduleId = 'physics') {
     'visual-art-design':
       "Welcome to ATELIER! I'm Coach Nova. Ask me about light and shadow, color harmony, perspective vanishing points, or for a tip inside any 3D studio.",
     'computer-science':
-      "System ready on CIPHER! I'm Coach Nova. Ask me how binary becomes Python or C#, how blockchains verify hashes, how neural networks and LLMs learn, or for a clue on any 3D tech lab."
+      "System ready on CIPHER! I'm Coach Nova. Ask me how binary becomes Python or C#, how blockchains verify hashes, how neural networks and LLMs learn, or for a clue on any 3D tech lab.",
+    chemistry:
+      "Welcome to VALENCE! I'm Coach Nova. Ask me how atoms share electrons, why acids and bases neutralize, how catalysts speed reactions, or for a hint inside any 3D chemistry lab.",
+    'engineering-architecture':
+      "Blueprints open on FOUNDATION! I'm Coach Nova. Ask me how triangles lock up bridges, why gear ratios trade speed for torque, how passive solar cools buildings, or for a clue in any 3D build lab."
   };
   const welcome =
     welcomes[moduleId] ||
@@ -58,6 +62,7 @@ function createDefaultState() {
     sound: true,
     music: true,
     ambient: true,
+    easyMode: false,
     reduceMotion: false,
     sandboxAll: false,
     ecoMode: false,
@@ -271,6 +276,7 @@ export function loadState() {
         state.sound = parsed.sound !== undefined ? Boolean(parsed.sound) : true;
         state.music = parsed.music !== undefined ? Boolean(parsed.music) : true;
         state.ambient = parsed.ambient !== undefined ? Boolean(parsed.ambient) : true;
+        state.easyMode = Boolean(parsed.easyMode);
         state.reduceMotion = Boolean(parsed.reduceMotion);
         state.sandboxAll = Boolean(parsed.sandboxAll);
         state.ecoMode = Boolean(parsed.ecoMode);
@@ -1092,6 +1098,7 @@ export function exportProgressCode() {
     gradeLevel: state.gradeLevel,
     goal: state.goal,
     activeModuleId: state.activeModuleId,
+    easyMode: Boolean(state.easyMode),
     streak: state.streak,
     lastPlayDate: state.lastPlayDate,
     xp: state.xp,
@@ -1146,6 +1153,7 @@ export function importProgressCode(code) {
     if (GRADE_BANDS.some((g) => g.id === parsed.gradeLevel)) state.gradeLevel = parsed.gradeLevel;
     if (typeof parsed.goal === 'string' && parsed.goal.trim()) state.goal = parsed.goal.trim();
     if (MODULE_CATALOG.some((m) => m.id === parsed.activeModuleId)) state.activeModuleId = parsed.activeModuleId;
+    if (parsed.easyMode !== undefined) state.easyMode = Boolean(parsed.easyMode);
     state.streak = Math.max(1, Number(parsed.streak) || 1);
     state.lastPlayDate = typeof parsed.lastPlayDate === 'string' ? parsed.lastPlayDate : getTodayStr();
     state.xp = Math.max(0, Number(parsed.xp) || 0);
@@ -1384,4 +1392,10 @@ export function claimEarthRelic(relicId) {
   state.xp = (Number(state.xp) || 0) + xpGain;
   saveState();
   return { newlyFound: true, stardustGain, xpGain };
+}
+
+export function setEasyMode(enabled) {
+  state.easyMode = Boolean(enabled);
+  saveState();
+  return state.easyMode;
 }

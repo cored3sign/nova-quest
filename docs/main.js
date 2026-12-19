@@ -43,19 +43,7 @@
       accent: '#FBBF24'
     },
 
-    // Sciences (4)
-    {
-      id: 'chemistry',
-      name: 'Chemistry',
-      codename: 'VALENCE',
-      sector: 'Sciences',
-      focusTag: 'Atoms, Bonds & Transformations',
-      tagline: 'Assemble 3D molecules, balance reactions, explore pH, and see why matter transforms.',
-      signalTitle: 'Molecular Bond Echo',
-      signal: 'Chemistry is nature\u2019s creative kitchen\u2014rearranging the exact same tiny atoms into sparkling diamonds, rising bread, glowing fireflies, and life-saving medicines.',
-      icon: 'flask-conical',
-      accent: '#2DD4BF'
-    },
+    // Sciences (3)
     {
       id: 'biology-genetics',
       name: 'Biology & Genetics',
@@ -289,18 +277,6 @@
       signal: 'Entrepreneurship turns empathy and creative curiosity into real products and services\u2014teaching you how to listen to real people, build scrappy prototypes, and create lasting value.',
       icon: 'briefcase',
       accent: '#34D399'
-    },
-    {
-      id: 'engineering-architecture',
-      name: 'Engineering & Architecture',
-      codename: 'FOUNDATION',
-      sector: 'Arts, Mind & Making',
-      focusTag: 'Structures, Machines & Human Design',
-      tagline: 'Stress-test 3D bridges, gears, solar microgrids, and human-centered inventions from blueprint up.',
-      signalTitle: 'Structural Load Pulse',
-      signal: 'Engineering and architecture blend physics, geometry, and human empathy to transform steel, timber, circuits, and sunlight into soaring bridges, clean microgrids, and inspiring spaces.',
-      icon: 'drafting-compass',
-      accent: '#38BDF8'
     }
   ];
 

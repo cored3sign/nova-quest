@@ -5,6 +5,7 @@ import {
   saveState,
   resetState,
   setGradeLevel,
+  setEasyMode,
   recordEcoOrSafe3DUse,
   exportProgressCode,
   importProgressCode
@@ -93,7 +94,7 @@ function renderSettingsCard() {
         <i data-lucide="sliders-horizontal" class="w-4 h-4 text-skyPop"></i>
         <h3 class="font-display text-xl font-bold text-white">Settings</h3>
       </div>
-      <button id="settingsCloseBtn" type="button" aria-label="Close Settings" class="w-8 h-8 rounded-xl bg-night border border-white/10 text-slate-300 hover:text-white flex items-center justify-center transition">
+      <button id="settingsCloseBtn" type="button" aria-label="Close Settings" class="w-11 h-11 rounded-xl bg-night border border-white/10 text-slate-300 hover:text-white flex items-center justify-center transition">
         <i data-lucide="x" class="w-4 h-4"></i>
       </button>
     </div>
@@ -123,6 +124,19 @@ function renderSettingsCard() {
           }).join('')}
         </div>
       </div>
+
+      <button id="setEasyModeBtn" type="button" aria-pressed="${state.easyMode ? 'true' : 'false'}" class="w-full p-3.5 rounded-2xl bg-night border ${state.easyMode ? 'border-mintPop/45' : 'border-white/10'} flex items-center justify-between gap-3 text-left hover:border-mintPop/40 transition">
+        <div class="flex items-center gap-3 min-w-0">
+          <i data-lucide="sparkles" class="w-4 h-4 ${state.easyMode ? 'text-mintPop' : 'text-slate-400'} shrink-0"></i>
+          <div class="min-w-0">
+            <span class="font-medium text-white block">Easy / Play Mode</span>
+            <span class="text-[11px] text-slate-300 block">Less reading, more 3D play &amp; free visual clues</span>
+          </div>
+        </div>
+        <span class="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold shrink-0 ${
+          state.easyMode ? 'bg-mintPop/20 text-mintPop' : 'bg-slate-700 text-slate-300'
+        }">${state.easyMode ? 'ON' : 'OFF'}</span>
+      </button>
 
       ${activeMod ? `
         <button id="setRetakeBaselineBtn" type="button" class="w-full p-3.5 rounded-2xl bg-night border border-violetPop/35 hover:border-violetPop/60 flex items-center justify-between gap-3 text-left transition">
@@ -258,7 +272,7 @@ function renderSettingsCard() {
             spellcheck="false"
             class="flex-1 min-w-0 bg-surface border border-white/15 rounded-xl px-3 py-2 text-xs font-mono text-white placeholder-slate-400 focus:outline-none focus:border-violetPop"
           />
-          <button id="setApiKeyEyeBtn" type="button" aria-label="Toggle API key visibility" class="w-9 h-9 rounded-xl bg-surface border border-white/15 text-slate-300 hover:text-white flex items-center justify-center shrink-0">
+          <button id="setApiKeyEyeBtn" type="button" aria-label="Toggle API key visibility" class="w-11 h-11 rounded-xl bg-surface border border-white/15 text-slate-300 hover:text-white flex items-center justify-center shrink-0">
             <i data-lucide="${showKeyPlain ? 'eye-off' : 'eye'}" class="w-4 h-4"></i>
           </button>
         </div>
@@ -335,7 +349,7 @@ function renderSettingsCard() {
 
     <div class="pt-1 flex items-center justify-between text-[11px] font-mono text-slate-400">
       <span>${escapeHtml(platformLabel)}</span>
-      <span>Nova Quest v3.0</span>
+      <span>Nova Quest v5.0.0</span>
     </div>
   `;
 
@@ -394,6 +408,23 @@ function renderSettingsCard() {
       SFX.tap();
       SFX.syncAudio();
       renderSettingsCard();
+    });
+  }
+
+  const easyModeBtn = card.querySelector('#setEasyModeBtn');
+  if (easyModeBtn) {
+    easyModeBtn.addEventListener('click', () => {
+      SFX.tap();
+      setEasyMode(!state.easyMode);
+      showToast(
+        state.easyMode
+          ? 'Easy / Play Mode ON — 3D explainers & visual clues active!'
+          : 'Standard Explorer Mode restored',
+        state.easyMode ? 'success' : 'info'
+      );
+      renderSettingsCard();
+      if (typeof settingsHooks.onEasyModeChange === 'function') settingsHooks.onEasyModeChange(state.easyMode);
+      if (typeof settingsHooks.onStateChange === 'function') settingsHooks.onStateChange();
     });
   }
 
