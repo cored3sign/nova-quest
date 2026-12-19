@@ -1,5 +1,20 @@
 # Changelog
 
+## 6.0.0 — 2026-12-19 (Nova Quest 2.0 — Total Unity-Style 3D Visual Overhaul)
+- **Unity PBR Rendering Engine (`src/engine/pbrEngine.js`, `src/engine/renderer3d.js`):**
+  - Procedural studio/cosmic environment reflections (`PMREMGenerator`) so every metallic & glossy material across all **80 3D labs** gleams with real specular depth.
+  - `ACESFilmicToneMapping` (`1.18` exposure) + `THREE.sRGBEncoding`, volumetric additive bloom halo sprites (`createGlowSprite`), inverted nebula backdrop domes (`createCosmicBackdropDome`), and 6 crisp procedural surface textures (`planet-banded`, `planet-cyber`, `planet-crater`, `brushed-metal`, `nebula-dome`, `holo-grid`).
+  - Safe Canvas2D fallback support for `Sprite` bloom halos and zero-cost skipping of backdrop domes.
+- **Full-Viewport 3D Planetary Quest Map (`src/ui/questMap3d.js`, `src/ui/questMap.js`):**
+  - Default Quest Map is now a live, full-screen **3D Star System Orbit Map** with a textured central Hero Planet, atmospheric rings, 10 orbiting Moons with 3D star satellites, pulsing beacon + hovering animated Explorer Rocket on the active Moon, raycast tap selection, floating projected badges, and a glassmorphic bottom Moon Dock (`3D | List` toggle preserved).
+- **Unity-Grade Stage-1 3D Explainers with Live Hotspot Pins & Exploded View (`src/ui/explainer3d.js`, `src/ui/levelPlayer.js`):**
+  - Multi-part textured PBR assemblies for all 8 Star Systems seated on a machined brushed-metal & holo-grid studio plinth.
+  - **3 live-projected interactive 3D hotspot pins** per model (`1`, `2`, `3`) synced to a glassmorphic caption card, plus a tactile **Unity 3D Tool Dock** (`Explode`, `Hotspots`, `Spin`, `Pulse`).
+- **Immersive Glassmorphic Mobile Game Shell (`index.html`, `src/styles/main.css`, `src/ui/galaxy3dBrowser.js`):**
+  - Expanded desktop console shell (`max-width: 780px`), translucent `.unity-glass-hud` header & `.unity-dock` bottom nav across all 4 cosmic themes, beveled `.unity-currency-pill` capsules, `.cockpit-console` Stage-2 control deck, and enlarged 3D viewports.
+  - Upgraded the 3D Galaxy Explorer with nebula backdrop dome, Sun bloom sprite, and textured PBR planets.
+- **Wave-2 Helium Critique Fixes:** Guarded `sharedCache` textures against premature disposal on unmount, gated unused shadow-map depth passes, cleaned `galaxy3dBrowser.js` grid/overlay/z-clipping issues, fixed `hs.tip` / `arch.secondary` Stage-1 hotspot wiring, replaced `inset-0` overlays in `index.html` for Chrome 69 parity, tuned 360×640 Moto X4 moon badge clamping & tool dock layout, and added ARIA labels/states.
+
 ## 5.0.0 — 2026-12-19
 - **Launched 7th & 8th Playable 3D Star Systems — Chemistry (`VALENCE`) & Engineering & Architecture (`FOUNDATION`):** Expanding Nova Quest to **8 Playable Star Systems (80 Interactive 3D Labs & Scenes, 240 Vector SVG Comics, 400 Questions, 32 Full-Bleed Nano Banana Persona Cards, 80 Earth History Relics)** + **22 Uncharted Deep Space Frontiers**:
   - **Chemistry (`VALENCE`):** Inside the Atom, Periodic Table Patterns, Ionic & Covalent Bonding, Molecular Shapes & VSEPR, Balancing Reactions, Acids/Bases & pH, States of Matter, Reaction Speed & Catalysts, Chemical Equilibrium, and Organic Chains & Allotropes. Guides: *ATOMOS*, *VALENCIA*, *TITRA*, *CATALYST*.

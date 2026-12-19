@@ -114,17 +114,12 @@ html[data-theme]:not([data-theme="nebula"]) .bg-card {
   background-color: var(--bg-card);
 }
 
-html[data-theme]:not([data-theme="nebula"]) #topBar,
 html[data-theme]:not([data-theme="nebula"]) #levelPlayer,
 html[data-theme]:not([data-theme="nebula"]) #dailySparkOverlay,
 html[data-theme]:not([data-theme="nebula"]) #welcomeScreen,
 html[data-theme]:not([data-theme="nebula"]) #splashScreen,
 html[data-theme]:not([data-theme="nebula"]) #baselineOverlay {
   background-color: var(--bg-night);
-}
-
-html[data-theme]:not([data-theme="nebula"]) #bottomNav {
-  background-color: var(--bg-surface);
 }
 
 /* Theme-Aware Translucent Surface & Night Utilities (Chrome 69 / Android 9 safe rgba) */
@@ -249,18 +244,25 @@ html[data-theme="supernova"] .bg-surface\/95 { background-color: rgba(31, 19, 56
 
 @media (min-width: 640px) {
   .desktop-stage {
-    padding: 18px 0;
+    padding: 16px 12px;
     background-color: var(--bg-stage);
     background-image:
-      radial-gradient(circle at 18% 18%, var(--accent-glow), transparent 44%),
-      radial-gradient(circle at 82% 82%, var(--accent-glow-2), transparent 44%);
+      radial-gradient(circle at 14% 18%, var(--accent-glow), transparent 46%),
+      radial-gradient(circle at 86% 24%, var(--accent-glow-2), transparent 42%),
+      radial-gradient(circle at 50% 92%, rgba(56, 189, 248, 0.08), transparent 48%),
+      radial-gradient(ellipse at 50% 50%, rgba(15, 23, 42, 0.55) 0%, rgba(3, 6, 16, 0.96) 100%);
   }
 
   .phone-frame {
-    max-width: 520px;
-    border-radius: 32px;
-    border: 1px solid rgba(255, 255, 255, 0.11);
-    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.72), 0 4px 18px rgba(6, 12, 28, 0.55);
+    max-width: 780px;
+    height: 100%;
+    border-radius: 28px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      0 32px 90px rgba(0, 0, 0, 0.78),
+      0 0 60px rgba(56, 189, 248, 0.09),
+      0 6px 22px rgba(6, 12, 28, 0.65);
   }
 }
 
@@ -822,4 +824,210 @@ html.reduce-motion .quest-marker-bob {
 
 .easy-pill-on {
   box-shadow: 0 0 14px rgba(52, 211, 153, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+/* ==========================================================================
+   v6.0.0 — Unity Mobile Game HUD & Cockpit Shell (Chrome 69 safe rgba)
+   ========================================================================== */
+.unity-glass-hud {
+  background-color: rgba(11, 16, 32, 0.84);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(15, 23, 42, 0.28) 55%, rgba(6, 10, 24, 0.65) 100%);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.15),
+    0 10px 28px rgba(2, 6, 18, 0.48),
+    0 1px 0 rgba(56, 189, 248, 0.08);
+}
+
+html[data-theme="aurora"] .unity-glass-hud {
+  background-color: rgba(6, 21, 25, 0.86);
+  border-bottom-color: rgba(52, 211, 153, 0.2);
+}
+
+html[data-theme="solar"] .unity-glass-hud {
+  background-color: rgba(21, 16, 10, 0.86);
+  border-bottom-color: rgba(251, 191, 36, 0.22);
+}
+
+html[data-theme="supernova"] .unity-glass-hud {
+  background-color: rgba(18, 10, 34, 0.86);
+  border-bottom-color: rgba(192, 132, 252, 0.22);
+}
+
+.unity-currency-pill {
+  background-color: rgba(20, 27, 51, 0.88);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(15, 23, 42, 0.18) 48%, rgba(2, 6, 18, 0.42) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+    0 4px 10px rgba(2, 6, 18, 0.38);
+}
+
+.unity-dock {
+  background-color: rgba(16, 23, 44, 0.88);
+  background-image: linear-gradient(180deg, rgba(56, 189, 248, 0.08) 0%, rgba(20, 27, 51, 0.4) 38%, rgba(6, 10, 24, 0.85) 100%);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  border-top: 1px solid rgba(125, 211, 252, 0.2);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 -12px 32px rgba(2, 6, 18, 0.56);
+}
+
+html[data-theme="aurora"] .unity-dock {
+  background-color: rgba(10, 30, 36, 0.88);
+  border-top-color: rgba(52, 211, 153, 0.24);
+}
+
+html[data-theme="solar"] .unity-dock {
+  background-color: rgba(30, 22, 14, 0.88);
+  border-top-color: rgba(251, 191, 36, 0.24);
+}
+
+html[data-theme="supernova"] .unity-dock {
+  background-color: rgba(25, 15, 46, 0.88);
+  border-top-color: rgba(192, 132, 252, 0.24);
+}
+
+.cockpit-console {
+  background-color: var(--bg-surface);
+  background-image:
+    linear-gradient(170deg, rgba(255, 255, 255, 0.08) 0%, rgba(0, 0, 0, 0.14) 42%, rgba(0, 0, 0, 0.45) 100%),
+    radial-gradient(circle at 50% 0%, var(--accent-glow), transparent 62%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -8px 20px rgba(2, 6, 18, 0.45),
+    0 14px 32px rgba(2, 6, 18, 0.52);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.unity-chip-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 0 11px;
+  border-radius: 12px;
+  background-color: rgba(15, 23, 42, 0.86);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(0, 0, 0, 0.25) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #CBD5E1;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 3px 0 rgba(3, 7, 18, 0.72);
+  transition: transform 0.1s ease, border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease, box-shadow 0.12s ease;
+}
+
+.unity-chip-btn:hover {
+  border-color: rgba(56, 189, 248, 0.45);
+  color: #FFFFFF;
+}
+
+.unity-chip-btn:active {
+  transform: translateY(2px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 1px 0 rgba(3, 7, 18, 0.72);
+}
+
+.unity-chip-btn.is-active {
+  background-color: rgba(14, 165, 233, 0.24);
+  background-image: linear-gradient(180deg, rgba(56, 189, 248, 0.3) 0%, rgba(14, 165, 233, 0.14) 100%);
+  border-color: rgba(56, 189, 248, 0.75);
+  color: #E0F2FE;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 0 14px rgba(56, 189, 248, 0.28), 0 3px 0 rgba(3, 105, 161, 0.65);
+}
+
+@keyframes hotspotPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.65), 0 0 14px rgba(56, 189, 248, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(56, 189, 248, 0), 0 0 20px rgba(56, 189, 248, 0.7);
+  }
+}
+
+.hotspot-pin {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  transform: translate3d(-50%, -50%, 0);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  font-weight: 800;
+  color: #F0F9FF;
+  background-color: rgba(8, 15, 34, 0.9);
+  background-image: linear-gradient(180deg, rgba(56, 189, 248, 0.34) 0%, rgba(15, 23, 42, 0.85) 100%);
+  border: 2px solid rgba(56, 189, 248, 0.92);
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  pointer-events: auto;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.18s cubic-bezier(0.175, 0.885, 0.32, 1.275), background-color 0.18s ease, border-color 0.18s ease;
+  animation: hotspotPulse 2.2s ease-in-out infinite;
+  z-index: 4;
+}
+
+.hotspot-pin:hover {
+  border-color: #BAE6FD;
+  color: #FFFFFF;
+}
+
+.hotspot-pin-active {
+  background-color: rgba(245, 158, 11, 0.92);
+  background-image: linear-gradient(180deg, #FDE68A 0%, #F59E0B 100%);
+  border-color: #FEF3C7;
+  color: #1F1202;
+  box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.32), 0 0 22px rgba(52, 211, 153, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  animation: none;
+  z-index: 6;
+}
+
+.hotspot-caption-glass {
+  background-color: rgba(10, 16, 34, 0.84);
+  background-image: linear-gradient(165deg, rgba(255, 255, 255, 0.08) 0%, rgba(0, 0, 0, 0.28) 100%);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 10px 24px rgba(2, 6, 18, 0.45);
+}
+
+html[data-theme="aurora"] .hotspot-caption-glass { background-color: rgba(6, 21, 25, 0.86); }
+html[data-theme="solar"] .hotspot-caption-glass { background-color: rgba(21, 16, 10, 0.86); }
+html[data-theme="supernova"] .hotspot-caption-glass { background-color: rgba(18, 10, 34, 0.86); }
+
+html.reduce-motion .hotspot-pin,
+html.reduce-motion .hotspot-pin-active,
+html.reduce-motion .unity-chip-btn {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hotspot-pin,
+  .hotspot-pin-active,
+  .unity-chip-btn {
+    animation: none !important;
+    transition: none !important;
+  }
 }

@@ -12,43 +12,43 @@
 <body class="desktop-stage select-none">
   <div id="appFrame" class="phone-frame">
     <!-- 0. ANIMATED 3D COSMIC SPLASH SCREEN (<= 5s INTRO + GET STARTED) -->
-    <div id="splashScreen" class="absolute inset-0 z-[60] flex flex-col bg-night overflow-hidden">
-      <canvas id="splashCanvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+    <div id="splashScreen" class="absolute top-0 right-0 bottom-0 left-0 z-[60] flex flex-col bg-night overflow-hidden">
+      <canvas id="splashCanvas" class="absolute top-0 right-0 bottom-0 left-0 w-full h-full pointer-events-none"></canvas>
       <div id="splashOverlay" class="relative z-10 flex-1 flex flex-col justify-between items-center p-6 sm:p-8 safe-pad-top safe-pad-bottom text-center"></div>
     </div>
 
     <!-- 1. GENTLE WELCOME ONBOARDING (ONLY ON FIRST VISIT) -->
-    <div id="welcomeScreen" class="absolute inset-0 z-50 hidden flex-col bg-night overflow-hidden">
-      <canvas id="welcomeCanvas" class="absolute inset-0 w-full h-full pointer-events-none opacity-85"></canvas>
+    <div id="welcomeScreen" class="absolute top-0 right-0 bottom-0 left-0 z-50 hidden flex-col bg-night overflow-hidden">
+      <canvas id="welcomeCanvas" class="absolute top-0 right-0 bottom-0 left-0 w-full h-full pointer-events-none opacity-85"></canvas>
       <div class="relative z-10 flex-1 overflow-y-auto flex flex-col justify-between p-6 sm:p-8 safe-pad-top safe-pad-bottom" id="welcomeContent"></div>
     </div>
 
-    <!-- 2. MINIMAL COSMIC TOP HEADER -->
-    <header id="topBar" class="shrink-0 px-2.5 sm:px-3.5 flex items-center justify-between gap-1.5 sm:gap-2 bg-night/95 border-b border-white/10 z-20 safe-header">
+    <!-- 2. UNITY GLASSMORPHIC TOP HUD -->
+    <header id="topBar" class="unity-glass-hud shrink-0 px-2.5 sm:px-4 flex items-center justify-between gap-1.5 sm:gap-2 z-20 safe-header">
       <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
-        <button id="hdrEmblemBtn" type="button" aria-label="Nova Quest Starship Emblem" title="Nova Quest" class="w-8 h-8 rounded-xl bg-gradient-to-br from-skyPop to-violetPop flex items-center justify-center shadow-md shrink-0 transition active:scale-95">
+        <button id="hdrEmblemBtn" type="button" aria-label="Nova Quest Starship Emblem" title="Nova Quest" class="w-8 h-8 rounded-xl bg-gradient-to-br from-skyPop to-violetPop flex items-center justify-center shadow-lg border border-white/20 shrink-0 transition active:scale-95">
           <i data-lucide="atom" class="w-4 h-4 text-white"></i>
         </button>
-        <button id="hdrModuleBtn" type="button" aria-label="Switch Star System" class="flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-xl bg-surface hover:bg-card border border-white/10 min-w-0 transition">
+        <button id="hdrModuleBtn" type="button" aria-label="Switch Star System" class="unity-currency-pill flex items-center gap-1 px-2.5 sm:px-3 py-1 rounded-xl min-w-0 transition hover:border-skyPop/50">
           <span id="hdrModuleName" class="font-display font-bold text-xs sm:text-sm text-white truncate">Physics</span>
           <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-300 shrink-0"></i>
         </button>
       </div>
 
-      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
-        <button id="hdrStardustBtn" type="button" aria-label="Open Cosmic Outpost Store" title="Stardust — Cosmic Outpost Store" class="flex items-center gap-1 px-2 py-1 rounded-full bg-surface border border-white/10 text-[11px] font-mono font-bold text-violetPop tabular-nums transition hover:border-violetPop/50">
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="hdrStardustBtn" type="button" aria-label="Open Cosmic Outpost Store" title="Stardust — Cosmic Outpost Store" class="unity-currency-pill flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-mono font-bold text-violetPop tabular-nums transition hover:border-violetPop/60">
           <i data-lucide="gem" class="w-3.5 h-3.5"></i>
           <span id="hdrStardust">30</span>
         </button>
-        <button id="hdrStarsBtn" type="button" aria-label="View Progress" class="flex items-center gap-1 px-2 py-1 rounded-full bg-surface border border-white/10 text-[11px] font-mono font-bold text-goldStar tabular-nums transition hover:border-goldStar/40">
+        <button id="hdrStarsBtn" type="button" aria-label="View Progress" class="unity-currency-pill flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-mono font-bold text-goldStar tabular-nums transition hover:border-goldStar/55">
           <i data-lucide="star" class="w-3.5 h-3.5 fill-goldStar"></i>
           <span id="hdrStars">0/30</span>
         </button>
-        <div id="hdrStreakPill" class="hdr-streak-pill items-center gap-1 px-2 py-1 rounded-full bg-surface border border-white/10 text-[11px] font-mono font-bold text-amber-400 tabular-nums" title="Star System Streak">
+        <div id="hdrStreakPill" class="hdr-streak-pill unity-currency-pill items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-mono font-bold text-amber-400 tabular-nums" title="Star System Streak">
           <i data-lucide="flame" class="w-3.5 h-3.5 fill-amber-400"></i>
           <span id="hdrStreak">1</span>
         </div>
-        <button id="hdrSettingsBtn" type="button" aria-label="Settings" class="w-8 h-8 rounded-xl bg-surface hover:bg-card border border-white/10 flex items-center justify-center text-slate-300 transition">
+        <button id="hdrSettingsBtn" type="button" aria-label="Settings" class="unity-currency-pill w-8 h-8 rounded-xl flex items-center justify-center text-slate-200 transition hover:border-white/30">
           <i data-lucide="settings" class="w-4 h-4"></i>
         </button>
       </div>
@@ -57,12 +57,12 @@
     <!-- 3. MAIN SCROLLABLE VIEWPORT (MAP | NOVA | VAULT/CODEX | PROFILE) -->
     <main id="mainView" class="flex-1 overflow-y-auto relative"></main>
 
-    <!-- 4. PROGRESSIVE BOTTOM TAB BAR (4 CALM TABS) -->
-    <nav id="bottomNav" aria-label="Primary Navigation" class="shrink-0 px-3 bg-surface/95 border-t border-white/10 flex items-center justify-around z-20 safe-nav"></nav>
+    <!-- 4. UNITY FLOATING DOCK NAVIGATION (4 CALM TABS) -->
+    <nav id="bottomNav" aria-label="Primary Navigation" class="unity-dock shrink-0 px-3 flex items-center justify-around z-20 safe-nav"></nav>
 
     <!-- 5. FULL-SCREEN LINEAR LEVEL PLAYER -->
-    <div id="levelPlayer" class="absolute inset-0 z-40 hidden flex-col bg-night">
-      <div class="shrink-0 px-4 flex items-center gap-3 border-b border-white/10 bg-night/95 safe-header">
+    <div id="levelPlayer" class="absolute top-0 right-0 bottom-0 left-0 z-40 hidden flex-col bg-night">
+      <div class="unity-glass-hud shrink-0 px-4 flex items-center gap-3 safe-header">
         <button id="lvlExitBtn" type="button" class="w-9 h-9 rounded-xl bg-surface hover:bg-card border border-white/10 flex items-center justify-center text-slate-300 transition" aria-label="Exit Level">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
@@ -83,33 +83,33 @@
     </div>
 
     <!-- 6. DAILY SPARK MICRO-CHALLENGE OVERLAY -->
-    <div id="dailySparkOverlay" class="absolute inset-0 z-40 hidden flex-col bg-night"></div>
+    <div id="dailySparkOverlay" class="absolute top-0 right-0 bottom-0 left-0 z-40 hidden flex-col bg-night"></div>
 
     <!-- 7. BASELINE STAR CHART CALIBRATION OVERLAY -->
-    <div id="baselineOverlay" role="dialog" aria-modal="true" class="absolute inset-0 z-40 hidden flex-col bg-night"></div>
+    <div id="baselineOverlay" role="dialog" aria-modal="true" class="absolute top-0 right-0 bottom-0 left-0 z-40 hidden flex-col bg-night"></div>
 
     <!-- 8. LEVEL PREVIEW BOTTOM SHEET -->
-    <div id="levelSheetOverlay" role="dialog" aria-modal="true" class="absolute inset-0 z-30 hidden items-end bg-black/70">
+    <div id="levelSheetOverlay" role="dialog" aria-modal="true" class="absolute top-0 right-0 bottom-0 left-0 z-30 hidden items-end bg-black/70">
       <div id="levelSheetCard" class="w-full max-h-[88%] overflow-y-auto bg-surface rounded-t-3xl border-t border-white/15 p-6 space-y-4 animate-slide-up safe-pad-bottom"></div>
     </div>
 
     <!-- 9. COSMOS STAR SYSTEM SWITCHER SHEET -->
-    <div id="cosmosSwitcherOverlay" role="dialog" aria-modal="true" class="absolute inset-0 z-40 hidden items-end bg-black/70">
+    <div id="cosmosSwitcherOverlay" role="dialog" aria-modal="true" class="absolute top-0 right-0 bottom-0 left-0 z-40 hidden items-end bg-black/70">
       <div id="cosmosSwitcherCard" class="w-full max-h-[88%] overflow-y-auto bg-surface rounded-t-3xl border-t border-white/15 p-6 space-y-4 animate-slide-up safe-pad-bottom"></div>
     </div>
 
     <!-- 10. CONTEXT-AWARE IN-LEVEL NOVA HINT DRAWER -->
-    <div id="novaHintOverlay" role="dialog" aria-modal="true" class="absolute inset-0 z-50 hidden items-end bg-black/70">
+    <div id="novaHintOverlay" role="dialog" aria-modal="true" class="absolute top-0 right-0 bottom-0 left-0 z-50 hidden items-end bg-black/70">
       <div id="novaHintCard" class="w-full max-h-[78%] flex flex-col bg-surface rounded-t-3xl border-t border-violetPop/40 p-5 space-y-3 animate-slide-up safe-pad-bottom"></div>
     </div>
 
     <!-- 11. FEATURE UNLOCK CELEBRATION MODAL -->
-    <div id="unlockModal" role="dialog" aria-modal="true" class="absolute inset-0 z-50 hidden items-center justify-center bg-black/75 p-6">
+    <div id="unlockModal" role="dialog" aria-modal="true" class="absolute top-0 right-0 bottom-0 left-0 z-50 hidden items-center justify-center bg-black/75 p-6">
       <div id="unlockModalCard" class="w-full max-w-sm bg-surface rounded-3xl border border-skyPop/40 p-6 text-center space-y-4 shadow-2xl animate-spring"></div>
     </div>
 
     <!-- 12. SETTINGS MODAL -->
-    <div id="settingsModal" role="dialog" aria-modal="true" class="absolute inset-0 z-50 hidden items-center justify-center bg-black/75 p-4">
+    <div id="settingsModal" role="dialog" aria-modal="true" class="absolute top-0 right-0 bottom-0 left-0 z-50 hidden items-center justify-center bg-black/75 p-4">
       <div id="settingsCard" class="w-full max-w-sm max-h-[88vh] overflow-y-auto bg-surface rounded-3xl border border-white/15 p-5 space-y-4 shadow-2xl animate-spring"></div>
     </div>
 

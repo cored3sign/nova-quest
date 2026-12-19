@@ -430,26 +430,49 @@ function renderStageComic(container) {
         ${compactGuideChip}
 
         ${viewMode === '3d' ? `
-          <div class="p-4 rounded-3xl bg-surface card-dimensional border space-y-3" style="border-color:${arch.accent}44;">
-            <div class="stage-3d-frame relative w-full h-[220px] sm:h-[250px] rounded-2xl overflow-hidden border border-white/10">
+          <div class="p-3 sm:p-4 rounded-3xl bg-surface card-dimensional border space-y-3" style="border-color:${arch.accent}44;">
+            <div class="stage-3d-frame relative w-full h-[340px] sm:h-[400px] rounded-2xl overflow-hidden border border-white/15">
               <canvas id="explainer3DCanvas" class="w-full h-full touch-canvas cursor-grab active:cursor-grabbing"></canvas>
-              <button id="explainerPulseBtn" type="button" aria-label="Pulse 3D Model" class="absolute top-2.5 right-2.5 px-3 py-2 min-h-[38px] rounded-xl bg-night/85 border border-white/15 text-[10px] font-mono font-bold text-skyPop flex items-center gap-1.5 hover:border-skyPop/50 transition">
-                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-                <span>Tap Model</span>
-              </button>
-              <div class="absolute bottom-2 left-2.5 px-2 py-0.5 rounded-md bg-night/75 text-[10px] font-mono text-slate-300 pointer-events-none">
-                Drag to spin · Tap to pulse
+              <div id="explainerPinOverlay" class="absolute top-0 right-0 bottom-0 left-0 pointer-events-none overflow-hidden"></div>
+              <div class="pointer-events-none absolute top-2.5 left-2.5 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-night/75 border border-white/15 text-[10px] font-mono text-skyPop" style="-webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);">
+                <i data-lucide="orbit" class="w-3 h-3"></i>
+                <span>Drag to orbit · Tap pins</span>
               </div>
+              <button id="explainerResetBtn" type="button" aria-label="Reset 3D Camera" title="Reset Camera" class="absolute top-2.5 right-2.5 w-9 h-9 rounded-xl bg-night/80 hover:bg-card border border-white/15 text-slate-200 flex items-center justify-center transition">
+                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+              </button>
             </div>
-            <div class="space-y-1 px-1">
+
+            <!-- Tactile Unity 3D Tool Dock -->
+            <div class="grid grid-cols-4 gap-1.5 sm:gap-2" role="toolbar" aria-label="3D Model Controls">
+              <button id="explainerExplodeBtn" type="button" aria-pressed="${run.explainerExploded ? 'true' : 'false'}" class="unity-chip-btn px-1.5 sm:px-2.5 ${run.explainerExploded ? 'is-active' : ''}">
+                <i data-lucide="layers" class="w-3.5 h-3.5 shrink-0"></i>
+                <span>Explode</span>
+              </button>
+              <button id="explainerHotspotsBtn" type="button" aria-pressed="${run.explainerHotspots ? 'true' : 'false'}" class="unity-chip-btn ${run.explainerHotspots ? 'is-active' : ''}">
+                <i data-lucide="target" class="w-3.5 h-3.5 shrink-0"></i>
+                <span>Hotspots</span>
+              </button>
+              <button id="explainerSpinBtn" type="button" aria-pressed="${run.explainerSpin ? 'true' : 'false'}" class="unity-chip-btn ${run.explainerSpin ? 'is-active' : ''}">
+                <i data-lucide="orbit" class="w-3.5 h-3.5 shrink-0"></i>
+                <span>Spin</span>
+              </button>
+              <button id="explainerPulseBtn" type="button" class="unity-chip-btn">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5 shrink-0"></i>
+                <span>Pulse</span>
+              </button>
+            </div>
+
+            <!-- Floating Glassmorphic Hotspot Caption Card -->
+            <div id="hotspotCaptionCard" class="hotspot-caption-glass p-3.5 rounded-2xl space-y-1.5">
               <div class="flex items-center justify-between gap-2 text-[11px] font-mono text-mintPop">
-                <span>${state.easyMode ? 'QUICK VISUAL TAKEAWAY' : '3D CONCEPT MODEL'}</span>
+                <span id="hotspotCaptionTag">${state.easyMode ? 'QUICK VISUAL TAKEAWAY' : '3D CONCEPT MODEL'}</span>
                 <span class="text-slate-300 truncate">${escapeHtml(lv.worldName || '')}</span>
               </div>
-              <h3 class="font-display text-2xl font-bold text-white leading-tight">${escapeHtml(lv.title)}</h3>
-              <p class="text-sm text-slate-200 leading-relaxed">${linkifyEarthRelicInText(easyLine, mod.id, lv)}</p>
+              <h3 id="hotspotCaptionTitle" class="font-display text-xl sm:text-2xl font-bold text-white leading-tight">${escapeHtml(lv.title)}</h3>
+              <p id="hotspotCaptionBody" class="text-sm text-slate-200 leading-relaxed">${linkifyEarthRelicInText(easyLine, mod.id, lv)}</p>
               ${lv.history && lv.history.who ? `
-                <div class="pt-2">
+                <div class="pt-1.5">
                   ${renderEarthRelicChip(mod.id, lv)}
                 </div>
               ` : ''}
@@ -610,17 +633,132 @@ function renderStageComic(container) {
 
   if (viewMode === '3d') {
     const exCanvas = container.querySelector('#explainer3DCanvas');
+    const pinOverlay = container.querySelector('#explainerPinOverlay');
+    const capTag = container.querySelector('#hotspotCaptionTag');
+    const capTitle = container.querySelector('#hotspotCaptionTitle');
+    const capBody = container.querySelector('#hotspotCaptionBody');
+    const explodeBtn = container.querySelector('#explainerExplodeBtn');
+    const hotspotsBtn = container.querySelector('#explainerHotspotsBtn');
+    const spinBtn = container.querySelector('#explainerSpinBtn');
+    const pulseBtn = container.querySelector('#explainerPulseBtn');
+    const resetCamBtn = container.querySelector('#explainerResetBtn');
+
+    function syncToolChip(btnEl, isOn) {
+      if (!btnEl) return;
+      btnEl.setAttribute('aria-pressed', isOn ? 'true' : 'false');
+      if (isOn) {
+        btnEl.classList.add('is-active');
+      } else {
+        btnEl.classList.remove('is-active');
+      }
+    }
+
+    function updateHotspotCaption(hs, idx) {
+      if (!capTitle || !capBody || !capTag) return;
+      if (hs && typeof hs === 'object') {
+        const pinNum = typeof idx === 'number' && idx >= 0 ? idx + 1 : 1;
+        capTag.textContent = `HOTSPOT ${pinNum} · INSPECTING`;
+        capTag.className = 'text-goldStar font-bold';
+        capTitle.textContent = hs.title || hs.label || lv.title;
+        capBody.textContent = hs.tip || hs.desc || hs.text || hs.detail || easyLine;
+      } else {
+        capTag.textContent = state.easyMode ? 'QUICK VISUAL TAKEAWAY' : '3D CONCEPT MODEL';
+        capTag.className = 'text-mintPop';
+        capTitle.textContent = lv.title;
+        capBody.innerHTML = linkifyEarthRelicInText(easyLine, mod.id, lv);
+      }
+    }
+
     if (exCanvas) {
       activeExplainer = mountConceptExplainer(exCanvas, {
         moduleId: mod.id,
         levelId: lv.id,
         accent: mod.accent || arch.accent,
-        secondaryAccent: mod.secondaryAccent || arch.secondaryAccent || '#A78BFA'
+        secondaryAccent: mod.secondaryAccent || arch.secondary || '#A78BFA',
+        overlayEl: pinOverlay,
+        onHotspotSelect: (hs, idx) => {
+          if (!run) return;
+          run.activeHotspotIdx = typeof idx === 'number' ? idx : -1;
+          updateHotspotCaption(hs, idx);
+        },
+        onInteract: () => {
+          if (!run) return;
+          if (run.explainerSpin) {
+            run.explainerSpin = false;
+            syncToolChip(spinBtn, false);
+          }
+        }
+      });
+
+      if (activeExplainer) {
+        if (run.explainerExploded && typeof activeExplainer.setExploded === 'function') {
+          activeExplainer.setExploded(true);
+        }
+        if (typeof activeExplainer.setHotspotsVisible === 'function') {
+          activeExplainer.setHotspotsVisible(Boolean(run.explainerHotspots));
+        }
+        if (typeof activeExplainer.setAutoSpin === 'function') {
+          activeExplainer.setAutoSpin(Boolean(run.explainerSpin));
+        }
+      }
+    }
+
+    if (explodeBtn) {
+      explodeBtn.addEventListener('click', () => {
+        if (!run) return;
+        SFX.tap();
+        run.explainerExploded = !run.explainerExploded;
+        syncToolChip(explodeBtn, run.explainerExploded);
+        if (activeExplainer && typeof activeExplainer.setExploded === 'function') {
+          activeExplainer.setExploded(run.explainerExploded);
+        }
       });
     }
-    const pulseBtn = container.querySelector('#explainerPulseBtn');
+
+    if (hotspotsBtn) {
+      hotspotsBtn.addEventListener('click', () => {
+        if (!run) return;
+        SFX.tap();
+        run.explainerHotspots = !run.explainerHotspots;
+        syncToolChip(hotspotsBtn, run.explainerHotspots);
+        if (activeExplainer && typeof activeExplainer.setHotspotsVisible === 'function') {
+          activeExplainer.setHotspotsVisible(run.explainerHotspots);
+        }
+        if (!run.explainerHotspots) {
+          run.activeHotspotIdx = -1;
+          updateHotspotCaption(null, -1);
+        }
+      });
+    }
+
+    if (spinBtn) {
+      spinBtn.addEventListener('click', () => {
+        if (!run) return;
+        SFX.tap();
+        run.explainerSpin = !run.explainerSpin;
+        syncToolChip(spinBtn, run.explainerSpin);
+        if (activeExplainer) {
+          if (typeof activeExplainer.setAutoSpin === 'function') {
+            activeExplainer.setAutoSpin(run.explainerSpin);
+          } else if (typeof activeExplainer.toggleAutoSpin === 'function') {
+            activeExplainer.toggleAutoSpin();
+          }
+        }
+      });
+    }
+
     if (pulseBtn && activeExplainer) {
-      pulseBtn.addEventListener('click', () => activeExplainer.pulse());
+      pulseBtn.addEventListener('click', () => {
+        SFX.tap();
+        if (typeof activeExplainer.pulse === 'function') activeExplainer.pulse();
+      });
+    }
+
+    if (resetCamBtn && activeExplainer) {
+      resetCamBtn.addEventListener('click', () => {
+        SFX.tap();
+        if (typeof activeExplainer.resetCamera === 'function') activeExplainer.resetCamera();
+      });
     }
   }
 
@@ -763,14 +901,14 @@ function renderStage3DLab(container) {
         </span>
       </div>
 
-      <div class="stage-3d-frame relative w-full h-[270px] sm:h-[310px] rounded-3xl border border-white/15 overflow-hidden shrink-0">
+      <div class="stage-3d-frame relative w-full h-[330px] sm:h-[400px] rounded-3xl border border-white/15 overflow-hidden shrink-0">
         <canvas id="stage3DCanvas" class="w-full h-full touch-canvas cursor-grab active:cursor-grabbing"></canvas>
-        <div id="stage3DHud" class="absolute top-2.5 left-2.5 right-[126px] flex flex-wrap gap-1.5 pointer-events-none"></div>
+        <div id="stage3DHud" class="absolute top-2.5 left-2.5 right-[132px] flex flex-wrap gap-1.5 pointer-events-none"></div>
 
         <div class="absolute top-2.5 right-2.5 flex items-center gap-1.5">
-          <span id="labRendererBadge" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-night/80 border border-white/10 text-[10px] font-mono font-bold ${
+          <span id="labRendererBadge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-night/80 border border-white/15 text-[10px] font-mono font-bold ${
             initialSafeMode ? 'text-amber-300' : 'text-skyPop'
-          }">
+          }" style="-webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);">
             <i data-lucide="${initialSafeMode ? 'layers' : 'box'}" class="w-3 h-3"></i>
             <span>${initialSafeMode ? 'Safe 3D' : '3D'}</span>
           </span>
@@ -782,7 +920,7 @@ function renderStage3DLab(container) {
           </button>
         </div>
 
-        <div id="labPauseOverlay" class="hidden absolute inset-0 bg-night/85 backdrop-blur-sm z-10 flex flex-col items-center justify-center gap-3 p-4 text-center">
+        <div id="labPauseOverlay" class="hidden absolute top-0 right-0 bottom-0 left-0 bg-night/85 z-10 flex flex-col items-center justify-center gap-3 p-4 text-center" style="-webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);">
           <p class="font-display text-lg font-bold text-white">3D Lab Paused</p>
           <div class="flex items-center gap-2">
             <button id="labResumeBtn" type="button" class="btn-game btn-cyan px-4 py-2.5 rounded-xl font-display font-bold text-xs flex items-center gap-1.5">
@@ -796,12 +934,12 @@ function renderStage3DLab(container) {
           </div>
         </div>
 
-        <div class="absolute bottom-2 left-2.5 px-2 py-0.5 rounded-md bg-night/75 text-[10px] font-mono text-slate-300 pointer-events-none">
+        <div class="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-night/75 border border-white/10 text-[10px] font-mono text-slate-300 pointer-events-none" style="-webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);">
           Drag to orbit · Pinch to zoom
         </div>
       </div>
 
-      <div id="stage3DControls" class="p-4 rounded-2xl bg-surface border border-white/10 space-y-3"></div>
+      <div id="stage3DControls" class="cockpit-console p-4 rounded-3xl space-y-3"></div>
 
       ${showFormula ? `
         <details class="p-3.5 rounded-2xl bg-surface border border-white/10 text-xs group">
@@ -1602,6 +1740,10 @@ export function startLevel(levelId, hooks = {}) {
     introIdx: 0,
     comicIdx: 0,
     stage1View: state.easyMode ? '3d' : 'story',
+    explainerExploded: false,
+    explainerSpin: true,
+    explainerHotspots: true,
+    activeHotspotIdx: -1,
     deepDiveOpen: false,
     labComplete: false,
     quizIdx: 0,

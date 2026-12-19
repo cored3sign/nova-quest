@@ -7,6 +7,11 @@
  */
 import * as THREE from 'three';
 import { createLabContext, attachTouchOrbit } from '../engine/renderer3d.js';
+import {
+  createProceduralTexture,
+  createGlowSprite,
+  createCosmicBackdropDome
+} from '../engine/pbrEngine.js';
 import { MODULE_CATALOG, UNCHARTED_SYSTEMS } from '../modules/registry.js';
 import { getSystemArchetype, renderMiniPlanetSvg } from '../engine/planetaryLore.js';
 import { state, totalStars, maxStars, isSystemProbed } from '../engine/state.js';
@@ -45,7 +50,7 @@ export function mountGalaxy3DBrowser(containerEl, hooks = {}) {
     <div class="rounded-2xl bg-night border border-white/10 overflow-hidden shadow-xl">
       <div class="relative h-[240px] w-full select-none overflow-hidden" id="galaxy3dStage">
         <canvas id="galaxy3dCanvas" class="w-full h-full block"></canvas>
-        <div id="galaxy3dLabels" class="pointer-events-none absolute inset-0 overflow-hidden"></div>
+        <div id="galaxy3dLabels" class="pointer-events-none absolute top-0 right-0 bottom-0 left-0 overflow-hidden"></div>
         <div class="pointer-events-none absolute top-2.5 left-3 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-night/75 border border-white/10 text-[10px] font-mono text-skyPop backdrop-blur-sm">
           <i data-lucide="orbit" class="w-3 h-3"></i>
           <span>3D Planetary System · Drag to Orbit · Tap a World</span>
@@ -86,7 +91,15 @@ export function mountGalaxy3DBrowser(containerEl, hooks = {}) {
   const inspectorEl = containerEl.querySelector('#galaxy3dInspector');
   const quickPillsEl = containerEl.querySelector('#galaxy3dQuickPills');
 
-  const lab = createLabContext(canvas);
+  const lab = createLabContext(canvas, {
+    grid: false,
+    backdrop: true,
+    backdropAccent: 0x38bdf8,
+    backdropSecondary: 0xa78bfa,
+    fog: true,
+    fogDensity: 0.008,
+    env: true
+  });
   const { scene, camera } = lab;
 
   const orbit = attachTouchOrbit(camera, canvas, {
@@ -129,6 +142,9 @@ export function mountGalaxy3DBrowser(containerEl, hooks = {}) {
   );
   scene.add(sunCorona);
 
+  const sunBloom = createGlowSprite(0xfbbf24, 5.2, 0.72);
+  if (sunBloom) scene.add(sunBloom);
+
   // Selection highlight halo
   const selectionRing = new THREE.Mesh(
     new THREE.TorusGeometry(1.15, 0.055, 8, 28),
@@ -164,19 +180,32 @@ export function mountGalaxy3DBrowser(containerEl, hooks = {}) {
 
     const group = new THREE.Group();
     const colorHex = hexToThreeColor(mod.accent || arch.accent);
+    const texStyle =
+      arch.id === 'cyber'
+        ? 'planet-cyber'
+        : arch.id === 'archive'
+          ? 'planet-crater'
+          : 'planet-banded';
+    const secondaryHex = hexToThreeColor(mod.secondaryAccent || arch.ringHex || 0xa78bfa);
+    const planetTex = createProceduralTexture(texStyle, colorHex, secondaryHex);
+    const sphereMat = new THREE.MeshStandardMaterial({
+      color: planetTex ? 0xffffff : colorHex,
+      map: planetTex || null,
+      emissive: arch.emissiveHex,
+      emissiveIntensity: 0.3,
+      roughness: 0.38,
+      metalness: arch.id === 'cyber' ? 0.55 : 0.18
+    });
     const sphere = new THREE.Mesh(
-      new THREE.SphereGeometry(0.68, 18, 14),
-      new THREE.MeshStandardMaterial({
-        color: colorHex,
-        emissive: arch.emissiveHex,
-        emissiveIntensity: 0.35,
-        roughness: 0.36,
-        metalness: arch.id === 'cyber' ? 0.55 : 0.18
-      })
+      new THREE.SphereGeometry(0.68, 20, 16),
+      sphereMat
     );
     sphere.userData.systemId = mod.id;
     group.add(sphere);
     pickableMeshes.push(sphere);
+
+    const atmosGlow = createGlowSprite(colorHex, 2.25, 0.32);
+    if (atmosGlow) group.add(atmosGlow);
 
     // Civilization-specific 3D planetary motif
     if (arch.id === 'cyber') {
@@ -407,19 +436,21 @@ export function mountGalaxy3DBrowser(containerEl, hooks = {}) {
   }
 
   function selectSystem(id, playSound = false) {
-    if (!id) return;
+    if (disposed || !id) return;
     selectedId = id;
     if (playSound) SFX.tap();
     syncQuickPills();
     renderInspector();
   }
 
+  function onQuickPillClick(e) {
+    const btn = e.target.closest('[data-orbit-pick]');
+    if (!btn) return;
+    selectSystem(btn.getAttribute('data-orbit-pick'), true);
+  }
+
   if (quickPillsEl) {
-    quickPillsEl.addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-orbit-pick]');
-      if (!btn) return;
-      selectSystem(btn.getAttribute('data-orbit-pick'), true);
-    });
+    quickPillsEl.addEventListener('click', onQuickPillClick);
   }
 
   // Tap raycasting on canvas (distinguish click from drag)
@@ -482,7 +513,7 @@ export function mountGalaxy3DBrowser(containerEl, hooks = {}) {
         const btn = labelButtons.get(node.id);
         if (btn) {
           projVec.set(x, node.yOffset + 1.05, z).project(camera);
-          if (projVec.z < 1) {
+          if (projVec.z > -1 && projVec.z < 1) {
             const sx = (projVec.x * 0.5 + 0.5) * w;
             const sy = (-projVec.y * 0.5 + 0.5) * h;
             btn.style.left = `${Math.max(36, Math.min(w - 36, sx))}px`;
@@ -507,7 +538,7 @@ export function mountGalaxy3DBrowser(containerEl, hooks = {}) {
         projVec.copy(selectedNode.group.position);
         projVec.y += 0.55;
         projVec.project(camera);
-        if (projVec.z < 1) {
+        if (projVec.z > -1 && projVec.z < 1) {
           const sx = (projVec.x * 0.5 + 0.5) * w;
           const sy = (-projVec.y * 0.5 + 0.5) * h;
           unchartedLabelBtn.textContent = `${selectedNode.codename}`;
@@ -533,6 +564,13 @@ export function mountGalaxy3DBrowser(containerEl, hooks = {}) {
       disposed = true;
       canvas.removeEventListener('pointerdown', onPointerDown);
       canvas.removeEventListener('pointerup', onPointerUp);
+      if (quickPillsEl) {
+        quickPillsEl.removeEventListener('click', onQuickPillClick);
+      }
+      if (labelsLayer) {
+        labelsLayer.innerHTML = '';
+      }
+      labelButtons.clear();
       try {
         orbit.dispose();
       } catch (_) {}

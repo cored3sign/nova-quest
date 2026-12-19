@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { PlatformBridge } from './platformBridge.js';
+import { createStudioEnvironment, createCosmicBackdropDome } from './pbrEngine.js';
 
 function isMotionReduced() {
   if (typeof document !== 'undefined' && document.documentElement && document.documentElement.classList.contains('reduce-motion')) {
@@ -91,6 +92,7 @@ function createCanvas2DRenderer(canvas) {
   const dScl = new THREE.Vector3();
   const fallbackColor = new THREE.Color(0x94a3b8);
   const vertColor = new THREE.Color();
+  const glowColorTmp = new THREE.Color();
 
   const NEAR_CLIP = -0.14;
 
@@ -181,7 +183,29 @@ function createCanvas2DRenderer(canvas) {
 
       function walk(o) {
         if (!o.visible) return;
+        if (o.userData && o.userData.isBackdropDome) return;
         const m = getMat(o);
+
+        if (o.isSprite && o.userData && o.userData.isGlowSprite) {
+          o.matrixWorld.decompose(dPos, dQuat, dScl);
+          const pt = projWorld(dPos, cam);
+          if (pt) {
+            const worldSize = Math.max(Math.abs(dScl.x), Math.abs(dScl.y)) || 1;
+            const rPx = Math.max(6, Math.min(220, ((worldSize * 0.5) / (pt.d * fovTan)) * (height * 0.5)));
+            glowColorTmp.set(o.userData.glowColor !== undefined ? o.userData.glowColor : 0x38bdf8);
+            const gOp = o.userData.glowOpacity !== undefined ? o.userData.glowOpacity : (m.opacity !== undefined ? m.opacity : 0.55);
+            q.push({
+              t: 'glow',
+              d: pt.d + 0.02,
+              x: pt.x,
+              y: pt.y,
+              r: rPx,
+              col: glowColorTmp.clone(),
+              a: Math.max(0, Math.min(1, gOp))
+            });
+          }
+          return;
+        }
 
         if (o.isPoints && o.geometry && o.geometry.attributes && o.geometry.attributes.position) {
           const p = o.geometry.attributes.position;
@@ -513,6 +537,15 @@ function createCanvas2DRenderer(canvas) {
             ctx.arc(it.x, it.y, it.r, 0, Math.PI * 2);
             ctx.fill();
           }
+        } else if (it.t === 'glow') {
+          const gg = ctx.createRadialGradient(it.x, it.y, 0, it.x, it.y, it.r);
+          gg.addColorStop(0, rgba(it.col, 1.35, null, 0, it.a * 0.85, 0.35));
+          gg.addColorStop(0.35, rgba(it.col, 1, null, 0, it.a * 0.45, 0));
+          gg.addColorStop(1, rgba(it.col, 1, null, 0, 0, 0));
+          ctx.fillStyle = gg;
+          ctx.beginPath();
+          ctx.arc(it.x, it.y, it.r, 0, Math.PI * 2);
+          ctx.fill();
         } else if (it.t === 'tri') {
           ctx.beginPath();
           ctx.moveTo(it.pA.x, it.pA.y);
@@ -558,6 +591,21 @@ export function createSafeRenderer(canvas) {
         alpha: true,
         powerPreference: 'default'
       });
+      try {
+        if (THREE.ACESFilmicToneMapping !== undefined) {
+          renderer.toneMapping = THREE.ACESFilmicToneMapping;
+          renderer.toneMappingExposure = 1.18;
+        }
+        if (THREE.sRGBEncoding !== undefined) {
+          renderer.outputEncoding = THREE.sRGBEncoding;
+        }
+        if (renderer.shadowMap) {
+          renderer.shadowMap.enabled = false;
+          if (THREE.PCFSoftShadowMap !== undefined) {
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+          }
+        }
+      } catch (_) {}
       return { renderer, isFallback: false };
     } catch (_) {
       _webglSupported = false;
@@ -605,6 +653,20 @@ export function createLabContext(canvas, options = {}) {
     options.far || 180
   );
 
+  // Attach Unity-style studio PMREM environment reflections (WebGL only)
+  let envHandle = null;
+  if (!isFallback && options.env !== false) {
+    envHandle = createStudioEnvironment(activeRenderer);
+    if (envHandle && envHandle.texture) {
+      scene.environment = envHandle.texture;
+    }
+  }
+
+  const ecoInitShadows =
+    PlatformBridge && typeof PlatformBridge.isEcoMode === 'function'
+      ? PlatformBridge.isEcoMode()
+      : false;
+
   // Dimensional studio lighting: hemisphere bounce + warm/crisp key + cyan fill + violet rim
   if (options.withLights !== false && options.lights !== false) {
     const ambient = new THREE.AmbientLight(
@@ -618,6 +680,23 @@ export function createLabContext(canvas, options = {}) {
 
     const keyLight = new THREE.DirectionalLight(0xf0f9ff, 1.25);
     keyLight.position.set(9, 15, 11);
+    if (options.shadows === true && !ecoInitShadows && !isFallback) {
+      try {
+        if (activeRenderer.shadowMap) activeRenderer.shadowMap.enabled = true;
+        keyLight.castShadow = true;
+        const smSize = typeof window !== 'undefined' && window.innerWidth >= 640 ? 1024 : 512;
+        keyLight.shadow.mapSize.width = smSize;
+        keyLight.shadow.mapSize.height = smSize;
+        keyLight.shadow.camera.left = -9;
+        keyLight.shadow.camera.right = 9;
+        keyLight.shadow.camera.top = 9;
+        keyLight.shadow.camera.bottom = -9;
+        keyLight.shadow.camera.near = 1;
+        keyLight.shadow.camera.far = 42;
+        keyLight.shadow.bias = -0.0005;
+        keyLight.shadow.normalBias = 0.02;
+      } catch (_) {}
+    }
     scene.add(keyLight);
 
     const fillLight = new THREE.DirectionalLight(0x38bdf8, 0.55);
@@ -629,6 +708,15 @@ export function createLabContext(canvas, options = {}) {
     scene.add(rimLight);
   }
 
+  // Optional cosmic nebula backdrop dome (opt-in so custom skies keep working cleanly)
+  if (options.backdrop === true) {
+    const dome = createCosmicBackdropDome(
+      options.backdropAccent !== undefined ? options.backdropAccent : 0x38bdf8,
+      options.backdropSecondary !== undefined ? options.backdropSecondary : 0xa78bfa
+    );
+    scene.add(dome);
+  }
+
   // Subtle atmospheric depth fog for richer spatial layering (WebGL only)
   if (options.fog !== false && !isFallback) {
     scene.fog = new THREE.FogExp2(0x0b1026, options.fogDensity !== undefined ? options.fogDensity : 0.014);
@@ -636,6 +724,23 @@ export function createLabContext(canvas, options = {}) {
 
   if (options.grid !== false && options.withGrid !== false) {
     const gSize = options.gridSize || 20;
+    if (!isFallback) {
+      const floorDisc = new THREE.Mesh(
+        new THREE.CircleGeometry(gSize * 0.45, 48),
+        new THREE.MeshStandardMaterial({
+          color: 0x0b1226,
+          roughness: 0.72,
+          metalness: 0.25,
+          transparent: true,
+          opacity: 0.65
+        })
+      );
+      floorDisc.rotation.x = -Math.PI / 2;
+      floorDisc.position.y = -0.01;
+      floorDisc.receiveShadow = true;
+      scene.add(floorDisc);
+    }
+
     const grid = new THREE.GridHelper(
       gSize,
       options.gridDivisions || 20,
@@ -725,6 +830,13 @@ export function createLabContext(canvas, options = {}) {
   function switchToCanvas2DFallback() {
     if (isFallback || disposed) return;
     isFallback = true;
+    scene.environment = null;
+    if (envHandle && typeof envHandle.dispose === 'function') {
+      try {
+        envHandle.dispose();
+      } catch (_) {}
+      envHandle = null;
+    }
     try {
       activeRenderer.dispose();
     } catch (_) {}
@@ -838,11 +950,7 @@ export function createLabContext(canvas, options = {}) {
       if (motePoints && moteBaseY) {
         const t = now * 0.00055;
         motePoints.rotation.y = t * 0.16;
-        const posAttr = motePoints.geometry.attributes.position;
-        for (let i = 0; i < moteBaseY.length; i++) {
-          posAttr.setY(i, moteBaseY[i] + Math.sin(t * 2.1 + i * 0.9) * 0.22);
-        }
-        posAttr.needsUpdate = true;
+        motePoints.position.y = Math.sin(t * 1.4) * 0.16;
       }
 
       if (typeof tickFn === 'function') {
@@ -854,11 +962,17 @@ export function createLabContext(canvas, options = {}) {
     rafId = requestAnimationFrame(frame);
   }
 
+  function disposeTextureIfUnshared(tex) {
+    if (!tex || typeof tex.dispose !== 'function') return;
+    if (tex.userData && tex.userData.sharedCache) return;
+    tex.dispose();
+  }
+
   function disposeMaterial(mat) {
     if (!mat) return;
-    if (mat.map && typeof mat.map.dispose === 'function') mat.map.dispose();
-    if (mat.emissiveMap && typeof mat.emissiveMap.dispose === 'function') mat.emissiveMap.dispose();
-    if (mat.alphaMap && typeof mat.alphaMap.dispose === 'function') mat.alphaMap.dispose();
+    disposeTextureIfUnshared(mat.map);
+    disposeTextureIfUnshared(mat.emissiveMap);
+    disposeTextureIfUnshared(mat.alphaMap);
     if (typeof mat.dispose === 'function') mat.dispose();
   }
 
@@ -879,6 +993,14 @@ export function createLabContext(canvas, options = {}) {
     canvas.removeEventListener('webglcontextlost', onContextLost, false);
     if (typeof unsubPause === 'function') unsubPause();
     if (typeof unsubRenderSettings === 'function') unsubRenderSettings();
+
+    scene.environment = null;
+    if (envHandle && typeof envHandle.dispose === 'function') {
+      try {
+        envHandle.dispose();
+      } catch (_) {}
+      envHandle = null;
+    }
 
     scene.traverse((obj) => {
       if (obj.geometry && typeof obj.geometry.dispose === 'function') {
