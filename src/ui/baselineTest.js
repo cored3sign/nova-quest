@@ -1,4 +1,5 @@
 import { getActiveModule } from '../modules/registry.js';
+import { formatMathHtml } from '../engine/mathFormat.js';
 import { recordBaselineResult } from '../engine/state.js';
 import { SFX } from '../engine/sfx.js';
 import { spawnFloatingReward, burstAt } from '../engine/gameFeel.js';
@@ -227,7 +228,7 @@ function renderBaselineQuestion() {
 
         <div class="p-5 rounded-3xl bg-surface border border-white/10 space-y-4">
           <p class="text-xs text-slate-300">Zero-stress check — pick your best instinct (skipping grades nothing!).</p>
-          <h3 class="font-display text-xl font-bold text-white leading-snug">${escapeHtml(q.q)}</h3>
+          <h3 class="font-display text-xl font-bold text-white leading-snug">${formatMathHtml(q.q)}</h3>
           <div class="space-y-2.5" id="baseOptsList">
             ${q.opts.map((opt, idx) => `
               <button
@@ -235,7 +236,7 @@ function renderBaselineQuestion() {
                 data-base-opt="${idx}"
                 class="btn-game btn-slate w-full text-left px-4 py-3.5 rounded-2xl text-sm font-medium border border-white/10"
               >
-                ${escapeHtml(opt)}
+                ${formatMathHtml(opt)}
               </button>
             `).join('')}
           </div>
@@ -296,7 +297,7 @@ function renderBaselineQuestion() {
             'p-3.5 rounded-2xl text-xs leading-relaxed bg-mintPop/15 border border-mintPop/40 text-emerald-100 flex items-start gap-2 animate-spring';
           fb.innerHTML = `
             <i data-lucide="check-circle-2" class="w-4 h-4 text-mintPop shrink-0 mt-0.5"></i>
-            <span><strong class="text-white">Already on your radar!</strong> ${escapeHtml(q.tip)}</span>
+            <span><strong class="text-white">Already on your radar!</strong> ${formatMathHtml(q.tip)}</span>
           `;
         } else {
           SFX.tap();
@@ -304,7 +305,7 @@ function renderBaselineQuestion() {
             'p-3.5 rounded-2xl text-xs leading-relaxed bg-skyPop/15 border border-skyPop/35 text-sky-100 flex items-start gap-2 animate-fade-in';
           fb.innerHTML = `
             <i data-lucide="lightbulb" class="w-4 h-4 text-skyPop shrink-0 mt-0.5"></i>
-            <span><strong class="text-white">Great discovery to chart!</strong> ${escapeHtml(q.tip)}</span>
+            <span><strong class="text-white">Great discovery to chart!</strong> ${formatMathHtml(q.tip)}</span>
           `;
         }
         refreshIcons(fb);

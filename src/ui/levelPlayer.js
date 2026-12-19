@@ -1,5 +1,6 @@
 import { getActiveModule } from '../modules/registry.js';
 import { getGradeBand } from '../engine/gradeBands.js';
+import { formatMathHtml } from '../engine/mathFormat.js';
 import { getLessonGuideData } from '../engine/planetaryLore.js';
 import {
   getPersonaForWorld,
@@ -946,12 +947,12 @@ function renderStage3DLab(container) {
           <summary class="font-display font-bold text-skyPop cursor-pointer flex items-center justify-between gap-2 list-none">
             <span class="flex items-center gap-2 min-w-0">
               <i data-lucide="book-open" class="w-4 h-4 shrink-0"></i>
-              <span class="truncate">${escapeHtml(mod.decoderLabel)}: <span class="font-mono text-white ml-1">${escapeHtml(lv.formula.eq)}</span></span>
+              <span class="truncate">${escapeHtml(mod.decoderLabel)}: <span class="font-mono text-white ml-1">${formatMathHtml(lv.formula.eq)}</span></span>
             </span>
             <i data-lucide="chevron-down" class="w-4 h-4 text-slate-300 shrink-0 transition-transform group-open:rotate-180"></i>
           </summary>
           <div class="mt-3 pt-3 border-t border-white/10 space-y-3">
-            <p class="text-slate-200 leading-relaxed">${escapeHtml(lv.formula.plain)}</p>
+            <p class="text-slate-200 leading-relaxed">${formatMathHtml(lv.formula.plain)}</p>
 
             ${Array.isArray(lv.formula.units) && lv.formula.units.length > 0 ? `
               <div class="space-y-1.5">
@@ -959,8 +960,8 @@ function renderStage3DLab(container) {
                 <div class="flex flex-wrap gap-1.5">
                   ${lv.formula.units.map((u) => `
                     <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-night border border-white/10 text-[11px] text-slate-200">
-                      <strong class="font-mono text-skyPop">${escapeHtml(u.sym)}</strong>
-                      <span>${escapeHtml(u.name)}</span>
+                      <strong class="font-mono text-skyPop">${formatMathHtml(u.sym)}</strong>
+                      <span>${formatMathHtml(u.name)}</span>
                     </span>
                   `).join('')}
                 </div>
@@ -970,7 +971,7 @@ function renderStage3DLab(container) {
             ${lv.formula.whatIf ? `
               <div class="p-2.5 rounded-xl bg-night/90 border border-skyPop/25 text-slate-200 leading-relaxed flex items-start gap-2">
                 <i data-lucide="sparkles" class="w-3.5 h-3.5 text-skyPop shrink-0 mt-0.5"></i>
-                <span><strong class="text-white">What If?</strong> ${escapeHtml(lv.formula.whatIf)}</span>
+                <span><strong class="text-white">What If?</strong> ${formatMathHtml(lv.formula.whatIf)}</span>
               </div>
             ` : ''}
           </div>
@@ -1154,7 +1155,7 @@ function renderStageQuiz(container) {
               <span>Zero-stress honors exploration — wrong guesses never risk your 3-Star First-Try Crown. Ace on first try for <strong class="text-goldStar">+25 ✦</strong>!</span>
             </div>
           ` : ''}
-          <h3 class="font-display text-xl font-bold text-white leading-snug">${escapeHtml(cleanQuestionText)}</h3>
+          <h3 class="font-display text-xl font-bold text-white leading-snug">${formatMathHtml(cleanQuestionText)}</h3>
           <div class="space-y-2.5" id="quizOptsList">
             ${q.opts.map((opt, idx) => `
               <button
@@ -1162,7 +1163,7 @@ function renderStageQuiz(container) {
                 data-quiz-opt="${idx}"
                 class="btn-game btn-slate w-full text-left px-4 py-3.5 rounded-2xl text-sm font-medium border border-white/10"
               >
-                ${escapeHtml(opt)}
+                ${formatMathHtml(opt)}
               </button>
             `).join('')}
           </div>
@@ -1236,7 +1237,7 @@ function renderStageQuiz(container) {
         box.className = 'p-3.5 rounded-2xl text-xs leading-relaxed bg-mintPop/15 border border-mintPop/45 text-emerald-100 flex items-start gap-2 animate-spring';
         box.innerHTML = `
           <i data-lucide="lightbulb" class="w-4 h-4 text-mintPop shrink-0 mt-0.5"></i>
-          <span><strong class="text-white">Visual Clue:</strong> ${escapeHtml(q.hint)}</span>
+          <span><strong class="text-white">Visual Clue:</strong> ${formatMathHtml(q.hint)}</span>
         `;
         refreshIcons(box);
       }
@@ -1260,7 +1261,7 @@ function renderStageQuiz(container) {
           : (run.hadMistake ? '' : ' (3-Star streak protected!)');
         box.innerHTML = `
           <i data-lucide="radar" class="w-4 h-4 text-violetPop shrink-0 mt-0.5"></i>
-          <span><strong class="text-white">Nova Hint Beacon:</strong> ${escapeHtml(q.hint)}${protectText}</span>
+          <span><strong class="text-white">Nova Hint Beacon:</strong> ${formatMathHtml(q.hint)}${protectText}</span>
         `;
         refreshIcons(box);
       }
@@ -1303,7 +1304,7 @@ function renderStageQuiz(container) {
           }
         });
         btn.className = 'btn-game btn-mint w-full text-left px-4 py-3.5 rounded-2xl text-sm font-bold flex items-center justify-between gap-2';
-        btn.innerHTML = `<span>${escapeHtml(q.opts[idx])}</span><i data-lucide="check-circle-2" class="w-5 h-5 shrink-0 check-pop"></i>`;
+        btn.innerHTML = `<span>${formatMathHtml(q.opts[idx])}</span><i data-lucide="check-circle-2" class="w-5 h-5 shrink-0 check-pop"></i>`;
         refreshIcons(btn);
         burstAt(btn, { count: 12, distance: 56, colors: ['#34D399', '#FDE68A', '#38BDF8'] });
         fb.className =
@@ -1313,7 +1314,7 @@ function renderStageQuiz(container) {
           : 'Spot on!';
         fb.innerHTML = `
           <i data-lucide="check-circle-2" class="w-4 h-4 text-mintPop shrink-0 mt-0.5"></i>
-          <span><strong class="text-white">${leadIn}</strong> ${escapeHtml(q.exp)}</span>
+          <span><strong class="text-white">${leadIn}</strong> ${formatMathHtml(q.exp)}</span>
         `;
         refreshIcons(fb);
 
@@ -1336,7 +1337,7 @@ function renderStageQuiz(container) {
           'p-3.5 rounded-2xl text-xs leading-relaxed bg-goldStar/15 border border-goldStar/40 text-amber-100 flex items-start gap-2';
         fb.innerHTML = `
           <i data-lucide="lightbulb" class="w-4 h-4 text-goldStar shrink-0 mt-0.5"></i>
-          <span><strong class="text-white">Friendly Hint:</strong> ${escapeHtml(q.hint)} Try another option!</span>
+          <span><strong class="text-white">Friendly Hint:</strong> ${formatMathHtml(q.hint)} Try another option!</span>
         `;
         refreshIcons(fb);
       }

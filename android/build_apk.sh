@@ -17,7 +17,7 @@ BUILD_TOOLS="$ANDROID_SDK/build-tools/34.0.0"
 PLATFORM_JAR="$ANDROID_SDK/platforms/android-34/android.jar"
 KEYSTORE="$SCRIPT_DIR/kinetic-signing.jks"
 
-echo "==> Building Nova Quest Android APK (v6.0.0, minSdk 24, targetSdk 34, in-place upgrade for Moto X4 Android 9)"
+echo "==> Building Nova Quest Android APK (v6.0.1, minSdk 24, targetSdk 34, in-place upgrade for Moto X4 Android 9)"
 
 if [ ! -f "$DIST_DIR/index.html" ]; then
   echo "ERROR: $DIST_DIR/index.html not found. Run 'npm run build' first." >&2

@@ -349,7 +349,7 @@ function renderSettingsCard() {
 
     <div class="pt-1 flex items-center justify-between text-[11px] font-mono text-slate-400">
       <span>${escapeHtml(platformLabel)}</span>
-      <span>Nova Quest v6.0.0</span>
+      <span>Nova Quest v6.0.1</span>
     </div>
   `;
 

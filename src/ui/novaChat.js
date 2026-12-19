@@ -1,5 +1,6 @@
 import { getActiveModule } from '../modules/registry.js';
 import { getGradeBand } from '../engine/gradeBands.js';
+import { formatMathHtml } from '../engine/mathFormat.js';
 import {
   state,
   saveState,
@@ -31,7 +32,7 @@ function escapeHtml(str) {
 }
 
 function formatNovaText(text) {
-  return escapeHtml(text)
+  return formatMathHtml(text)
     .replace(/\*\*(.*?)\*\*/g, '<strong class="text-white font-semibold">$1</strong>')
     .replace(/\*(.*?)\*/g, '<em>$1</em>')
     .replace(/`([^`]+)`/g, '<code class="px-1.5 py-0.5 rounded bg-night font-mono text-[12px] text-skyPop">$1</code>');

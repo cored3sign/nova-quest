@@ -1023,6 +1023,35 @@ html.reduce-motion .unity-chip-btn {
   transition: none !important;
 }
 
+/* Cross-platform formula glyph polish (prevents tofu boxes on Android 9 / macOS) */
+.math-sub {
+  font-size: 0.72em;
+  line-height: 0;
+  position: relative;
+  vertical-align: -0.22em;
+  font-family: 'Plus Jakarta Sans', 'Noto Sans', 'Roboto', system-ui, sans-serif;
+}
+
+.math-sup {
+  font-size: 0.72em;
+  line-height: 0;
+  position: relative;
+  vertical-align: 0.42em;
+  font-family: 'Plus Jakarta Sans', 'Noto Sans', 'Roboto', system-ui, sans-serif;
+}
+
+.math-sym {
+  font-family: 'Plus Jakarta Sans', 'Noto Sans', 'Roboto', system-ui, sans-serif;
+}
+
+.math-svg {
+  display: inline-block;
+  height: 0.92em;
+  width: auto;
+  vertical-align: -0.14em;
+  margin: 0 0.08em;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hotspot-pin,
   .hotspot-pin-active,

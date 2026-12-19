@@ -1,4 +1,5 @@
 import { getActiveModule } from '../modules/registry.js';
+import { formatMathHtml } from '../engine/mathFormat.js';
 import {
   getModuleState,
   isLevelUnlocked,
@@ -124,9 +125,9 @@ export function renderVaultTab(container, actions = {}) {
 
                 ${lv.formula ? `
                   <div class="px-3.5 py-2.5 rounded-xl bg-night font-mono text-sm font-bold text-skyPop tracking-tight overflow-x-auto">
-                    ${escapeHtml(lv.formula.eq)}
+                    ${formatMathHtml(lv.formula.eq)}
                   </div>
-                  <p class="text-xs text-slate-200 leading-relaxed">${escapeHtml(lv.formula.plain)}</p>
+                  <p class="text-xs text-slate-200 leading-relaxed">${formatMathHtml(lv.formula.plain)}</p>
                 ` : ''}
 
                 ${units.length > 0 ? `
@@ -135,8 +136,8 @@ export function renderVaultTab(container, actions = {}) {
                     <div class="flex flex-wrap gap-1.5">
                       ${units.map((u) => `
                         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-night border border-white/10 text-[11px] text-slate-200" title="${escapeHtml(u.desc || '')}">
-                          <strong class="font-mono text-skyPop">${escapeHtml(u.sym)}</strong>
-                          <span>${escapeHtml(u.name)}</span>
+                          <strong class="font-mono text-skyPop">${formatMathHtml(u.sym)}</strong>
+                          <span>${formatMathHtml(u.name)}</span>
                         </span>
                       `).join('')}
                     </div>
@@ -146,7 +147,7 @@ export function renderVaultTab(container, actions = {}) {
                 ${lv.formula && lv.formula.whatIf ? `
                   <div class="p-3 rounded-xl bg-night/80 border border-skyPop/25 text-xs text-slate-200 flex items-start gap-2 leading-relaxed">
                     <i data-lucide="sparkles" class="w-3.5 h-3.5 text-skyPop shrink-0 mt-0.5"></i>
-                    <span><strong class="text-white">What If?</strong> ${escapeHtml(lv.formula.whatIf)}</span>
+                    <span><strong class="text-white">What If?</strong> ${formatMathHtml(lv.formula.whatIf)}</span>
                   </div>
                 ` : ''}
 

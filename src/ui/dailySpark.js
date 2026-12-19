@@ -1,4 +1,5 @@
 import { getActiveModule } from '../modules/registry.js';
+import { formatMathHtml } from '../engine/mathFormat.js';
 import {
   state,
   getModuleState,
@@ -287,7 +288,7 @@ function renderSparkView() {
         </div>
 
         <div class="p-5 rounded-3xl bg-surface border border-white/10 space-y-4">
-          <h3 class="font-display text-xl font-bold text-white leading-snug">${escapeHtml(String(q.q || '').replace(/^INTUITION BOSS:\s*/i, ''))}</h3>
+          <h3 class="font-display text-xl font-bold text-white leading-snug">${formatMathHtml(String(q.q || '').replace(/^INTUITION BOSS:\s*/i, ''))}</h3>
           <div class="space-y-2.5" id="sparkOptsList">
             ${q.opts.map((opt, idx) => `
               <button
@@ -295,7 +296,7 @@ function renderSparkView() {
                 data-spark-opt="${idx}"
                 class="btn-game btn-slate w-full text-left px-4 py-3.5 rounded-2xl text-sm font-medium border border-white/10"
               >
-                ${escapeHtml(opt)}
+                ${formatMathHtml(opt)}
               </button>
             `).join('')}
           </div>
@@ -342,7 +343,7 @@ function renderSparkView() {
         fb.className = 'p-3.5 rounded-2xl text-xs leading-relaxed bg-mintPop/15 border border-mintPop/40 text-emerald-100 flex items-start gap-2 animate-spring';
         fb.innerHTML = `
           <i data-lucide="check-circle-2" class="w-4 h-4 text-mintPop shrink-0 mt-0.5"></i>
-          <span><strong class="text-white">Spot on!</strong> ${escapeHtml(q.exp)}</span>
+          <span><strong class="text-white">Spot on!</strong> ${formatMathHtml(q.exp)}</span>
         `;
         refreshIcons(fb);
 
@@ -357,7 +358,7 @@ function renderSparkView() {
         fb.className = 'p-3.5 rounded-2xl text-xs leading-relaxed bg-goldStar/15 border border-goldStar/40 text-amber-100 flex items-start gap-2';
         fb.innerHTML = `
           <i data-lucide="lightbulb" class="w-4 h-4 text-goldStar shrink-0 mt-0.5"></i>
-          <span><strong class="text-white">Hint:</strong> ${escapeHtml(q.hint)} Try another option.</span>
+          <span><strong class="text-white">Hint:</strong> ${formatMathHtml(q.hint)} Try another option.</span>
         `;
         refreshIcons(fb);
       }

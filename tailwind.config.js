@@ -10,7 +10,7 @@ export default {
       fontFamily: {
         display: ['Fredoka', 'system-ui', '-apple-system', 'sans-serif'],
         sans: ['Plus Jakarta Sans', 'system-ui', '-apple-system', 'sans-serif'],
-        mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace']
+        mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Noto Sans', 'Roboto', 'system-ui', 'sans-serif', 'monospace']
       },
       colors: {
         night: '#0B1020',
