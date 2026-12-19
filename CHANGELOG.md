@@ -1,5 +1,16 @@
 # Changelog
 
+## 7.0.0 — 2026-12-19 (Gonzo Arcade & Visual Overhaul)
+- **Cinematic 3-Act 3D Hyperspace Warp Splash (`src/ui/splash.js`):** `< 5s` Unity-style intro featuring 14 glowing neon warp rings + streaking starlight, banking 3D **Nova Explorer Starship** performing a barrel-roll around a ringed PBR Hero Planet with twin flickering thruster plumes, expanding dual shockwave reveal, **LAUNCH ADVENTURE** CTA, and live damped touch/mouse camera parallax.
+- **Playable 20-Second 3D Arcade Runner — "Star-Core Blitz" (`src/ui/arcadeChallenge.js`):** Full-viewport 3-lane holographic space runner launched from Quest Map (`Blitz`) or post-level Victory screen! Bank across lanes via swipe, tap, cockpit buttons, or Arrow/A-D keys; collect **Stardust Crystals** & **Supernova Orbs** to build **`×5 OVERDRIVE!`** combos; bounce off zero-stress **Magma Asteroids** with shield flash & screen shake; and bank bonus Stardust + XP with fireworks celebration.
+- **Painted 16:9 World Vistas (`src/engine/worldVistas.js`, `public/img/worlds/*.jpg`):** Added 4 widescreen Nano Banana cosmic landscape vistas (*Physics*, *World History*, *Algebra & Functions*, *Psychology & Mind*) with Ken Burns drift + layered cosmic gradient fallbacks for the remaining 4 worlds (awaiting next image quota reset) across Level Launch Sheets, Victory, Vault/Codex, and Galaxy 3D Explorer.
+- **Stage-1 3D Core Discovery Chest & Stage-3 Combo Fever Meter (`src/ui/levelPlayer.js`, `src/engine/state.js`):**
+  - Tapping all 3 live-projected **3D Hotspot Pins** charges a persistent **`CORE 3/3 → +10 ✦`** Discovery Chest (`state.claimedCoreChests`) with fireworks, flying Stardust orbs, combo banner, and `SFX.chestOpen()`.
+  - Live **Combo Fever Meter** (`×1 → ×2 → ×3 → OVERDRIVE!`) with escalating `SFX.combo()`, banner pops, Boss micro-shakes, and clean reset on misses.
+- **Arcade Juice & Web Audio Synth Stingers (`src/engine/gameFeel.js`, `src/engine/sfx.js`):** Added `launchCelebrationFireworks`, `triggerScreenShake`, `showComboBanner`, `flyOrbToHeader`, and `SFX.combo()`, `SFX.chestOpen()`, `SFX.arcadeHit()`, and `SFX.warpDrop()`.
+- **Formula Glyph Fix (from v6.0.1):** Included `src/engine/mathFormat.js` preventing tofu boxes on Android 9 & macOS across all 2,640 formula/unit/quiz strings.
+- **Wave-3 Helium Audit Fixes:** Fixed `showComboBanner` / `flyOrbToHeader` signatures & header target ID in **Star-Core Blitz**, replaced `inset:0` in `playWarpTransition`, cloned shared `holo-grid` texture before scrolling, guarded `playTone()` on suspended `AudioContext`, separated `pointercancel`, added swept Z-collision to prevent asteroid tunneling, wired hardware Back button for `#arcadeOverlay`, persisted `claimedCoreChests` to block replay farming, reset `quizCombo` on wrong answers, and made World Vista banners resilient on 360px screens.
+
 ## 6.0.0 — 2026-12-19 (Nova Quest 2.0 — Total Unity-Style 3D Visual Overhaul)
 - **Unity PBR Rendering Engine (`src/engine/pbrEngine.js`, `src/engine/renderer3d.js`):**
   - Procedural studio/cosmic environment reflections (`PMREMGenerator`) so every metallic & glossy material across all **80 3D labs** gleams with real specular depth.

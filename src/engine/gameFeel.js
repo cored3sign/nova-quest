@@ -365,7 +365,7 @@ export function playWarpTransition(onMidpoint, accent = '#38BDF8') {
   const overlay = document.createElement('div');
   overlay.setAttribute('aria-hidden', 'true');
   overlay.style.cssText =
-    'position:fixed;inset:0;z-index:10000;pointer-events:none;overflow:hidden;' +
+    'position:fixed;top:0;right:0;bottom:0;left:0;z-index:10000;pointer-events:none;overflow:hidden;' +
     'background:radial-gradient(circle at 50% 50%, rgba(6,9,19,0.0) 0%, rgba(6,9,19,0.92) 70%);opacity:0;';
   document.body.appendChild(overlay);
 
@@ -424,4 +424,403 @@ export function playWarpTransition(onMidpoint, accent = '#38BDF8') {
   }, 420);
 
   window.setTimeout(finish, 1500);
+}
+
+let activeComboBanner = null;
+let activeComboTimer = 0;
+
+/**
+ * Full-screen lightweight canvas fireworks celebration overlay.
+ * Launches staggered radial multi-color bursts with trailing particles, gentle gravity,
+ * twinkle fade, and guaranteed DOM cleanup (~1.9s max safety timeout).
+ */
+export function launchCelebrationFireworks(opts = {}) {
+  if (typeof document === 'undefined' || prefersReducedMotion()) return;
+  if (typeof window === 'undefined' || !document.body) return;
+
+  const canvas = document.createElement('canvas');
+  canvas.setAttribute('aria-hidden', 'true');
+  canvas.style.position = 'fixed';
+  canvas.style.top = '0';
+  canvas.style.right = '0';
+  canvas.style.bottom = '0';
+  canvas.style.left = '0';
+  canvas.style.pointerEvents = 'none';
+  canvas.style.zIndex = '9999';
+
+  const width = window.innerWidth || 1024;
+  const height = window.innerHeight || 768;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  canvas.width = Math.round(width * dpr);
+  canvas.height = Math.round(height * dpr);
+  canvas.style.width = `${width}px`;
+  canvas.style.height = `${height}px`;
+
+  const ctx = canvas.getContext && canvas.getContext('2d');
+  if (!ctx) return;
+  ctx.scale(dpr, dpr);
+
+  document.body.appendChild(canvas);
+
+  const palette = ['#38BDF8', '#FBBF24', '#34D399', '#A78BFA', '#FB7185'];
+  const burstCount = Math.max(1, Math.min(8, Number(opts.bursts) || 4));
+  const perBurst = state && state.ecoMode ? 16 : 26;
+  const particles = [];
+  const timers = [];
+  let rafId = 0;
+  let cleaned = false;
+  let lastTime = window.performance && typeof window.performance.now === 'function'
+    ? window.performance.now()
+    : Date.now();
+  let safetyTimer = 0;
+
+  const cleanup = () => {
+    if (cleaned) return;
+    cleaned = true;
+    if (rafId) {
+      window.cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+    if (safetyTimer) {
+      window.clearTimeout(safetyTimer);
+      safetyTimer = 0;
+    }
+    for (let i = 0; i < timers.length; i += 1) {
+      window.clearTimeout(timers[i]);
+    }
+    if (canvas.parentNode) {
+      canvas.parentNode.removeChild(canvas);
+    }
+  };
+
+  const spawnBurst = (cx, cy, primaryColor, secondaryColor) => {
+    if (cleaned) return;
+    for (let i = 0; i < perBurst; i += 1) {
+      const angle = (i / perBurst) * Math.PI * 2 + (Math.random() - 0.5) * 0.28;
+      const speed = 115 + Math.random() * 195;
+      particles.push({
+        x: cx,
+        y: cy,
+        px: cx,
+        py: cy,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        life: 0,
+        maxLife: 0.72 + Math.random() * 0.42,
+        size: 1.8 + Math.random() * 2.2,
+        color: i % 3 === 0 ? '#FFFFFF' : i % 2 === 0 ? primaryColor : secondaryColor,
+        twinkleOffset: Math.random() * Math.PI * 2
+      });
+    }
+  };
+
+  for (let b = 0; b < burstCount; b += 1) {
+    const delay = b * 175;
+    const xRatio = 0.22 + ((b + 0.5) / burstCount) * 0.56 + (Math.random() - 0.5) * 0.1;
+    const yRatio = 0.2 + Math.random() * 0.28;
+    const cx = Math.max(80, Math.min(width - 80, width * xRatio));
+    const cy = Math.max(70, Math.min(height * 0.58, height * yRatio));
+    const primary = palette[b % palette.length];
+    const secondary = palette[(b + 2) % palette.length];
+
+    if (delay === 0) {
+      spawnBurst(cx, cy, primary, secondary);
+    } else {
+      const t = window.setTimeout(() => {
+        spawnBurst(cx, cy, primary, secondary);
+      }, delay);
+      timers.push(t);
+    }
+  }
+
+  let spawnedAll = burstCount <= 1;
+  if (!spawnedAll) {
+    timers.push(window.setTimeout(() => {
+      spawnedAll = true;
+    }, (burstCount - 1) * 175 + 20));
+  }
+
+  const tick = (now) => {
+    if (cleaned) return;
+    const ts = typeof now === 'number' ? now : Date.now();
+    const dt = Math.min(0.05, Math.max(0.004, (ts - lastTime) / 1000));
+    lastTime = ts;
+
+    ctx.clearRect(0, 0, width, height);
+
+    for (let i = particles.length - 1; i >= 0; i -= 1) {
+      const p = particles[i];
+      p.life += dt;
+      if (p.life >= p.maxLife) {
+        particles.splice(i, 1);
+        continue;
+      }
+
+      p.px = p.x;
+      p.py = p.y;
+      p.vx *= Math.pow(0.28, dt);
+      p.vy = p.vy * Math.pow(0.32, dt) + 210 * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+
+      const progress = p.life / p.maxLife;
+      const fade = 1 - progress;
+      const twinkle = 0.65 + 0.35 * Math.sin(p.life * 28 + p.twinkleOffset);
+      const alpha = Math.max(0, fade * fade * twinkle);
+
+      ctx.save();
+      ctx.globalAlpha = alpha * 0.72;
+      ctx.strokeStyle = p.color;
+      ctx.lineWidth = Math.max(1, p.size * fade);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(p.px, p.py);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, Math.max(0.8, p.size * (0.45 + 0.55 * fade)), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    if (particles.length === 0 && spawnedAll) {
+      cleanup();
+      return;
+    }
+
+    rafId = window.requestAnimationFrame(tick);
+  };
+
+  rafId = window.requestAnimationFrame(tick);
+  safetyTimer = window.setTimeout(cleanup, 1950);
+}
+
+/**
+ * Snappy damped sinusoidal micro-shake on a DOM element using translate3d(x, y, 0).
+ * Preserves and restores the element's previous inline transform cleanly.
+ */
+export function triggerScreenShake(targetEl, intensity = 5, duration = 240) {
+  if (!targetEl || typeof window === 'undefined' || prefersReducedMotion()) return;
+  if (!targetEl.style) return;
+
+  const amp = Number(intensity) || 5;
+  const dur = Math.max(60, Number(duration) || 240);
+
+  if (targetEl._nqShakeRaf) {
+    window.cancelAnimationFrame(targetEl._nqShakeRaf);
+    targetEl._nqShakeRaf = 0;
+  }
+  if (typeof targetEl._nqShakePrevTransform !== 'string') {
+    targetEl._nqShakePrevTransform = targetEl.style.transform || '';
+  }
+
+  const baseTransform = targetEl._nqShakePrevTransform;
+  const start = window.performance && typeof window.performance.now === 'function'
+    ? window.performance.now()
+    : Date.now();
+
+  const restore = () => {
+    targetEl._nqShakeRaf = 0;
+    targetEl.style.transform = baseTransform;
+    delete targetEl._nqShakePrevTransform;
+  };
+
+  const step = (now) => {
+    const ts = typeof now === 'number' ? now : Date.now();
+    const t = Math.min(1, (ts - start) / dur);
+    if (t >= 1) {
+      restore();
+      return;
+    }
+    const damp = Math.pow(1 - t, 1.85);
+    const waveX = Math.sin(t * Math.PI * 9.5);
+    const waveY = Math.cos(t * Math.PI * 11.2);
+    const x = (waveX * amp * damp).toFixed(2);
+    const y = (waveY * amp * 0.65 * damp).toFixed(2);
+    targetEl.style.transform = baseTransform
+      ? `${baseTransform} translate3d(${x}px, ${y}px, 0)`
+      : `translate3d(${x}px, ${y}px, 0)`;
+    targetEl._nqShakeRaf = window.requestAnimationFrame(step);
+  };
+
+  targetEl._nqShakeRaf = window.requestAnimationFrame(step);
+}
+
+/**
+ * Center-top popping arcade combo/achievement banner (replaces any active banner cleanly).
+ */
+export function showComboBanner(text, color = '#FBBF24') {
+  if (typeof document === 'undefined' || !document.body || !text) return;
+
+  if (activeComboTimer) {
+    window.clearTimeout(activeComboTimer);
+    activeComboTimer = 0;
+  }
+  if (activeComboBanner && activeComboBanner.parentNode) {
+    activeComboBanner.parentNode.removeChild(activeComboBanner);
+  }
+  activeComboBanner = null;
+
+  const badge = document.createElement('div');
+  badge.setAttribute('aria-hidden', 'true');
+  badge.textContent = String(text);
+  badge.style.position = 'fixed';
+  badge.style.top = '72px';
+  badge.style.left = '50%';
+  badge.style.zIndex = '9999';
+  badge.style.pointerEvents = 'none';
+  badge.style.padding = '8px 20px';
+  badge.style.borderRadius = '9999px';
+  badge.style.fontFamily = '"Space Grotesk", "Inter", system-ui, sans-serif';
+  badge.style.fontSize = '15px';
+  badge.style.fontWeight = '800';
+  badge.style.letterSpacing = '0.06em';
+  badge.style.textTransform = 'uppercase';
+  badge.style.whiteSpace = 'nowrap';
+  badge.style.color = '#FFFBEB';
+  badge.style.background = 'rgba(15, 23, 42, 0.92)';
+  badge.style.border = `2px solid ${color}`;
+  badge.style.boxShadow = `0 12px 30px rgba(0, 0, 0, 0.5), 0 0 22px ${color}88, inset 0 0 12px ${color}33`;
+  badge.style.textShadow = `0 0 12px ${color}AA, 0 1px 2px rgba(0, 0, 0, 0.65)`;
+
+  const reduced = prefersReducedMotion();
+  badge.style.transform = reduced
+    ? 'translate(-50%, 0)'
+    : 'translate(-50%, -10px) scale(0.65)';
+  badge.style.opacity = '0';
+
+  document.body.appendChild(badge);
+  activeComboBanner = badge;
+
+  if (!reduced && canAnimate(badge)) {
+    const anim = badge.animate(
+      [
+        { transform: 'translate(-50%, -10px) scale(0.62)', opacity: 0 },
+        { transform: 'translate(-50%, 0) scale(1.1)', opacity: 1, offset: 0.16 },
+        { transform: 'translate(-50%, 0) scale(1)', opacity: 1, offset: 0.28 },
+        { transform: 'translate(-50%, 0) scale(1)', opacity: 1, offset: 0.74 },
+        { transform: 'translate(-50%, -14px) scale(0.92)', opacity: 0 }
+      ],
+      { duration: 1150, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
+    );
+    anim.onfinish = () => {
+      if (badge.parentNode) badge.parentNode.removeChild(badge);
+      if (activeComboBanner === badge) activeComboBanner = null;
+    };
+  } else {
+    badge.style.transition = 'opacity 180ms ease-out';
+    window.requestAnimationFrame(() => {
+      badge.style.opacity = '1';
+    });
+    activeComboTimer = window.setTimeout(() => {
+      badge.style.opacity = '0';
+      activeComboTimer = window.setTimeout(() => {
+        if (badge.parentNode) badge.parentNode.removeChild(badge);
+        if (activeComboBanner === badge) activeComboBanner = null;
+        activeComboTimer = 0;
+      }, 220);
+    }, 880);
+  }
+}
+
+/**
+ * Spawns glowing orbs arcing via smooth quadratic Bezier curves from fromEl to #hdrStardustBtn
+ * (falling back to the top-right corner if the button is absent), pulsing the target on arrival.
+ */
+export function flyOrbToHeader(fromEl, color = '#FDE68A', count = 5) {
+  if (typeof document === 'undefined' || !document.body || prefersReducedMotion()) return;
+
+  const start = centerOf(fromEl);
+  const targetEl = document.getElementById('hdrStardustBtn');
+  let endX = (window.innerWidth || 1024) - 56;
+  let endY = 28;
+  if (targetEl && typeof targetEl.getBoundingClientRect === 'function') {
+    const r = targetEl.getBoundingClientRect();
+    if (r.width > 0 && r.height > 0) {
+      endX = r.left + r.width / 2;
+      endY = r.top + r.height / 2;
+    }
+  }
+
+  const orbCount = Math.max(1, Math.min(state && state.ecoMode ? 3 : 8, Number(count) || 5));
+  let pulsedTarget = false;
+
+  const pulseTarget = () => {
+    if (pulsedTarget || !targetEl) return;
+    pulsedTarget = true;
+    if (canAnimate(targetEl)) {
+      targetEl.animate(
+        [
+          { transform: 'scale(1)' },
+          { transform: 'scale(1.22)', offset: 0.35 },
+          { transform: 'scale(1)' }
+        ],
+        { duration: 300, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+      );
+    }
+  };
+
+  for (let i = 0; i < orbCount; i += 1) {
+    const orb = document.createElement('div');
+    const size = 7 + (i % 2) * 3;
+    orb.setAttribute('aria-hidden', 'true');
+    orb.style.position = 'fixed';
+    orb.style.left = `${Math.round(start.x - size / 2)}px`;
+    orb.style.top = `${Math.round(start.y - size / 2)}px`;
+    orb.style.width = `${size}px`;
+    orb.style.height = `${size}px`;
+    orb.style.borderRadius = '9999px';
+    orb.style.background = `radial-gradient(circle, #FFFFFF 0%, ${color} 55%, ${color}00 100%)`;
+    orb.style.boxShadow = `0 0 12px ${color}, 0 0 4px #FFFFFF`;
+    orb.style.pointerEvents = 'none';
+    orb.style.zIndex = '9999';
+    orb.style.opacity = '0';
+    document.body.appendChild(orb);
+
+    const spread = (i - (orbCount - 1) / 2) * 36;
+    const ctrlX = (start.x + endX) / 2 + spread;
+    const ctrlY = Math.min(start.y, endY) - 48 - (i % 3) * 26;
+    const delay = i * 55;
+    const duration = 560 + (i % 3) * 65;
+
+    const launch = () => {
+      const t0 = window.performance && typeof window.performance.now === 'function'
+        ? window.performance.now()
+        : Date.now();
+
+      const step = (now) => {
+        const ts = typeof now === 'number' ? now : Date.now();
+        const rawT = Math.min(1, (ts - t0) / duration);
+        const t = rawT < 0.5 ? 2 * rawT * rawT : 1 - Math.pow(-2 * rawT + 2, 2) / 2;
+        const inv = 1 - t;
+
+        const x = inv * inv * start.x + 2 * inv * t * ctrlX + t * t * endX;
+        const y = inv * inv * start.y + 2 * inv * t * ctrlY + t * t * endY;
+        const dx = x - start.x;
+        const dy = y - start.y;
+        const scale = rawT < 0.2 ? 0.6 + rawT * 2.5 : 1.1 - rawT * 0.5;
+        const alpha = rawT < 0.12 ? rawT / 0.12 : rawT > 0.85 ? (1 - rawT) / 0.15 : 1;
+
+        orb.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${scale.toFixed(2)})`;
+        orb.style.opacity = String(Math.max(0, Math.min(1, alpha)));
+
+        if (rawT < 1) {
+          window.requestAnimationFrame(step);
+        } else {
+          pulseTarget();
+          if (orb.parentNode) orb.parentNode.removeChild(orb);
+        }
+      };
+      window.requestAnimationFrame(step);
+    };
+
+    if (delay === 0) {
+      launch();
+    } else {
+      window.setTimeout(launch, delay);
+    }
+  }
 }

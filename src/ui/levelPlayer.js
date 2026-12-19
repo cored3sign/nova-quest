@@ -33,6 +33,8 @@ import {
   markWorldIntroSeen,
   isDeepDiveClaimed,
   claimDeepDiveBonus,
+  isCoreChestClaimed,
+  claimCoreChest,
   recordRecentRun
 } from '../engine/state.js';
 
@@ -53,12 +55,17 @@ import { SFX } from '../engine/sfx.js';
 import {
   spawnFloatingReward,
   celebrateLabComplete,
+  launchCelebrationFireworks,
+  triggerScreenShake,
+  showComboBanner,
+  flyOrbToHeader,
   tweenNumber,
   burstAt,
   staggerIn,
   typewriter,
   prefersReducedMotion
 } from '../engine/gameFeel.js';
+import { renderWorldVistaBanner } from '../engine/worldVistas.js';
 import { openNovaHintDrawer, closeNovaHintDrawer } from './novaChat.js';
 import { mountConceptExplainer } from './explainer3d.js';
 import { refreshIcons } from './icons.js';
@@ -468,7 +475,12 @@ function renderStageComic(container) {
             <div id="hotspotCaptionCard" class="hotspot-caption-glass p-3.5 rounded-2xl space-y-1.5">
               <div class="flex items-center justify-between gap-2 text-[11px] font-mono text-mintPop">
                 <span id="hotspotCaptionTag">${state.easyMode ? 'QUICK VISUAL TAKEAWAY' : '3D CONCEPT MODEL'}</span>
-                <span class="text-slate-300 truncate">${escapeHtml(lv.worldName || '')}</span>
+                <span id="discoveryCorePill" class="discovery-core-pill inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold shrink-0 ${
+                  run.coreChestClaimed ? 'is-charged text-mintPop' : 'text-goldStar'
+                }">
+                  <i data-lucide="${run.coreChestClaimed ? 'check-circle-2' : 'gem'}" class="w-3 h-3"></i>
+                  <span>${run.coreChestClaimed ? 'CORE +10✦' : `CORE ${run.discoveredHotspots.size}/3`}</span>
+                </span>
               </div>
               <h3 id="hotspotCaptionTitle" class="font-display text-xl sm:text-2xl font-bold text-white leading-tight">${escapeHtml(lv.title)}</h3>
               <p id="hotspotCaptionBody" class="text-sm text-slate-200 leading-relaxed">${linkifyEarthRelicInText(easyLine, mod.id, lv)}</p>
@@ -679,8 +691,36 @@ function renderStageComic(container) {
         overlayEl: pinOverlay,
         onHotspotSelect: (hs, idx) => {
           if (!run) return;
-          run.activeHotspotIdx = typeof idx === 'number' ? idx : -1;
+          const pinIdx = typeof idx === 'number' ? idx : -1;
+          run.activeHotspotIdx = pinIdx;
           updateHotspotCaption(hs, idx);
+          if (pinIdx >= 0 && run.discoveredHotspots && !run.discoveredHotspots.has(pinIdx)) {
+            run.discoveredHotspots.add(pinIdx);
+            const pillEl = container.querySelector('#discoveryCorePill');
+            if (run.discoveredHotspots.size >= 3 && !run.coreChestClaimed) {
+              const chestKey = `${mod.id}:${lv.id}`;
+              const chestRes = claimCoreChest(chestKey);
+              run.coreChestClaimed = true;
+              if (chestRes.claimedNow) {
+                if (SFX && typeof SFX.chestOpen === 'function') SFX.chestOpen();
+                else SFX.unlock();
+                showComboBanner('3D CORE CHARGED! +10 ✦', '#34D399');
+                flyOrbToHeader(pillEl || exCanvas, '#34D399', 6);
+                launchCelebrationFireworks({ bursts: 3 });
+                if (typeof playerHooks.onChromeSync === 'function') playerHooks.onChromeSync();
+              } else {
+                SFX.tap();
+              }
+              if (pillEl) {
+                pillEl.className = 'discovery-core-pill is-charged inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold shrink-0 text-mintPop animate-spring';
+                pillEl.innerHTML = '<i data-lucide="check-circle-2" class="w-3 h-3"></i><span>CORE +10✦</span>';
+                refreshIcons(pillEl);
+              }
+            } else if (pillEl) {
+              pillEl.innerHTML = `<i data-lucide="gem" class="w-3 h-3"></i><span>CORE ${run.discoveredHotspots.size}/3</span>`;
+              refreshIcons(pillEl);
+            }
+          }
         },
         onInteract: () => {
           if (!run) return;
@@ -1134,6 +1174,22 @@ function renderStageQuiz(container) {
           </span>
         </div>
 
+        <!-- Arcade Combo Fever Meter -->
+        <div class="flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-night/70 border border-white/10">
+          <span id="quizComboLabel" class="font-mono text-[10px] font-bold shrink-0 ${
+            (run.quizCombo || 0) >= 3 ? 'text-goldStar' : 'text-skyPop'
+          }">${
+            (run.quizCombo || 0) >= 3
+              ? `OVERDRIVE ×${run.quizCombo}!`
+              : (run.quizCombo || 0) > 0
+                ? `COMBO ×${run.quizCombo}`
+                : 'COMBO METER'
+          }</span>
+          <div class="combo-fever-bar flex-1 h-2 rounded-full">
+            <div id="quizComboFill" class="combo-fever-fill" style="width:${Math.min(100, ((run.quizCombo || 0) / 4) * 100)}%;"></div>
+          </div>
+        </div>
+
         ${explorerScaffold ? `
           <div class="p-3.5 rounded-2xl bg-mintPop/15 border border-mintPop/40 text-xs text-emerald-100 flex items-start gap-2.5 animate-fade-in">
             <div class="w-7 h-7 rounded-xl bg-mintPop/20 text-mintPop flex items-center justify-center shrink-0 mt-0.5">
@@ -1285,9 +1341,25 @@ function renderStageQuiz(container) {
           run.scholarAced = true;
         }
         SFX.correct();
+        const cLabel = container.querySelector('#quizComboLabel');
+        const cFill = container.querySelector('#quizComboFill');
+        if (cLabel) {
+          cLabel.textContent = run.quizCombo >= 3 ? `OVERDRIVE ×${run.quizCombo}!` : `COMBO ×${run.quizCombo}`;
+          cLabel.className = `font-mono text-[10px] font-bold shrink-0 ${run.quizCombo >= 3 ? 'text-goldStar' : 'text-skyPop'}`;
+        }
+        if (cFill) {
+          cFill.style.width = `${Math.min(100, (run.quizCombo / 4) * 100)}%`;
+        }
         if (run.quizCombo >= 2) {
-          SFX.star(run.quizCombo - 1);
+          if (SFX && typeof SFX.combo === 'function') SFX.combo(run.quizCombo);
+          else SFX.star(run.quizCombo - 1);
           spawnFloatingReward(`COMBO ×${run.quizCombo}!`, { anchorEl: btn, color: '#38BDF8' });
+          if (run.quizCombo >= 3) {
+            showComboBanner(`OVERDRIVE ×${run.quizCombo}!`, '#FBBF24');
+          }
+          if (q.boss) {
+            triggerScreenShake(container, 5, 220);
+          }
         } else {
           spawnFloatingReward('NICE!', { anchorEl: btn, color: '#34D399' });
         }
@@ -1329,6 +1401,14 @@ function renderStageQuiz(container) {
           if (streakStatus) streakStatus.innerHTML = '<span>Zero-Stress Mode</span>';
           recordQuizMistake(lv.id, qId, mod.id);
         }
+        run.quizCombo = 0;
+        const cLabelReset = container.querySelector('#quizComboLabel');
+        const cFillReset = container.querySelector('#quizComboFill');
+        if (cLabelReset) {
+          cLabelReset.textContent = 'COMBO METER';
+          cLabelReset.className = 'font-mono text-[10px] font-bold shrink-0 text-skyPop';
+        }
+        if (cFillReset) cFillReset.style.width = '0%';
         if (beaconBtn) beaconBtn.classList.add('hidden');
         SFX.locked();
         btn.disabled = true;
@@ -1498,8 +1578,13 @@ function renderStageVictory(container) {
 
   container.innerHTML = `
     <div class="flex-1 flex flex-col justify-between p-6 text-center animate-slide-up">
-      <div class="my-auto space-y-5">
-        <div class="flex items-center justify-center pt-2">
+      <div class="my-auto space-y-4">
+        ${renderWorldVistaBanner(mod, {
+          heightClass: 'h-24',
+          badge: `${mod.name} · ${lv.worldName}`,
+          title: lv.title
+        })}
+        <div class="flex items-center justify-center pt-1">
           <div class="inline-flex items-center justify-center gap-3 px-6 py-4 rounded-full ${burstClass}">
             ${[1, 2, 3].map((s) => `
               <div class="${s === 2 ? '-translate-y-3 scale-125' : ''} ${earned >= s ? 'animate-spring' : 'opacity-25'}" style="animation-delay:${(s - 1) * 90}ms">
@@ -1616,6 +1701,10 @@ function renderStageVictory(container) {
           <span>Continue on Star Chart</span>
           <i data-lucide="arrow-right" class="w-4 h-4"></i>
         </button>
+        <button id="victoryArcadeBtn" type="button" class="btn-game btn-gold w-full py-3.5 rounded-2xl font-display font-bold text-sm flex items-center justify-center gap-2">
+          <i data-lucide="zap" class="w-4 h-4"></i>
+          <span>Play 20s Star-Core Blitz Bonus!</span>
+        </button>
         ${earned < 3 ? `
           <button id="victoryReplayBtn" type="button" class="btn-game btn-slate w-full py-3 rounded-2xl font-display font-bold text-sm flex items-center justify-center gap-2">
             <i data-lucide="rotate-ccw" class="w-4 h-4 text-goldStar"></i>
@@ -1638,6 +1727,17 @@ function renderStageVictory(container) {
       count: earned === 3 ? 28 : 16,
       distance: 100,
       colors: ['#FDE68A', '#38BDF8', '#34D399', '#F472B6']
+    });
+    launchCelebrationFireworks({ bursts: earned === 3 ? 5 : 3 });
+  }
+
+  const arcadeBtn = container.querySelector('#victoryArcadeBtn');
+  if (arcadeBtn) {
+    arcadeBtn.addEventListener('click', () => {
+      SFX.launch();
+      const launchFn = playerHooks.onStartArcade;
+      exitLevel();
+      if (typeof launchFn === 'function') launchFn();
     });
   }
 
@@ -1745,9 +1845,12 @@ export function startLevel(levelId, hooks = {}) {
     explainerSpin: true,
     explainerHotspots: true,
     activeHotspotIdx: -1,
+    discoveredHotspots: new Set(),
+    coreChestClaimed: isCoreChestClaimed(`${mod.id}:${lv.id}`),
     deepDiveOpen: false,
     labComplete: false,
     quizIdx: 0,
+    quizCombo: 0,
     hadMistake: false,
     scholarAced: false,
     scholarMistake: false,

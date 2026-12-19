@@ -1,5 +1,6 @@
 import { getActiveModule } from '../modules/registry.js';
 import { formatMathHtml } from '../engine/mathFormat.js';
+import { renderWorldVistaBanner } from '../engine/worldVistas.js';
 import {
   getModuleState,
   isLevelUnlocked,
@@ -48,13 +49,12 @@ export function renderVaultTab(container, actions = {}) {
 
   container.innerHTML = `
     <div class="p-5 pb-10 space-y-4">
-      <div class="space-y-1">
-        <div class="flex items-center gap-2">
-          <h2 class="font-display text-2xl font-bold text-white tracking-tight">${escapeHtml(mod.vaultTitle)}</h2>
-          <span class="px-2 py-0.5 rounded-full font-mono text-[10px] font-bold" style="background:${mod.accent}22; color:${mod.accent};">${escapeHtml(mod.name)}</span>
-        </div>
-        <p class="text-xs text-slate-300 leading-relaxed">${escapeHtml(mod.vaultSubtitle)}</p>
-      </div>
+      ${renderWorldVistaBanner(mod, {
+        heightClass: 'h-24',
+        badge: `${mod.codename} · ${mod.name}`,
+        title: mod.vaultTitle,
+        subtitle: mod.vaultSubtitle
+      })}
 
       <div class="flex gap-1.5 overflow-x-auto pb-1" role="tablist" aria-label="Filter entries by ${escapeHtml(mod.planetLabel.toLowerCase())}">
         ${filters.map((f) => {

@@ -61,6 +61,7 @@ import {
 } from './ui/levelPlayer.js';
 import { startDailySpark, isDailySparkActive, closeDailySpark } from './ui/dailySpark.js';
 import { startBaselineTest, isBaselineActive, closeBaselineTest } from './ui/baselineTest.js';
+import { startArcadeBlitz, isArcadeBlitzActive, closeArcadeBlitz } from './ui/arcadeChallenge.js';
 import {
   openCosmosSwitcher,
   closeCosmosSwitcher,
@@ -213,6 +214,7 @@ async function switchStarSystem(moduleId) {
   if (isLevelActive()) exitLevel({ suppressUnlock: true });
   if (isDailySparkActive()) closeDailySpark({ silent: true });
   if (isBaselineActive()) closeBaselineTest({ silent: true });
+  if (isArcadeBlitzActive()) closeArcadeBlitz({ silent: true });
   closeLevelSheet();
   closeCosmosSwitcher();
   closeSettings();
@@ -259,6 +261,7 @@ function launchLevel(levelId) {
   closeCosmosSwitcher();
   if (isDailySparkActive()) closeDailySpark({ silent: true });
   if (isBaselineActive()) closeBaselineTest({ silent: true });
+  if (isArcadeBlitzActive()) closeArcadeBlitz({ silent: true });
 
   startLevel(numId, {
     onChromeSync: () => {
@@ -270,6 +273,31 @@ function launchLevel(levelId) {
     },
     onSwitchNav: (tabId) => {
       switchNav(tabId);
+    },
+    onStartArcade: () => {
+      launchArcadeBlitz();
+    }
+  });
+}
+
+function launchArcadeBlitz() {
+  const mod = getActiveModule();
+  closeLevelSheet();
+  closeSettings();
+  closeCosmosSwitcher();
+  startArcadeBlitz({
+    overlayEl: document.getElementById('arcadeOverlay'),
+    moduleId: mod ? mod.id : state.activeModuleId,
+    moduleName: mod ? mod.name : 'Nova Quest',
+    accent: (mod && mod.accent) || '#38BDF8',
+    onReward: () => {
+      renderAppChrome();
+    },
+    onClose: () => {
+      renderAppChrome();
+      if (state.activeNav === 'map' && !isLevelActive()) {
+        renderActiveNav();
+      }
     }
   });
 }
@@ -309,6 +337,7 @@ function renderActiveNav() {
       onStartLevel: launchLevel,
       onStartDailySpark: launchDailySpark,
       onStartBaseline: launchBaseline,
+      onStartArcade: launchArcadeBlitz,
       onOpenCosmosSwitcher: openGalaxySwitcher,
       onRefresh: () => {
         renderAppChrome();
@@ -347,6 +376,7 @@ function switchNav(id) {
   if (isLevelActive()) exitLevel();
   if (isDailySparkActive()) closeDailySpark({ silent: true });
   if (isBaselineActive()) closeBaselineTest({ silent: true });
+  if (isArcadeBlitzActive()) closeArcadeBlitz({ silent: true });
   closeLevelSheet();
   closeCosmosSwitcher();
 
@@ -413,6 +443,10 @@ function handleHardwareBack() {
   }
   if (isLevelSheetOpen()) {
     closeLevelSheet();
+    return true;
+  }
+  if (isArcadeBlitzActive()) {
+    closeArcadeBlitz();
     return true;
   }
   if (isBaselineActive()) {

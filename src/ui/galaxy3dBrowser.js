@@ -14,6 +14,7 @@ import {
 } from '../engine/pbrEngine.js';
 import { MODULE_CATALOG, UNCHARTED_SYSTEMS } from '../modules/registry.js';
 import { getSystemArchetype, renderMiniPlanetSvg } from '../engine/planetaryLore.js';
+import { renderWorldVistaBanner } from '../engine/worldVistas.js';
 import { state, totalStars, maxStars, isSystemProbed } from '../engine/state.js';
 import { SFX } from '../engine/sfx.js';
 import { refreshIcons } from './icons.js';
@@ -390,6 +391,7 @@ export function mountGalaxy3DBrowser(containerEl, hooks = {}) {
     }
 
     inspectorEl.innerHTML = `
+      ${sys.playable ? renderWorldVistaBanner(sys, { heightClass: 'h-16 mb-2.5', badge: sys.codename }) : ''}
       <div class="flex items-center justify-between gap-3">
         <div class="flex items-center gap-2.5 min-w-0 flex-1">
           ${renderMiniPlanetSvg(sys, 42, !sys.playable)}

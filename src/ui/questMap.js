@@ -1,5 +1,6 @@
 import { getActiveModule } from '../modules/registry.js';
 import { getGradeBand } from '../engine/gradeBands.js';
+import { renderWorldVistaBanner } from '../engine/worldVistas.js';
 import {
   state,
   setEasyMode,
@@ -148,13 +149,14 @@ function openLevelSheet(lv, mod) {
 
   card.innerHTML = `
     <div class="w-10 h-1 rounded-full bg-white/20 mx-auto -mt-2 mb-1"></div>
+    ${renderWorldVistaBanner(mod, {
+      heightClass: 'h-24',
+      badge: `${mod.moonLabel.toUpperCase()} ${lv.id} · ${lv.worldName}`,
+      title: lv.title
+    })}
     <div class="flex items-start justify-between gap-3">
       <div class="min-w-0">
-        <span class="font-mono text-[11px] font-bold tracking-wide" style="color:${lv.accent}">
-          ${escapeHtml(mod.moonLabel.toUpperCase())} ${lv.id} &middot; ${escapeHtml(lv.worldName.toUpperCase())}
-        </span>
-        <h3 class="font-display text-2xl font-bold text-white mt-0.5 leading-tight">${escapeHtml(lv.title)}</h3>
-        <p class="text-xs text-slate-300 mt-1 leading-relaxed">${escapeHtml(lv.subtitle)}</p>
+        <p class="text-xs text-slate-300 leading-relaxed">${escapeHtml(lv.subtitle)}</p>
       </div>
       <button id="sheetCloseBtn" type="button" aria-label="Close Preview" class="w-9 h-9 rounded-xl bg-night/80 border border-white/10 text-slate-300 hover:text-white flex items-center justify-center shrink-0 transition">
         <i data-lucide="x" class="w-4 h-4"></i>
@@ -546,11 +548,15 @@ function renderQuestMap3D(container, mod, modState, grade, nextId, sparkReady, b
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5">
                   <p class="font-display font-bold text-sm text-white truncate">${escapeHtml(mod.name)}</p>
-                  <span class="font-mono text-[9px] font-bold px-1.5 py-0.5 rounded bg-white/10 text-slate-200 shrink-0">${escapeHtml(mod.codename)}</span>
+                  <span class="hidden sm:inline font-mono text-[9px] font-bold px-1.5 py-0.5 rounded bg-white/10 text-slate-200 shrink-0">${escapeHtml(mod.codename)}</span>
                 </div>
               </div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
+              <button id="mapArcadeBtn" type="button" aria-label="Play Star-Core Blitz 3D Runner" title="20s 3D Space Runner" class="arcade-pill-btn px-2.5 py-1 min-h-[34px] rounded-xl text-[11px] font-display font-bold text-amber-100 flex items-center gap-1 transition">
+                <i data-lucide="zap" class="w-3.5 h-3.5 text-goldStar"></i>
+                <span>Blitz</span>
+              </button>
               <button id="mapSwitchSystemBtn" type="button" class="px-2.5 py-1 min-h-[34px] rounded-xl bg-white/10 border border-white/15 hover:border-skyPop/50 text-[11px] font-semibold text-skyPop flex items-center gap-1 transition">
                 <i data-lucide="orbit" class="w-3.5 h-3.5"></i>
                 <span>Galaxy</span>
@@ -662,6 +668,16 @@ function renderQuestMap3D(container, mod, modState, grade, nextId, sparkReady, b
       }
     });
   });
+
+  const arcadeBtn = container.querySelector('#mapArcadeBtn');
+  if (arcadeBtn) {
+    arcadeBtn.addEventListener('click', function () {
+      SFX.tap();
+      if (typeof currentActions.onStartArcade === 'function') {
+        currentActions.onStartArcade();
+      }
+    });
+  }
 
   const canvas = container.querySelector('#questMap3dCanvas');
   const overlayEl = container.querySelector('#questMap3dOverlay');

@@ -4,7 +4,7 @@
   "genre": "sandbox",
   "engine": "threejs",
   "knowledgeGoal": "Build foundational conceptual intuition across Physics, World History, Algebra & Functions, Psychology, Visual Art, Computer Science, Chemistry, and Engineering & Architecture through hands-on 3D experimentation and visual storytelling.",
-  "version": "6.0.0",
+  "version": "7.0.0",
   "license": "MIT",
   "entry": "dist/index.html",
   "source": "index.html",

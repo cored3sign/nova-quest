@@ -1052,6 +1052,87 @@ html.reduce-motion .unity-chip-btn {
   margin: 0 0.08em;
 }
 
+/* ==========================================================================
+   v7.0.0 — World Vistas, Arcade Combo Fever & Discovery Core (Chrome 69 safe)
+   ========================================================================== */
+.world-vista-banner {
+  background-color: #090e1f;
+  box-shadow: 0 10px 28px rgba(2, 6, 18, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.world-vista-img {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.world-vista-fallback {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.world-vista-scrim {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background-image: linear-gradient(180deg, rgba(6, 10, 24, 0.12) 0%, rgba(6, 10, 24, 0.45) 55%, rgba(6, 10, 24, 0.88) 100%);
+  pointer-events: none;
+}
+
+.discovery-core-pill {
+  background-color: rgba(11, 18, 38, 0.84);
+  background-image: linear-gradient(180deg, rgba(251, 191, 36, 0.16) 0%, rgba(15, 23, 42, 0.5) 100%);
+  border: 1px solid rgba(251, 191, 36, 0.42);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 4px 12px rgba(2, 6, 18, 0.45);
+}
+
+.discovery-core-pill.is-charged {
+  background-image: linear-gradient(180deg, rgba(52, 211, 153, 0.3) 0%, rgba(16, 185, 129, 0.18) 100%);
+  border-color: rgba(52, 211, 153, 0.72);
+  box-shadow: 0 0 16px rgba(52, 211, 153, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.combo-fever-bar {
+  background-color: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.combo-fever-fill {
+  height: 100%;
+  border-radius: 999px;
+  background-image: linear-gradient(90deg, #38BDF8 0%, #34D399 45%, #FBBF24 78%, #FB7185 100%);
+  transition: width 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.arcade-pill-btn {
+  background-image: linear-gradient(135deg, rgba(251, 191, 36, 0.28) 0%, rgba(251, 113, 133, 0.24) 100%);
+  border: 1px solid rgba(251, 191, 36, 0.62);
+  box-shadow: 0 0 14px rgba(251, 191, 36, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.26);
+}
+
+.arcade-pill-btn:hover {
+  border-color: #FDE68A;
+  filter: brightness(1.08);
+}
+
+html.reduce-motion .world-vista-img {
+  animation: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hotspot-pin,
   .hotspot-pin-active,

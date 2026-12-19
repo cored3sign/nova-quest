@@ -95,6 +95,7 @@ function createDefaultState() {
     unlockedPersonas: [],
     seenWorldIntros: [],
     deepDivesClaimed: [],
+    claimedCoreChests: [],
     discoveredRelics: [],
     stats: {
       timeMachineReads: 0,
@@ -328,6 +329,9 @@ export function loadState() {
           : [];
         state.deepDivesClaimed = Array.isArray(parsed.deepDivesClaimed)
           ? Array.from(new Set(parsed.deepDivesClaimed.map((s) => String(s)).filter(Boolean))).slice(0, 120)
+          : [];
+        state.claimedCoreChests = Array.isArray(parsed.claimedCoreChests)
+          ? Array.from(new Set(parsed.claimedCoreChests.map((s) => String(s)).filter(Boolean))).slice(0, 160)
           : [];
         state.discoveredRelics = Array.isArray(parsed.discoveredRelics)
           ? Array.from(new Set(parsed.discoveredRelics.map((s) => String(s)).filter(Boolean))).slice(0, 120)
@@ -1392,6 +1396,28 @@ export function claimEarthRelic(relicId) {
   state.xp = (Number(state.xp) || 0) + xpGain;
   saveState();
   return { newlyFound: true, stardustGain, xpGain };
+}
+
+export function isCoreChestClaimed(key) {
+  return Array.isArray(state.claimedCoreChests) && state.claimedCoreChests.includes(String(key));
+}
+
+export function claimCoreChest(key) {
+  const k = String(key || '');
+  if (!k) return { claimedNow: false, stardustGain: 0, xpGain: 0 };
+  if (!Array.isArray(state.claimedCoreChests)) {
+    state.claimedCoreChests = [];
+  }
+  if (state.claimedCoreChests.includes(k)) {
+    return { claimedNow: false, stardustGain: 0, xpGain: 0 };
+  }
+  state.claimedCoreChests.push(k);
+  const stardustGain = 10;
+  const xpGain = 10;
+  state.stardust = (Number(state.stardust) || 0) + stardustGain;
+  state.xp = (Number(state.xp) || 0) + xpGain;
+  saveState();
+  return { claimedNow: true, stardustGain, xpGain };
 }
 
 export function setEasyMode(enabled) {

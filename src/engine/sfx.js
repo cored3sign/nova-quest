@@ -150,7 +150,7 @@ function startAmbientBed() {
   if (typeof document !== 'undefined' && document.hidden) return;
   try {
     const ctx = ensureAudioContext();
-    if (!ctx) return;
+    if (!unlocked || !ctx || ctx.state !== 'running') return;
 
     const filter = ctx.createBiquadFilter();
     filter.type = 'lowpass';
@@ -266,7 +266,7 @@ function playTone(freq, dur, type = 'sine', vol = 0.08, delay = 0, slideToFreq =
   if (!state.sound) return;
   try {
     const ctx = ensureAudioContext();
-    if (!ctx) return;
+    if (!unlocked || !ctx || ctx.state !== 'running') return;
     const t = ctx.currentTime + delay;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
@@ -372,5 +372,45 @@ export const SFX = {
     PlatformBridge.haptic('success');
     playTone(155, 0.13, 'triangle', 0.11, 0, 52);
     playTone(460, 0.09, 'sine', 0.055, 0.02, 220);
+  },
+
+  combo(level = 1) {
+    PlatformBridge.haptic('success');
+    const scale = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
+    const lvl = Math.max(1, Math.floor(Number(level) || 1));
+    const idx = Math.min(scale.length - 1, lvl - 1);
+    const root = scale[idx];
+    playTone(root, 0.18, 'triangle', 0.075, 0);
+    playTone(root * 1.5, 0.2, 'sine', 0.042, 0.045);
+    if (lvl >= 2) {
+      const next = scale[Math.min(scale.length - 1, idx + 1)] || root * 1.25;
+      playTone(next, 0.22, 'sine', 0.052, 0.085);
+    }
+    if (lvl >= 4) {
+      playTone(root * 2, 0.26, 'sine', 0.036, 0.13);
+    }
+  },
+
+  chestOpen() {
+    PlatformBridge.haptic('star');
+    const maj9 = [523.25, 659.25, 783.99, 1174.66];
+    maj9.forEach((f, i) => {
+      playTone(f, 0.36 + i * 0.04, 'triangle', 0.072, i * 0.07);
+      playTone(f * 2, 0.24, 'sine', 0.024, i * 0.07 + 0.04);
+    });
+  },
+
+  arcadeHit() {
+    PlatformBridge.haptic('tap');
+    playTone(240, 0.11, 'triangle', 0.088, 0, 92);
+    playTone(520, 0.075, 'sine', 0.038, 0.01, 260);
+  },
+
+  warpDrop() {
+    PlatformBridge.haptic('unlock');
+    playTone(260, 0.42, 'sine', 0.095, 0, 56);
+    playTone(440, 0.34, 'triangle', 0.05, 0.03, 112);
+    playTone(1318.5, 0.38, 'sine', 0.05, 0.22);
+    playTone(1760.0, 0.28, 'sine', 0.026, 0.25);
   }
 };
